@@ -1,0 +1,36 @@
+[package]
+name = "mis-controles"
+version = "0.1.0"
+description = "Historia clínica personal y gestor de medicación crónica"
+edition = "2024"
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "mis_controles_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+chrono-tz = "0.10"
+hex = "0.4"
+mc-crypto = { path = "../crates/crypto" }
+mc-db = { path = "../crates/db" }
+mc-domain = { path = "../crates/domain" }
+mc-export = { path = "../crates/export" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tokio = { version = "1", features = ["sync"] }
+uuid = { version = "1", features = ["v7", "serde"] }
+zeroize = "1"
+zip = "2"
+
+[target.'cfg(target_os = "android")'.dependencies]
+tauri-plugin-keystore = "2.1.0-alpha.2"
+tauri-plugin-sharekit = "0.4.0-rc.9"

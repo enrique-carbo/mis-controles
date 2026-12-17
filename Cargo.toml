@@ -1,0 +1,20 @@
+[workspace]
+members = ["src-tauri", "crates/*"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+# En dev, Argon2 sin optimizar puede tardar segundos al desbloquear.
+# Optimizamos solo la crate de KDF sin tocar los parámetros de seguridad.
+[profile.dev.package.argon2]
+opt-level = 3
+
+# Optimización de tamaño para el APK Android (ver docs/DESIGN.md)
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

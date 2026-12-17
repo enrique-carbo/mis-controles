@@ -1,0 +1,2 @@
+ALTER TABLE profiles ADD COLUMN sex TEXT;
+ALTER TABLE profiles ADD COLUMN birth_date TEXT;

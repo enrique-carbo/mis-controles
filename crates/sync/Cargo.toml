@@ -1,0 +1,9 @@
+[package]
+name = "mc-sync"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+mc-crypto = { path = "../crypto" }
+mc-db = { path = "../db" }
+mc-domain = { path = "../domain" }

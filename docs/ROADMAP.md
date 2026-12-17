@@ -1,0 +1,78 @@
+# MisControles — Roadmap
+
+Fases con criterio de salida. No se avanza a la fase siguiente sin cumplir el
+criterio de la anterior.
+
+## Fase 0 — Diseño
+
+Docs base en `docs/`: README, DESIGN, SKILL y ROADMAP. Las decisiones de stack y
+cripto están cerradas en DESIGN (SQLCipher + `sqlx`, Typst embebido, DEK/KEK con
+Keystore y recuperación BIP-39).
+
+Pendientes documentales (no bloquean el inicio de Fase 1, pero deben redactarse
+durante Fase 1, antes de estabilizar cripto o iniciar sync): `SECURITY.md`,
+`AGENTS.md` y ADRs individuales en `docs/adr/`.
+
+**Salida:** los cuatro documentos base están escritos y revisados; las decisiones de
+stack y cripto están cerradas en DESIGN.
+
+## Fase 1 — Vertical slice Android
+
+Un perfil, un miembro `admin`, medicación con pauta horaria, registro de toma en dos
+toques, mediciones (presión, glucemia, frecuencia cardíaca, peso/talla y oximetría)
+con historial de variables vitales, export PDF (Typst embebido) compartido por share
+sheet, DEK envuelta por Keystore (usada solo desde Rust) y recuperación BIP-39. Sin
+estudios/fotos, sin sync, sin roles múltiples.
+
+**Salida:** un cuidador puede cargar un día completo y exportar un PDF que un médico
+lee sin preguntar. Validado en dispositivo Android real, no en emulador.
+
+Criterio medible del PDF: 1–2 páginas por defecto, secciones con jerarquía clara,
+fuentes embebidas con acentos correctos, sin metadatos del dispositivo, advertencia
+de que el PDF viaja sin cifrar antes de compartirlo.
+
+## Fase 2 — Cuidadores y roles
+
+Admin + editores en una tablet, PIN por miembro, envelopes múltiples, autoría visible
+en cada evento y `device_policy.biometric_unlock` (`disabled | admin_only |
+any_member`): en tablet compartida la biometría no reemplaza miembro + PIN.
+
+**Salida:** dos cuidadores se relevan sin pisarse; el registro muestra quién hizo qué.
+
+## Fase 3 — Export completo
+
+Markdown + PDF, selector de secciones, idioma del informe independiente de la UI,
+variables clínicas adicionales configurables (p.ej. IMC, dolor), gráficos de
+tendencia.
+
+**Salida:** el PDF es "el producto real"; un médico de cabecera lo recibe y lo usa.
+
+## Fase 4 — Sync automático
+
+Outbox + relé ciego + LWW/append-only, tombstones, versionado de esquema entre
+clientes, familia remota como viewer, enrolamiento de dispositivos por código.
+
+**Salida:** dos dispositivos convergen sin conflictos visibles; la familia remota ve
+los datos sin que el servidor pueda descifrarlos.
+
+## Fase 5 — Institución
+
+Tablet por paciente, auto-lock y política de dispositivo compartido, wipe/re-provisión
+al alta, enrolamiento por código, flujo de baja con export `.zip`.
+
+**Salida:** una residencia puede operar sin mezclar datos entre pacientes; la familia
+conserva la propiedad de los datos.
+
+## Fuera de alcance
+
+### Definitivo
+
+- **Estudios, fotos o cualquier adjunto binario.** No se almacenan ni se exportan.
+
+### Por ahora
+
+- eMAR institucional con auditoría regulatoria.
+- Integración con sistemas clínicos (FHIR, HL7).
+- Recomendaciones clínicas o ajuste de dosis.
+- Flota de tablets con gestión centralizada.
+- Turnos formales con roster y responsable asignado.

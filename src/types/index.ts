@@ -1,0 +1,225 @@
+import type { LucideIcon } from "lucide-react";
+
+export type VariableInputType = "number" | "composite" | "range";
+
+export interface VariableValidation {
+  min: number;
+  max: number;
+  step?: number;
+}
+
+export interface VariableSubField {
+  key: string;
+  labelKey: string;
+  unit: string;
+  validation: VariableValidation;
+}
+
+export interface VariableDefinition {
+  id: string;
+  labelKey: string;
+  category: string;
+  inputType: VariableInputType;
+  unit?: string;
+  icon: LucideIcon;
+  validation?: VariableValidation;
+  subFields?: VariableSubField[];
+}
+
+export interface CategoryDefinition {
+  id: string;
+  labelKey: string;
+  descriptionKey: string;
+  emoji: string;
+  color: string;
+}
+
+export interface MeasurementSubFieldSnapshot {
+  key: string;
+  labelKey: string;
+  label: string;
+  unit?: string;
+  validation?: VariableValidation;
+}
+
+export interface MeasurementSnapshot {
+  variableId: string;
+  labelKey: string;
+  label: string;
+  unit?: string;
+  inputType: VariableInputType;
+  validation?: VariableValidation;
+  subFields: MeasurementSubFieldSnapshot[];
+}
+
+export interface MeasurementEntryInput {
+  variableId: string;
+  values: Record<string, number>;
+  snapshot: MeasurementSnapshot;
+}
+
+export interface MeasurementLogInput {
+  measuredAt: string;
+  note?: string;
+  entries: MeasurementEntryInput[];
+}
+
+export interface VaultStatus {
+  initialized: boolean;
+  unlocked: boolean;
+}
+
+export type PatientSex = "male" | "female" | "other";
+
+export interface SessionInfo {
+  profileId: string;
+  displayName: string;
+  timezone: string;
+  sex: PatientSex | null;
+  birthDate: string | null;
+  memberId: string;
+  role: string;
+}
+
+export interface InitVaultResult {
+  session: SessionInfo;
+  recoveryPhrase: string;
+}
+
+export interface BackupResult {
+  path: string;
+  filename: string;
+  sizeBytes: number;
+}
+
+export type RestoreMethod = "pin" | "phrase";
+
+export interface RestoreBackupInput {
+  backupBase64: string;
+  method: RestoreMethod;
+  secret: string;
+  newPin?: string;
+}
+
+export interface PlatformInfo {
+  isAndroid: boolean;
+  keystoreAvailable: boolean;
+  shareAvailable: boolean;
+}
+
+export interface ScheduledDoseInput {
+  time: string;
+  dose?: string | null;
+}
+
+export type MedicationSchedule =
+  | { kind: "daily"; times: ScheduledDoseInput[] }
+  | { kind: "weekly"; days: Record<string, ScheduledDoseInput[]> }
+  | { kind: "every_n_days"; everyDays: number; times: ScheduledDoseInput[] };
+
+export interface MedicationDto {
+  id: string;
+  profileId: string;
+  name: string;
+  dosage: string | null;
+  schedule: MedicationSchedule;
+  scheduleSummary: string;
+  timezone: string;
+  startDate: string;
+  endDate: string | null;
+  prescriber: string | null;
+  instructions: string | null;
+  toleranceMinutes: number;
+  color: string | null;
+}
+
+export interface MedicationInput {
+  id?: string;
+  name: string;
+  dosage?: string;
+  schedule: MedicationSchedule;
+  startDate: string;
+  endDate?: string;
+  prescriber?: string;
+  instructions?: string;
+  toleranceMinutes?: number;
+  color?: string;
+}
+
+export type DoseSlotStatus = "pending" | "taken" | "late" | "omitted";
+
+export interface DoseSlotDto {
+  medicationId: string;
+  medicationName: string;
+  scheduledAt: string;
+  status: DoseSlotStatus;
+  overdue: boolean;
+  expectedDose: string | null;
+}
+
+export interface AdherenceDto {
+  expected: number;
+  taken: number;
+  late: number;
+  omitted: number;
+  pending: number;
+  adherencePercent: number;
+}
+
+export interface DailyDosesDto {
+  date: string;
+  slots: DoseSlotDto[];
+  summary: AdherenceDto;
+}
+
+export interface DoseRangeDto {
+  slots: DoseSlotDto[];
+  summary: AdherenceDto;
+}
+
+export interface DoseActionResult {
+  eventId: string;
+  status: "taken" | "late" | "omitted";
+}
+
+export interface LogMeasurementsResult {
+  created: number;
+}
+
+export interface MeasurementSubFieldDto {
+  key: string;
+  label: string;
+  unit: string | null;
+}
+
+export interface MeasurementDto {
+  eventId: string;
+  variableId: string;
+  labelKey: string;
+  label: string;
+  unit: string | null;
+  inputType: VariableInputType;
+  values: Record<string, number>;
+  subFields: MeasurementSubFieldDto[];
+  measuredAt: string;
+  note: string | null;
+}
+
+export interface ExportReportSections {
+  medications: boolean;
+  adherence: boolean;
+  measurements: boolean;
+  notes: boolean;
+}
+
+export interface ExportReportInput {
+  from: string;
+  to: string;
+  sections: ExportReportSections;
+}
+
+export interface ExportReportResult {
+  path: string;
+  filename: string;
+  sizeBytes: number;
+}

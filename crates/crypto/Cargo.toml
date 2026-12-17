@@ -1,0 +1,16 @@
+[package]
+name = "mc-crypto"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+aes-gcm = "0.10"
+argon2 = "0.5"
+bip39 = { version = "2", features = ["rand"] }
+hex = "0.4"
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.10"
+thiserror = "2"
+unicode-normalization = "0.1"
+zeroize = { version = "1", features = ["derive"] }
