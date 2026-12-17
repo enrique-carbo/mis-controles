@@ -94,24 +94,28 @@ Detalle completo en [DESIGN.md](./DESIGN.md).
 
 ## Cómo correrlo
 
-*(pendiente de código)*
-
 ```bash
 pnpm install
 pnpm tauri dev          # desktop
-pnpm tauri android dev  # Android (requiere JDK 17, SDK, NDK 27)
+pnpm tauri android init # una vez, genera src-tauri/gen/android (requiere JDK 17, SDK, NDK 27)
+pnpm tauri android dev  # Android
 ```
 
 Requisitos de Android: JDK 17 o 21, Android SDK con Build-Tools y API 36,
 NDK r27, `ANDROID_HOME` y `NDK_HOME` configurados. El plugin de Keystore requiere
 **Android 9+ (minSdk 28)** en el proyecto Android generado.
 
+**CI (GitHub Actions):** `.github/workflows/ci.yml` corre en cada push a `main`:
+- Desktop: `pnpm build`, tests Rust, `cargo check` y build Tauri debug.
+- Android: instala SDK/NDK, inicializa el proyecto y compila `app-universal-debug.apk`
+  (se descarga como artifact `miscontroles-android-debug-apk` desde la página del run).
+
 ## Estado
 
 | Fase | Estado |
 |---|---|
-| Diseño (docs base, modelo, cripto, stack cerrado) | ✅ en curso |
-| Vertical slice Android (perfil + medicación + toma + PDF) | ⏳ |
+| Diseño (docs base, modelo, cripto, stack cerrado) | ✅ cerrado |
+| Vertical slice Android (perfil + medicación + toma + PDF) | 🟡 código completo + CI verde; falta validar en dispositivo real |
 | Cuidadores y roles | ⏳ |
 | Export completo | ⏳ |
 | Sync automático | ⏳ |

@@ -24,6 +24,10 @@ con historial de variables vitales, export PDF (Typst embebido) compartido por s
 sheet, DEK envuelta por Keystore (usada solo desde Rust) y recuperación BIP-39. Sin
 estudios/fotos, sin sync, sin roles múltiples.
 
+**Estado actual:** implementado y compilando en CI (desktop + APK Android debug).
+Falta la validación en dispositivo Android real (Keystore/biometría, share sheet,
+SQLCipher y rendimiento de Argon2id).
+
 **Salida:** un cuidador puede cargar un día completo y exportar un PDF que un médico
 lee sin preguntar. Validado en dispositivo Android real, no en emulador.
 
