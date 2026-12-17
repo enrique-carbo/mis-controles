@@ -395,7 +395,9 @@ MdRenderer   PdfRenderer (Typst embebido)
 - **Tema** — claro pulido en el MVP, con CSS variables preparadas para oscuro
   (Fase 3).
 - **SQLite cifrado** — SQLCipher con `sqlx`, exclusivamente desde `crates/db`, con
-  migraciones versionadas (`schema_migrations`) desde el día 1.
+  migraciones versionadas (`schema_migrations`) desde el día 1. `libsqlite3-sys` usa
+  `bundled-sqlcipher-vendored-openssl` para compilar también en Android (OpenSSL
+  vendorizado con el NDK, sin depender de librerías del host).
 - **Crates cripto** — `aes-gcm`, `argon2`, `bip39`, `zeroize`, `sha2`.
 - **Crates de dominio/utilidades** — `serde`, `serde_json`, `thiserror`, `uuid`
   (v7), `chrono` + `chrono-tz` para zona horaria IANA.
