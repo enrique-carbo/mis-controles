@@ -83,7 +83,7 @@ export function MedicationHistory() {
   });
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-4 lg:space-y-0">
       <div className="rounded-2xl border border-(--color-border) bg-(--color-surface) p-4">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-lg font-semibold">

@@ -157,7 +157,8 @@ export function MeasurementHistory() {
           {t("vitals.empty")}
         </p>
       ) : (
-        groups.map((group) => (
+        <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
+          {groups.map((group) => (
           <div key={group.dateKey} className="space-y-2">
             <h3 className="text-xs font-medium uppercase tracking-wide text-(--color-muted)">
               {new Date(`${group.dateKey}T00:00:00`).toLocaleDateString(
@@ -204,7 +205,8 @@ export function MeasurementHistory() {
               })}
             </ul>
           </div>
-        ))
+          ))}
+        </div>
       )}
     </section>
   );

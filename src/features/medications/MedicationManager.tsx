@@ -547,7 +547,7 @@ export function MedicationManager({
           {t("meds.empty")}
         </p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-2 lg:space-y-0">
           {medications.map((medication) => (
             <li
               key={medication.id}

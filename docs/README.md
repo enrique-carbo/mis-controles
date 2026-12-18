@@ -105,6 +105,11 @@ Requisitos de Android: JDK 17 o 21, Android SDK con Build-Tools y API 36,
 NDK r27, `ANDROID_HOME` y `NDK_HOME` configurados. El plugin de Keystore requiere
 **Android 9+ (minSdk 28)** en el proyecto Android generado.
 
+**Layouts:** mobile-first por defecto (`max-w-md`, bottom nav de 6 tabs) para
+teléfono/tablet; desde `lg` (≥1024px, desktop) se muestra sidebar de navegación,
+contenido más ancho (`max-w-5xl`) y grillas de dos columnas (Hoy, Informe,
+Historial, listas). Misma app, sin forks por plataforma.
+
 **CI (GitHub Actions):** `.github/workflows/ci.yml` no corre en cada commit; se
 dispara manualmente (Actions → CI → **Run workflow**) o al pushear un tag `v*`:
 - Desktop: `pnpm test`, `pnpm build`, tests Rust, `cargo check` y build Tauri debug.
@@ -114,6 +119,10 @@ dispara manualmente (Actions → CI → **Run workflow**) o al pushear un tag `v
   APK usa el icono por defecto de Tauri) y compila:
   - `miscontroles-android-debug-apk` (debug, pesado, para desarrollo).
   - `miscontroles-android-release-apk` (release arm64, firmado en CI).
+- **Desktop builds (`.github/workflows/desktop.yml`):** mismo disparador manual
+  o tag `v*`; compila y sube artifacts:
+  - Linux: `miscontroles-linux` (`.deb` + `.AppImage`).
+  - Windows: `miscontroles-windows` (`.msi` + instalador NSIS `.exe`).
 
 **Firma release Android:** si configurás los secrets `ANDROID_KEYSTORE_BASE64`,
 `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (opcional, default

@@ -30,8 +30,9 @@ Toda la documentación vive en `docs/`: `README.md`, `DESIGN.md`, `ROADMAP.md` y
    la biometría.
 6. **Mobile-first.** Layout fluido, `BottomNav` en mobile, touch targets ≥ 44px,
    `env(safe-area-inset-*)`, `max-w-md` como default. El layout desktop se agrega
-   con breakpoints `md:`/`lg:`, no al revés. Accesibilidad: contraste AA, escalado
-   de texto, labels para lectores de pantalla.
+   con breakpoints `lg:` (sidebar de navegación, `max-w-5xl` y grillas de dos
+   columnas), no al revés; tablet mantiene el layout mobile. Accesibilidad:
+   contraste AA, escalado de texto, labels para lectores de pantalla.
 7. **Nada de lógica de negocio en componentes React.** Los componentes muestran
    estado y disparan comandos. La lógica está en el núcleo Rust. La UI traduce
    códigos estables (`taken`, `omitted`, `late`) con i18n.

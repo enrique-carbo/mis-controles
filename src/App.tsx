@@ -116,75 +116,23 @@ function App() {
 
   const isAdmin = session.role === "admin";
   const canRecord = session.role === "admin" || session.role === "editor";
+  const wideTab = tab === "today" || tab === "report";
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col px-4 pb-24 pt-6">
-      <header className="mb-5 flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+    <div className="min-h-dvh bg-(--color-bg) lg:flex">
+      {/* Sidebar desktop (lg+); en móvil/tablet se mantiene la bottom nav */}
+      <aside className="hidden lg:flex lg:w-60 lg:shrink-0 lg:flex-col lg:border-r lg:border-(--color-border) lg:bg-(--color-surface) lg:p-4">
+        <div className="flex items-center gap-2.5 px-2">
           <img src={logoUrl} alt="" aria-hidden="true" className="size-10 shrink-0" />
-          <div>
-            <h1 className="text-xl font-semibold">{t("app.title")}</h1>
-            <p className="text-xs text-(--color-muted)">
+          <div className="min-w-0">
+            <h1 className="truncate text-lg font-semibold">{t("app.title")}</h1>
+            <p className="truncate text-[11px] text-(--color-muted)">
               {session.displayName}
-            </p>
-            <p className="text-[11px] text-(--color-muted)">
-              {session.memberName} · {t(`roles.${session.role}`)}
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => void handleLock()}
-          aria-label={t("nav.lock")}
-          className="flex items-center gap-1.5 rounded-xl border border-(--color-border) px-2.5 py-2 text-xs text-(--color-muted)"
-        >
-          <Lock className="size-3.5" aria-hidden="true" />
-          {t("nav.lock")}
-        </button>
-      </header>
 
-      <main className="flex-1">
-        {tab === "today" && (
-          <div className="space-y-4">
-            <BmiCard session={session} />
-            <MedicationLog
-              refreshKey={medsRefreshKey}
-              canRecord={canRecord}
-            />
-            {isAdmin && (
-              <PatientProfileCard session={session} onUpdated={setSession} />
-            )}
-          </div>
-        )}
-        {tab === "medications" && (
-          <MedicationManager
-            canEdit={isAdmin}
-            onChanged={() => setMedsRefreshKey((key) => key + 1)}
-          />
-        )}
-        {tab === "history" && <MedicationHistory />}
-        {tab === "log" && (
-          <DailyLogger
-            onSubmit={handleMeasurementSubmit}
-            readOnly={!canRecord}
-          />
-        )}
-        {tab === "vitals" && <MeasurementHistory />}
-        {tab === "report" && (
-          <div className="space-y-4">
-            <ExportReport />
-            {isAdmin && (
-              <>
-                <MembersPanel session={session} />
-                <BackupPanel />
-              </>
-            )}
-          </div>
-        )}
-      </main>
-
-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-(--color-border) bg-(--color-surface) pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto grid max-w-md grid-cols-6">
+        <nav className="mt-6 flex flex-1 flex-col gap-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -193,17 +141,133 @@ function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] ${
-                  active ? "text-(--color-primary)" : "text-slate-400"
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors ${
+                  active
+                    ? "bg-(--color-primary) text-white"
+                    : "text-slate-600 hover:bg-slate-100"
                 }`}
               >
-                <Icon className="size-5" aria-hidden="true" />
+                <Icon className="size-5 shrink-0" aria-hidden="true" />
                 {t(item.labelKey)}
               </button>
             );
           })}
+        </nav>
+
+        <div className="mt-4 space-y-2 border-t border-(--color-border) px-2 pt-3">
+          <p className="text-xs text-(--color-muted)">
+            {session.memberName} · {t(`roles.${session.role}`)}
+          </p>
+          <button
+            type="button"
+            onClick={() => void handleLock()}
+            aria-label={t("nav.lock")}
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-(--color-border) px-2.5 py-2 text-xs text-(--color-muted)"
+          >
+            <Lock className="size-3.5" aria-hidden="true" />
+            {t("nav.lock")}
+          </button>
         </div>
-      </nav>
+      </aside>
+
+      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-24 pt-6 lg:mx-0 lg:max-w-none lg:flex-1 lg:px-8 lg:pb-8 lg:pt-8">
+        <div
+          className={`mx-auto w-full lg:flex lg:min-h-full lg:flex-1 lg:flex-col ${
+            wideTab ? "lg:max-w-5xl" : "lg:max-w-3xl"
+          }`}
+        >
+          <header className="mb-5 flex items-start justify-between gap-3 lg:hidden">
+            <div className="flex items-center gap-2.5">
+              <img src={logoUrl} alt="" aria-hidden="true" className="size-10 shrink-0" />
+              <div>
+                <h1 className="text-xl font-semibold">{t("app.title")}</h1>
+                <p className="text-xs text-(--color-muted)">
+                  {session.displayName}
+                </p>
+                <p className="text-[11px] text-(--color-muted)">
+                  {session.memberName} · {t(`roles.${session.role}`)}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleLock()}
+              aria-label={t("nav.lock")}
+              className="flex items-center gap-1.5 rounded-xl border border-(--color-border) px-2.5 py-2 text-xs text-(--color-muted)"
+            >
+              <Lock className="size-3.5" aria-hidden="true" />
+              {t("nav.lock")}
+            </button>
+          </header>
+
+          <main className="flex-1">
+            {tab === "today" && (
+              <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+                <div className="space-y-4">
+                  <BmiCard session={session} />
+                  {isAdmin && (
+                    <PatientProfileCard
+                      session={session}
+                      onUpdated={setSession}
+                    />
+                  )}
+                </div>
+                <MedicationLog
+                  refreshKey={medsRefreshKey}
+                  canRecord={canRecord}
+                />
+              </div>
+            )}
+            {tab === "medications" && (
+              <MedicationManager
+                canEdit={isAdmin}
+                onChanged={() => setMedsRefreshKey((key) => key + 1)}
+              />
+            )}
+            {tab === "history" && <MedicationHistory />}
+            {tab === "log" && (
+              <DailyLogger
+                onSubmit={handleMeasurementSubmit}
+                readOnly={!canRecord}
+              />
+            )}
+            {tab === "vitals" && <MeasurementHistory />}
+            {tab === "report" && (
+              <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+                <ExportReport />
+                {isAdmin && (
+                  <div className="space-y-4">
+                    <MembersPanel session={session} />
+                    <BackupPanel />
+                  </div>
+                )}
+              </div>
+            )}
+          </main>
+        </div>
+
+        <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-(--color-border) bg-(--color-surface) pb-[env(safe-area-inset-bottom)] lg:hidden">
+          <div className="mx-auto grid max-w-md grid-cols-6">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setTab(item.id)}
+                  className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] ${
+                    active ? "text-(--color-primary)" : "text-slate-400"
+                  }`}
+                >
+                  <Icon className="size-5" aria-hidden="true" />
+                  {t(item.labelKey)}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
     </div>
   );
 }
