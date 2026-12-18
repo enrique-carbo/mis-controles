@@ -1,0 +1,7 @@
+{
+  "default": "logo.svg",
+  "bg_color": "#F8FAFC",
+  "android_bg": "android-bg.svg",
+  "android_fg": "android-fg.svg",
+  "android_fg_scale": 100
+}
