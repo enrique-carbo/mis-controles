@@ -4,6 +4,7 @@ import { FileUp, Fingerprint } from "lucide-react";
 import logoUrl from "@/assets/logo.svg";
 import {
   commandErrorMessage,
+  completeKeystoreUnlock,
   enableBiometricUnlock,
   initVault,
   platformInfo,
@@ -15,6 +16,7 @@ import {
 import { fileToBase64 } from "@/lib/file";
 import type {
   InitVaultResult,
+  MemberChoice,
   PatientSex,
   PlatformInfo,
   RestoreMethod,
@@ -54,6 +56,11 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [platform, setPlatform] = useState<PlatformInfo | null>(null);
+  const [keystoreMembers, setKeystoreMembers] = useState<
+    MemberChoice[] | null
+  >(null);
+  const [selectedMemberId, setSelectedMemberId] = useState("");
+  const [memberPin, setMemberPin] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -71,11 +78,43 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
     setError(null);
   };
 
+  const biometricAllowed =
+    platform?.keystoreAvailable &&
+    platform.biometricUnlockPolicy !== "disabled";
+
   const handleKeystoreUnlock = async () => {
     resetMessages();
     setBusy(true);
     try {
-      const session = await unlockVaultWithKeystore();
+      const result = await unlockVaultWithKeystore();
+      if (result.status === "unlocked") {
+        onUnlocked(result.session);
+        return;
+      }
+      setKeystoreMembers(result.members);
+      setSelectedMemberId(result.members[0]?.id ?? "");
+      setMemberPin("");
+    } catch (err) {
+      setError(commandErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCompleteKeystoreUnlock = async (
+    event: SubmitEvent<HTMLFormElement>,
+  ) => {
+    event.preventDefault();
+    resetMessages();
+    if (!selectedMemberId) return;
+    setBusy(true);
+    try {
+      const session = await completeKeystoreUnlock(
+        selectedMemberId,
+        memberPin,
+      );
+      setMemberPin("");
+      setKeystoreMembers(null);
       onUnlocked(session);
     } catch (err) {
       setError(commandErrorMessage(err));
@@ -235,7 +274,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
           </p>
         )}
 
-        {platform?.keystoreAvailable && (
+        {biometricAllowed && (
           <button
             type="button"
             disabled={!phraseConfirmed || busy}
@@ -254,7 +293,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
           disabled={!phraseConfirmed || busy}
           onClick={() => void handleContinueFromPhrase(false)}
           className={`w-full rounded-xl py-3 font-medium disabled:opacity-50 ${
-            platform?.keystoreAvailable
+            biometricAllowed
               ? "border border-(--color-border)"
               : "bg-(--color-primary) text-white"
           }`}
@@ -454,7 +493,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
         </form>
       ) : (
         <>
-          {mode === "unlock" && platform?.keystoreAvailable && (
+          {mode === "unlock" && biometricAllowed && !keystoreMembers && (
             <button
               type="button"
               disabled={busy}
@@ -468,9 +507,75 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
             </button>
           )}
 
+          {mode === "unlock" && keystoreMembers && (
+            <form
+              onSubmit={handleCompleteKeystoreUnlock}
+              className="space-y-4 rounded-2xl border border-(--color-border) bg-(--color-surface) p-4"
+            >
+              <div>
+                <h2 className="font-medium">{t("vault.chooseMemberTitle")}</h2>
+                <p className="text-xs text-(--color-muted)">
+                  {t("vault.chooseMemberHint")}
+                </p>
+              </div>
+              <label className="flex flex-col gap-1 text-sm font-medium">
+                {t("vault.member")}
+                <select
+                  value={selectedMemberId}
+                  onChange={(e) => setSelectedMemberId(e.target.value)}
+                  className="rounded-lg border border-(--color-border) bg-transparent px-3 py-2.5 text-sm font-normal"
+                >
+                  {keystoreMembers.map((member) => (
+                    <option key={member.id} value={member.id}>
+                      {member.displayName} · {t(`roles.${member.role}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1 text-sm font-medium">
+                {t("vault.memberPin")}
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  required
+                  value={memberPin}
+                  onChange={(e) => setMemberPin(e.target.value)}
+                  className="rounded-lg border border-(--color-border) bg-transparent px-3 py-2.5 text-sm font-normal"
+                />
+              </label>
+              {error && (
+                <p role="alert" className="text-sm text-red-600">
+                  {error}
+                </p>
+              )}
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="flex-1 rounded-xl bg-(--color-primary) py-3 font-medium text-white disabled:opacity-50"
+                >
+                  {busy ? t("vault.working") : t("vault.enter")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetMessages();
+                    setKeystoreMembers(null);
+                    setMemberPin("");
+                  }}
+                  className="rounded-xl border border-(--color-border) px-4 py-3 text-sm"
+                >
+                  {t("vault.cancel")}
+                </button>
+              </div>
+            </form>
+          )}
+
           <form
             onSubmit={handleSetupOrUnlock}
-            className="space-y-4 rounded-2xl border border-(--color-border) bg-(--color-surface) p-4"
+            className={`space-y-4 rounded-2xl border border-(--color-border) bg-(--color-surface) p-4 ${
+              mode === "unlock" && keystoreMembers ? "hidden" : ""
+            }`}
           >
             {mode === "setup" && (
               <>

@@ -44,9 +44,13 @@ interface WeeklyDayDraft {
 
 interface MedicationManagerProps {
   onChanged?: () => void;
+  canEdit?: boolean;
 }
 
-export function MedicationManager({ onChanged }: MedicationManagerProps) {
+export function MedicationManager({
+  onChanged,
+  canEdit = true,
+}: MedicationManagerProps) {
   const { t } = useTranslation();
   const [medications, setMedications] = useState<MedicationDto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -256,7 +260,7 @@ export function MedicationManager({ onChanged }: MedicationManagerProps) {
           <Pill className="size-5" aria-hidden="true" />
           {t("meds.title")}
         </h2>
-        {!isFormOpen && (
+        {!isFormOpen && canEdit && (
           <button
             type="button"
             onClick={openNew}
@@ -567,23 +571,25 @@ export function MedicationManager({ onChanged }: MedicationManagerProps) {
                   </p>
                 </div>
               </div>
-              <div className="flex shrink-0 items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => openEdit(medication)}
-                  className="rounded-lg px-2 py-1 text-xs text-slate-600 hover:bg-slate-100"
-                >
-                  {t("meds.edit")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleDelete(medication)}
-                  aria-label={t("meds.delete")}
-                  className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
-                >
-                  <Trash2 className="size-4" aria-hidden="true" />
-                </button>
-              </div>
+              {canEdit && (
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(medication)}
+                    className="rounded-lg px-2 py-1 text-xs text-slate-600 hover:bg-slate-100"
+                  >
+                    {t("meds.edit")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete(medication)}
+                    aria-label={t("meds.delete")}
+                    className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                  >
+                    <Trash2 className="size-4" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </li>
           ))}
         </ul>

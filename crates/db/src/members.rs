@@ -43,6 +43,15 @@ impl Database {
         rows.into_iter().map(row_to_member).collect()
     }
 
+    pub async fn update_member_role(&self, id: Uuid, role: Role) -> Result<(), DbError> {
+        sqlx::query("UPDATE members SET role = ? WHERE id = ?")
+            .bind(role.as_str())
+            .bind(id.to_string())
+            .execute(self.pool())
+            .await?;
+        Ok(())
+    }
+
     pub async fn revoke_member(&self, id: Uuid, revoked_at: chrono::DateTime<chrono::Utc>) -> Result<(), DbError> {
         sqlx::query("UPDATE members SET revoked_at = ? WHERE id = ?")
             .bind(dt_to_millis(revoked_at))

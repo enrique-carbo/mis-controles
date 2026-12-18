@@ -9,6 +9,7 @@ type FormValues = Record<string, number | Record<string, number> | undefined>;
 
 interface DailyLoggerProps {
   onSubmit: (input: MeasurementLogInput) => Promise<void>;
+  readOnly?: boolean;
 }
 
 function todayLocalISO(): string {
@@ -26,7 +27,7 @@ function isRecord(value: unknown): value is Record<string, number> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function DailyLogger({ onSubmit }: DailyLoggerProps) {
+export function DailyLogger({ onSubmit, readOnly = false }: DailyLoggerProps) {
   const { t } = useTranslation();
   const [date, setDate] = useState(todayLocalISO());
   const [time, setTime] = useState(currentLocalTime());
@@ -131,6 +132,11 @@ export function DailyLogger({ onSubmit }: DailyLoggerProps) {
     >
       <div className="space-y-3 border-b border-(--color-border) pb-4">
         <h2 className="text-lg font-semibold">{t("measurements.title")}</h2>
+        {readOnly && (
+          <p className="rounded-lg bg-slate-100 p-2 text-xs text-(--color-muted)">
+            {t("measurements.readOnly")}
+          </p>
+        )}
         <div className="grid grid-cols-2 gap-2">
           <label className="flex flex-col gap-1 text-xs text-(--color-muted)">
             {t("measurements.date")}
@@ -308,7 +314,7 @@ export function DailyLogger({ onSubmit }: DailyLoggerProps) {
 
         <button
           type="submit"
-          disabled={isSaving}
+          disabled={isSaving || readOnly}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-(--color-primary) py-3 font-medium text-white disabled:opacity-50"
         >
           <Plus className="size-4" aria-hidden="true" />

@@ -116,7 +116,7 @@ NDK r27, `ANDROID_HOME` y `NDK_HOME` configurados. El plugin de Keystore requier
 |---|---|
 | Diseño (docs base, modelo, cripto, stack cerrado) | ✅ cerrado |
 | Vertical slice Android (perfil + medicación + toma + PDF) | ✅ validado en dispositivo real (TCL 408, Android 12) |
-| Cuidadores y roles | ⏳ |
+| Cuidadores y roles | 🟡 implementado (miembros, PIN/envelopes, roles, política biométrica); falta validar en tablet compartida real |
 | Export completo | ⏳ |
 | Sync automático | ⏳ |
 | Institución | ⏳ |
@@ -131,7 +131,7 @@ Todo vive en `docs/`:
 - [SKILL.md](./SKILL.md) — convenciones para trabajar en el repo
 - [ROADMAP.md](./ROADMAP.md) — fases y criterios de salida
 - [SECURITY.md](./SECURITY.md) — modelo de amenazas, garantías y límites
-- [docs/adr/](./adr/) — decisiones de arquitectura (ADR-0001 a ADR-0007)
+- [docs/adr/](./adr/) — decisiones de arquitectura (ADR-0001 a ADR-0008)
 
 Pendiente de redactar: `AGENTS.md`.
 

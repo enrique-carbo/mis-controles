@@ -71,6 +71,8 @@ export interface VaultStatus {
 
 export type PatientSex = "male" | "female" | "other";
 
+export type MemberRole = "admin" | "editor" | "viewer";
+
 export interface SessionInfo {
   profileId: string;
   displayName: string;
@@ -78,8 +80,29 @@ export interface SessionInfo {
   sex: PatientSex | null;
   birthDate: string | null;
   memberId: string;
-  role: string;
+  memberName: string;
+  role: MemberRole;
 }
+
+export interface MemberDto {
+  id: string;
+  displayName: string;
+  role: MemberRole;
+  revokedAt: string | null;
+  createdAt: string;
+}
+
+export interface MemberChoice {
+  id: string;
+  displayName: string;
+  role: MemberRole;
+}
+
+export type KeystoreUnlockResult =
+  | { status: "unlocked"; session: SessionInfo }
+  | { status: "choose_member"; members: MemberChoice[] };
+
+export type BiometricUnlockPolicy = "disabled" | "admin_only" | "any_member";
 
 export interface InitVaultResult {
   session: SessionInfo;
@@ -105,6 +128,7 @@ export interface PlatformInfo {
   isAndroid: boolean;
   keystoreAvailable: boolean;
   shareAvailable: boolean;
+  biometricUnlockPolicy: BiometricUnlockPolicy;
 }
 
 export interface ScheduledDoseInput {

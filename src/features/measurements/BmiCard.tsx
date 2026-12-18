@@ -22,6 +22,7 @@ function parsePositive(value: string): number | null {
 
 export function BmiCard({ session }: BmiCardProps) {
   const { t } = useTranslation();
+  const canRecord = session.role === "admin" || session.role === "editor";
   const [latestWeight, setLatestWeight] = useState<number | null>(null);
   const [storedHeight, setStoredHeight] = useState<number | null>(null);
   const [storedWaist, setStoredWaist] = useState<number | null>(null);
@@ -252,7 +253,7 @@ export function BmiCard({ session }: BmiCardProps) {
       <button
         type="button"
         onClick={() => void handleSaveMeasures()}
-        disabled={isSaving || !hasChanges}
+        disabled={isSaving || !hasChanges || !canRecord}
         className="w-full rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-white disabled:opacity-50"
       >
         {isSaving ? t("bmi.saving") : t("bmi.saveMeasures")}

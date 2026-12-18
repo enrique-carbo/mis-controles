@@ -5,14 +5,14 @@ use std::collections::BTreeMap;
 use chrono::{DateTime, NaiveDate, NaiveTime, Utc};
 use mc_domain::{
     derive_dose_slots, AdherenceSummary, DoseSlotStatus, DoseStatus, Event, Medication,
-    MedicationSchedule, ScheduledDose,
+    MedicationSchedule, Role, ScheduledDose,
 };
 use serde::{Deserialize, Serialize};
 use tauri::State;
 use uuid::Uuid;
 
 use crate::error::CommandError;
-use crate::state::AppState;
+use crate::state::{require_role, AppState};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -218,6 +218,7 @@ pub async fn save_medication(
     let session = guard
         .as_ref()
         .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
+    require_role(session, &[Role::Admin])?;
 
     let id = match input.id.as_deref() {
         Some(value) => parse_uuid(value, "id")?,
@@ -257,6 +258,7 @@ pub async fn delete_medication(
     let session = guard
         .as_ref()
         .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
+    require_role(session, &[Role::Admin])?;
     let id = parse_uuid(&id, "id")?;
     Ok(session.db.delete_medication(id).await?)
 }
@@ -403,6 +405,7 @@ pub async fn record_dose_taken(
     let session = guard
         .as_ref()
         .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
+    require_role(session, &[Role::Admin, Role::Editor])?;
     let medication = session
         .db
         .get_medication(medication_id)
@@ -439,6 +442,7 @@ pub async fn record_dose_omitted(
     let session = guard
         .as_ref()
         .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
+    require_role(session, &[Role::Admin, Role::Editor])?;
     let medication = session
         .db
         .get_medication(medication_id)

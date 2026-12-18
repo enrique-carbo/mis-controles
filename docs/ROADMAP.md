@@ -9,7 +9,7 @@ Docs base en `docs/`: README, DESIGN, SKILL y ROADMAP. Las decisiones de stack y
 cripto están cerradas en DESIGN (SQLCipher + `sqlx`, Typst embebido, DEK/KEK con
 Keystore y recuperación BIP-39).
 
-Estado de documentación: `SECURITY.md` y los ADRs 0001–0007 están redactados en
+Estado de documentación: `SECURITY.md` y los ADRs 0001–0008 están redactados en
 `docs/` y reflejan las decisiones implementadas y validadas en Fase 1. Queda
 pendiente `AGENTS.md` (opcional, puede apuntar a `SKILL.md`).
 
@@ -40,6 +40,14 @@ de que el PDF viaja sin cifrar antes de compartirlo.
 Admin + editores en una tablet, PIN por miembro, envelopes múltiples, autoría visible
 en cada evento y `device_policy.biometric_unlock` (`disabled | admin_only |
 any_member`): en tablet compartida la biometría no reemplaza miembro + PIN.
+
+**Estado actual:** implementado en código y CI — miembros con PIN/envelopes
+propios (`member_<id>.enc`), roles `admin/editor/viewer` aplicados en UI y
+comandos, `MembersPanel` para gestión, autoría por `member_id`, y
+`device_policy.biometric_unlock` (`disabled | admin_only | any_member`) con flujo
+miembro + PIN en `any_member`. Backups formato 2 incluyen todos los envelopes;
+formato 1 sigue siendo restaurable. Falta validación en tablet compartida real y
+rate limiting de PIN.
 
 **Salida:** dos cuidadores se relevan sin pisarse; el registro muestra quién hizo qué.
 

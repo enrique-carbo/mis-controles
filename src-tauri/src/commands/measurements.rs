@@ -2,14 +2,14 @@ use std::collections::BTreeMap;
 
 use chrono::{DateTime, NaiveDate, Utc};
 use mc_domain::{
-    Event, EventType, MeasurementData, MeasurementInputType, MeasurementSnapshot,
+    Event, EventType, MeasurementData, MeasurementInputType, MeasurementSnapshot, Role,
     SubFieldSnapshot, ValidationRange,
 };
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
 use crate::error::CommandError;
-use crate::state::AppState;
+use crate::state::{require_role, AppState};
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -115,6 +115,7 @@ pub async fn log_measurements(
     let session = guard
         .as_ref()
         .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
+    require_role(session, &[Role::Admin, Role::Editor])?;
 
     let now = Utc::now();
     let measured_at = input.measured_at;

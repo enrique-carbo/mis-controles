@@ -12,13 +12,17 @@ import type { DailyDosesDto, DoseSlotDto } from "@/types";
 
 interface MedicationLogProps {
   refreshKey?: number;
+  canRecord?: boolean;
 }
 
 function slotKey(slot: DoseSlotDto): string {
   return `${slot.medicationId}|${slot.scheduledAt}`;
 }
 
-export function MedicationLog({ refreshKey }: MedicationLogProps) {
+export function MedicationLog({
+  refreshKey,
+  canRecord = true,
+}: MedicationLogProps) {
   const { t } = useTranslation();
   const [date, setDate] = useState(todayLocalISO());
   const [doses, setDoses] = useState<DailyDosesDto | null>(null);
@@ -82,7 +86,12 @@ export function MedicationLog({ refreshKey }: MedicationLogProps) {
   return (
     <section className="space-y-4">
       <div className="flex items-end justify-between gap-3">
+        <div>
         <h2 className="text-lg font-semibold">{t("doses.title")}</h2>
+        {!canRecord && (
+          <p className="text-xs text-(--color-muted)">{t("doses.readOnly")}</p>
+        )}
+      </div>
         <label className="flex flex-col gap-1 text-xs text-(--color-muted)">
           {t("doses.date")}
           <input
@@ -149,7 +158,7 @@ export function MedicationLog({ refreshKey }: MedicationLogProps) {
               >
                 <button
                   type="button"
-                  disabled={!isPending}
+                  disabled={!isPending || !canRecord}
                   onClick={() => {
                     setSelectedKey(key);
                     setOmitMode(false);
@@ -193,7 +202,7 @@ export function MedicationLog({ refreshKey }: MedicationLogProps) {
                   </span>
                 </button>
 
-                {isSelected && isPending && (
+                {isSelected && isPending && canRecord && (
                   <div className="mt-3 space-y-3 border-t border-(--color-border) pt-3">
                     {!omitMode ? (
                       <>

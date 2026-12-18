@@ -3,6 +3,11 @@
     "title": "MisControles",
     "tagline": "Historia clínica personal y medicación crónica"
   },
+  "roles": {
+    "admin": "Admin",
+    "editor": "Editor",
+    "viewer": "Lector"
+  },
   "nav": {
     "today": "Hoy",
     "medications": "Medicamentos",
@@ -49,7 +54,13 @@
     "restoreAction": "Restaurar y entrar",
     "back": "Volver",
     "enableBiometricAndContinue": "Activar huella/rostro y continuar",
-    "unlockWithBiometric": "Desbloquear con huella o rostro"
+    "unlockWithBiometric": "Desbloquear con huella o rostro",
+    "chooseMemberTitle": "¿Quién sos?",
+    "chooseMemberHint": "La biometría desbloqueó el vault; elegí tu miembro e ingresá tu PIN para registrar con tu autoría.",
+    "member": "Miembro",
+    "memberPin": "PIN del miembro",
+    "enter": "Entrar",
+    "cancel": "Cancelar"
   },
   "categories": {
     "metabolic": "Metabólicas",
@@ -94,7 +105,8 @@
     "saving": "Guardando...",
     "errorEmpty": "Ingresá al menos un dato antes de guardar.",
     "success": "Registro guardado con éxito.",
-    "error": "No se pudo guardar el registro."
+    "error": "No se pudo guardar el registro.",
+    "readOnly": "Solo lectura: tu rol permite consultar y exportar, no registrar mediciones."
   },
   "weekdays": {
     "mon": "Lun",
@@ -162,7 +174,8 @@
     "saving": "Guardando...",
     "errorAction": "No se pudo registrar la acción.",
     "summary": "Adherencia",
-    "summaryCount": "{{taken}} tomadas · {{late}} tardías · {{omitted}} omitidas · {{pending}} pendientes"
+    "summaryCount": "{{taken}} tomadas · {{late}} tardías · {{omitted}} omitidas · {{pending}} pendientes",
+    "readOnly": "Solo lectura: tu rol permite consultar y exportar, no registrar tomas."
   },
   "history": {
     "title": "Historial",
@@ -209,6 +222,38 @@
     "saving": "Guardando...",
     "saved": "Datos guardados.",
     "error": "No se pudieron guardar los datos."
+  },
+  "members": {
+    "title": "Miembros y roles",
+    "subtitle": "Cada miembro tiene su propio PIN y envelope de la DEK. El Admin configura qué puede hacer cada uno.",
+    "you": "vos",
+    "roleFor": "Rol de {{name}}",
+    "roleUpdated": "Rol de {{name}} actualizado.",
+    "resetPin": "Cambiar PIN",
+    "resetPrompt": "Nuevo PIN (mínimo 6 caracteres):",
+    "pinUpdated": "PIN de {{name}} actualizado.",
+    "revoke": "Revocar",
+    "revokeConfirm": "¿Revocar a {{name}}? No podrá desbloquear el vault; sus eventos pasados conservan la autoría.",
+    "revokedStatus": "{{name}} fue revocado.",
+    "revoked": "Revocado",
+    "addTitle": "Agregar miembro",
+    "name": "Nombre",
+    "namePlaceholder": "Ej: Mamá",
+    "role": "Rol",
+    "pin": "PIN (mínimo 6 caracteres)",
+    "add": "Agregar miembro",
+    "adding": "Agregando...",
+    "added": "Miembro agregado."
+  },
+  "policy": {
+    "title": "Biometría del dispositivo",
+    "hint": "La biometría solo desbloquea la DEK del dispositivo; no identifica al miembro. En tablet compartida usá Deshabilitada o Solo Admin, y cada cuidador entra con su PIN.",
+    "label": "Política de desbloqueo biométrico",
+    "disabled": "Deshabilitada",
+    "adminOnly": "Solo Admin",
+    "anyMember": "Cualquier miembro (pide miembro + PIN)",
+    "save": "Guardar política",
+    "saved": "Política guardada."
   },
   "backup": {
     "title": "Respaldo y recuperación",

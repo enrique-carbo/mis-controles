@@ -13,6 +13,7 @@ import logoUrl from "@/assets/logo.svg";
 import { BackupPanel } from "@/features/backup/BackupPanel";
 import { ExportReport } from "@/features/export/ExportReport";
 import { BmiCard } from "@/features/measurements/BmiCard";
+import { MembersPanel } from "@/features/members/MembersPanel";
 import { DailyLogger } from "@/features/measurements/DailyLogger";
 import { MeasurementHistory } from "@/features/measurements/MeasurementHistory";
 import { MedicationHistory } from "@/features/medications/MedicationHistory";
@@ -113,6 +114,9 @@ function App() {
     );
   }
 
+  const isAdmin = session.role === "admin";
+  const canRecord = session.role === "admin" || session.role === "editor";
+
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col px-4 pb-24 pt-6">
       <header className="mb-5 flex items-start justify-between gap-3">
@@ -122,6 +126,9 @@ function App() {
             <h1 className="text-xl font-semibold">{t("app.title")}</h1>
             <p className="text-xs text-(--color-muted)">
               {session.displayName}
+            </p>
+            <p className="text-[11px] text-(--color-muted)">
+              {session.memberName} · {t(`roles.${session.role}`)}
             </p>
           </div>
         </div>
@@ -140,24 +147,38 @@ function App() {
         {tab === "today" && (
           <div className="space-y-4">
             <BmiCard session={session} />
-            <MedicationLog refreshKey={medsRefreshKey} />
-            <PatientProfileCard session={session} onUpdated={setSession} />
+            <MedicationLog
+              refreshKey={medsRefreshKey}
+              canRecord={canRecord}
+            />
+            {isAdmin && (
+              <PatientProfileCard session={session} onUpdated={setSession} />
+            )}
           </div>
         )}
         {tab === "medications" && (
           <MedicationManager
+            canEdit={isAdmin}
             onChanged={() => setMedsRefreshKey((key) => key + 1)}
           />
         )}
         {tab === "history" && <MedicationHistory />}
         {tab === "log" && (
-          <DailyLogger onSubmit={handleMeasurementSubmit} />
+          <DailyLogger
+            onSubmit={handleMeasurementSubmit}
+            readOnly={!canRecord}
+          />
         )}
         {tab === "vitals" && <MeasurementHistory />}
         {tab === "report" && (
           <div className="space-y-4">
             <ExportReport />
-            <BackupPanel />
+            {isAdmin && (
+              <>
+                <MembersPanel session={session} />
+                <BackupPanel />
+              </>
+            )}
           </div>
         )}
       </main>

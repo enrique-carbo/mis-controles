@@ -1,17 +1,21 @@
 import { invoke } from "@tauri-apps/api/core";
 import type {
+  BackupResult,
+  BiometricUnlockPolicy,
   DailyDosesDto,
   DoseActionResult,
   DoseRangeDto,
-  BackupResult,
   ExportReportInput,
   ExportReportResult,
   InitVaultResult,
+  KeystoreUnlockResult,
   LogMeasurementsResult,
   MeasurementDto,
   MeasurementLogInput,
   MedicationDto,
   MedicationInput,
+  MemberDto,
+  MemberRole,
   PatientSex,
   PlatformInfo,
   RestoreBackupInput,
@@ -134,7 +138,42 @@ export const disableBiometricUnlock = () =>
   invokeCommand<void>("disable_biometric_unlock");
 
 export const unlockVaultWithKeystore = () =>
-  invokeCommand<SessionInfo>("unlock_vault_with_keystore");
+  invokeCommand<KeystoreUnlockResult>("unlock_vault_with_keystore");
+
+export const completeKeystoreUnlock = (memberId: string, pin: string) =>
+  invokeCommand<SessionInfo>("complete_keystore_unlock", {
+    memberId,
+    pin,
+  });
+
+export const listMembers = () =>
+  invokeCommand<MemberDto[]>("list_members");
+
+export const createMember = (
+  displayName: string,
+  role: MemberRole,
+  pin: string,
+) =>
+  invokeCommand<MemberDto>("create_member", {
+    displayName,
+    role,
+    pin,
+  });
+
+export const updateMemberRole = (memberId: string, role: MemberRole) =>
+  invokeCommand<MemberDto>("update_member_role", { memberId, role });
+
+export const resetMemberPin = (memberId: string, newPin: string) =>
+  invokeCommand<void>("reset_member_pin", { memberId, newPin });
+
+export const revokeMember = (memberId: string) =>
+  invokeCommand<MemberDto>("revoke_member", { memberId });
+
+export const getBiometricPolicy = () =>
+  invokeCommand<BiometricUnlockPolicy>("get_biometric_policy");
+
+export const setBiometricPolicy = (policy: BiometricUnlockPolicy) =>
+  invokeCommand<BiometricUnlockPolicy>("set_biometric_policy", { policy });
 
 export function commandErrorMessage(error: unknown): string {
   if (typeof error === "string") return error;

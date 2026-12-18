@@ -141,6 +141,37 @@ async fn roundtrips_weekly_medication_schedule() {
 }
 
 #[tokio::test]
+async fn updates_member_role_and_revokes_member() {
+    let (_dir, path) = temp_db();
+    let dek = [12u8; 32];
+    let db = Database::open(&path, &dek).await.unwrap();
+    let (_, admin) = seed_profile_and_member(&db).await;
+    let editor = mc_domain::Member {
+        id: Uuid::now_v7(),
+        display_name: "Cuidador".into(),
+        role: mc_domain::Role::Editor,
+        revoked_at: None,
+        created_at: admin.created_at,
+    };
+    db.insert_member(&editor).await.unwrap();
+    db.update_member_role(editor.id, mc_domain::Role::Viewer)
+        .await
+        .unwrap();
+    assert_eq!(
+        db.get_member(editor.id).await.unwrap().unwrap().role,
+        mc_domain::Role::Viewer
+    );
+    db.revoke_member(editor.id, admin.created_at).await.unwrap();
+    assert!(db
+        .get_member(editor.id)
+        .await
+        .unwrap()
+        .unwrap()
+        .revoked_at
+        .is_some());
+}
+
+#[tokio::test]
 async fn updates_profile_patient_info() {
     let (_dir, path) = temp_db();
     let dek = [9u8; 32];

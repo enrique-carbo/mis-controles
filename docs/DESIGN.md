@@ -237,8 +237,8 @@ Modelo DEK/KEK con envelopes múltiples (uno por miembro):
 - **DEK** (Data Encryption Key): AES-256-GCM, una por vault. Cifra todos los datos.
 - **KEK** (Key Encryption Key): derivada con Argon2id + salt por miembro, a partir
   del PIN/contraseña. Un envelope por miembro. Parámetros base: 64 MiB de memoria,
-  3 iteraciones, paralelismo 1 (ajustables en ADR de cripto). PIN mínimo de 6
-  dígitos con rate limiting en la UI y en el comando de desbloqueo.
+  3 iteraciones, paralelismo 1 (ver ADR-0002). PIN mínimo de 6 dígitos; el rate
+  limiting estricto de intentos está pendiente (ver `SECURITY.md`).
 - **Recovery:** la DEK también se envuelve con Argon2id de una frase BIP-39 de 12
   palabras. La frase la tiene el Admin. Sirve para agregar miembros nuevos y para
   recuperar la tablet si se olvidan todos los PIN.

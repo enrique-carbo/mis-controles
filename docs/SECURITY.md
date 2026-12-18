@@ -58,6 +58,11 @@ protege la implementación actual y lo que no. Las decisiones puntuales están e
   las credenciales y la base en un temporal antes de reemplazar el vault.
 - **Relé ciego (Fase 4):** por diseño solo recibe sobres cifrados y metadatos de
   versión; no descifra ni necesita la DEK.
+- **Miembros y roles (Fase 2):** cada miembro tiene su envelope
+  `member_<id>.enc` envuelto con su PIN (AAD por miembro). Los comandos validan
+  rol (`admin`/`editor`/`viewer`), la UI oculta acciones no permitidas y la
+  autoría sale del `member_id` de la sesión. Revocar elimina el envelope y
+  conserva el registro para autoría histórica. La DEK no rota al revocar.
 - **Export:** el PDF se genera localmente; no se sube a ningún servicio.
 
 ### Qué NO protege
@@ -158,11 +163,18 @@ requiere confirmación explícita.
 - **Crear backup:** requiere sesión desbloqueada y `admin_recovery.enc` existente.
 
 ### Rotación / revocación
-- **Cambiar PIN:** no hay comando específico aún; se puede hacer vía restore o
-  regenerando envelope (Fase 2 formaliza miembros y cambio de PIN).
-- **Revocar miembro / rotar DEK:** diseñado para Fase 2; hoy hay un solo Admin.
+- **Cambiar PIN de miembro:** `reset_member_pin` (solo Admin) reenvuelve la DEK
+  con el PIN nuevo en el envelope del miembro.
+- **Revocar miembro:** `revoke_member` (solo Admin) marca `revoked_at` y borra
+  su `member_<id>.enc`; los eventos pasados conservan `recorded_by`. No se puede
+  revocar el propio miembro ni dejar el vault sin Admin activo.
+- **Rotación de DEK:** pendiente; revocar un miembro no cambia la DEK (si se
+  extrajo antes, sigue siendo válida).
 - **Regenerar frase:** reemplaza `admin_recovery.enc`; la frase anterior deja de
   servir. No rota la DEK.
+- **Política biométrica:** `set_biometric_policy` (solo Admin) escribe
+  `device_policy.json`; `disabled` elimina la entrada del Keystore. En
+  `any_member` el desbloqueo biométrico exige luego miembro + PIN.
 
 ## Riesgos residuales y pendientes
 

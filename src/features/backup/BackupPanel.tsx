@@ -149,7 +149,8 @@ export function BackupPanel() {
         )}
       </div>
 
-      {platform?.keystoreAvailable && (
+      {platform?.keystoreAvailable &&
+        platform.biometricUnlockPolicy !== "disabled" && (
         <div className="space-y-2 border-t border-(--color-border) pt-4">
           <p className="flex items-center gap-1.5 text-sm font-medium">
             <Fingerprint className="size-4" aria-hidden="true" />

@@ -41,6 +41,14 @@ pub fn run() {
             enable_biometric_unlock,
             disable_biometric_unlock,
             unlock_vault_with_keystore,
+            complete_keystore_unlock,
+            get_biometric_policy,
+            set_biometric_policy,
+            list_members,
+            create_member,
+            update_member_role,
+            reset_member_pin,
+            revoke_member,
         ])
         .run(tauri::generate_context!())
     {

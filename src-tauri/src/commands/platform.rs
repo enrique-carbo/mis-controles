@@ -2,6 +2,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Runtime};
 
 use crate::error::CommandError;
+use crate::state::{read_biometric_policy, vault_paths, BiometricUnlockPolicy};
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -9,14 +10,19 @@ pub struct PlatformInfo {
     pub is_android: bool,
     pub keystore_available: bool,
     pub share_available: bool,
+    pub biometric_unlock_policy: BiometricUnlockPolicy,
 }
 
 #[tauri::command]
-pub fn platform_info() -> PlatformInfo {
+pub fn platform_info<R: Runtime>(app: AppHandle<R>) -> PlatformInfo {
+    let policy = vault_paths(&app)
+        .map(|paths| read_biometric_policy(&paths))
+        .unwrap_or_default();
     PlatformInfo {
         is_android: cfg!(target_os = "android"),
         keystore_available: cfg!(target_os = "android"),
         share_available: cfg!(target_os = "android"),
+        biometric_unlock_policy: policy,
     }
 }
 
