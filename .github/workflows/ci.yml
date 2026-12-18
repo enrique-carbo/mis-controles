@@ -108,16 +108,34 @@ jobs:
         run: pnpm tauri android build --ci --apk --target aarch64 --split-per-abi
 
       - name: Sign release APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -e
           BT="$ANDROID_HOME/build-tools/36.0.0"
-          KEYSTORE="$RUNNER_TEMP/debug.keystore"
-          keytool -genkeypair \
-            -keystore "$KEYSTORE" \
-            -storepass android -keypass android \
-            -alias androiddebugkey \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "Firmando con keystore release desde GitHub Secrets"
+            KEYSTORE="$RUNNER_TEMP/release.keystore"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+            KS_PASS="${ANDROID_KEYSTORE_PASSWORD:?falta el secret ANDROID_KEYSTORE_PASSWORD}"
+            KEY_ALIAS="${ANDROID_KEY_ALIAS:-miscontroles}"
+            KEY_PASS="${ANDROID_KEY_PASSWORD:-$KS_PASS}"
+          else
+            echo "::warning::Firmando APK release con keystore de prueba; configurá ANDROID_KEYSTORE_BASE64 y compañía para firma release real"
+            KEYSTORE="$RUNNER_TEMP/debug.keystore"
+            keytool -genkeypair \
+              -keystore "$KEYSTORE" \
+              -storepass android -keypass android \
+              -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+            KS_PASS=android
+            KEY_PASS=android
+            KEY_ALIAS=androiddebugkey
+          fi
           shopt -s globstar nullglob
           mkdir -p signed-apk
           APKS=(src-tauri/gen/android/app/build/outputs/apk/**/release/*.apk)
@@ -130,9 +148,9 @@ jobs:
             "$BT/zipalign" -f -p 4 "$apk" "$RUNNER_TEMP/aligned.apk"
             "$BT/apksigner" sign \
               --ks "$KEYSTORE" \
-              --ks-pass pass:android \
-              --key-pass pass:android \
-              --ks-key-alias androiddebugkey \
+              --ks-pass "pass:$KS_PASS" \
+              --key-pass "pass:$KEY_PASS" \
+              --ks-key-alias "$KEY_ALIAS" \
               --out "signed-apk/$name" \
               "$RUNNER_TEMP/aligned.apk"
             "$BT/apksigner" verify "signed-apk/$name"

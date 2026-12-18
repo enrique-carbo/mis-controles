@@ -106,12 +106,25 @@ NDK r27, `ANDROID_HOME` y `NDK_HOME` configurados. El plugin de Keystore requier
 **Android 9+ (minSdk 28)** en el proyecto Android generado.
 
 **CI (GitHub Actions):** `.github/workflows/ci.yml` corre en cada push a `main`:
-- Desktop: `pnpm build`, tests Rust, `cargo check` y build Tauri debug.
+- Desktop: `pnpm test`, `pnpm build`, tests Rust, `cargo check` y build Tauri debug.
 - Android: instala SDK/NDK, inicializa el proyecto y compila:
   - `miscontroles-android-debug-apk` (debug, pesado, para desarrollo).
-  - `miscontroles-android-release-apk` (release arm64, firmado en CI con una
-    debug/test keystore para poder instalar en dispositivo; para Play/distribución
-    formal hay que configurar una keystore propia).
+  - `miscontroles-android-release-apk` (release arm64, firmado en CI).
+
+**Firma release Android:** si configurás los secrets `ANDROID_KEYSTORE_BASE64`,
+`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (opcional, default
+`miscontroles`) y `ANDROID_KEY_PASSWORD` (opcional), el APK release se firma con
+tu keystore propia. Si faltan, CI usa una keystore de prueba y emite un warning.
+Generar la keystore una sola vez y **guardarla fuera del repo** (sin ella no se
+pueden publicar actualizaciones):
+
+```bash
+keytool -genkeypair -v \
+  -keystore miscontroles-release.keystore \
+  -alias miscontroles -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 miscontroles-release.keystore > miscontroles-release.b64
+# Cargar secrets en GitHub (Settings → Secrets and variables → Actions)
+```
 
 ## Estado
 
