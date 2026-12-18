@@ -15,6 +15,12 @@ dist-ssr
 # Rust
 target/
 
+# Android signing (nunca commitear)
+*.keystore
+*.jks
+*.p12
+*.b64
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
