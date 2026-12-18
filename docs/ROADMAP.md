@@ -46,8 +46,12 @@ propios (`member_<id>.enc`), roles `admin/editor/viewer` aplicados en UI y
 comandos, `MembersPanel` para gestión, autoría por `member_id`, y
 `device_policy.biometric_unlock` (`disabled | admin_only | any_member`) con flujo
 miembro + PIN en `any_member`. Backups formato 2 incluyen todos los envelopes;
-formato 1 sigue siendo restaurable. Falta validación en tablet compartida real y
-rate limiting de PIN.
+formato 1 sigue siendo restaurable.
+
+Validado en dispositivo real (**TCL 408, Android 12**) con el APK release firmado
+con keystore propia: restauración desde backup e ingreso con Admin y con un
+miembro Editor. Pendiente: prueba completa de relevo entre dos editores y del
+flujo biométrico `any_member`, y rate limiting de PIN.
 
 **Salida:** dos cuidadores se relevan sin pisarse; el registro muestra quién hizo qué.
 

@@ -132,7 +132,7 @@ base64 -w0 miscontroles-release.keystore > miscontroles-release.b64
 |---|---|
 | Diseño (docs base, modelo, cripto, stack cerrado) | ✅ cerrado |
 | Vertical slice Android (perfil + medicación + toma + PDF) | ✅ validado en dispositivo real (TCL 408, Android 12) |
-| Cuidadores y roles | 🟡 implementado (miembros, PIN/envelopes, roles, política biométrica); falta validar en tablet compartida real |
+| Cuidadores y roles | 🟡 validado restore + Admin/Editor en TCL 408 (Android 12) con APK release firmado; falta relevo completo y `any_member` biométrico |
 | Export completo | ⏳ |
 | Sync automático | ⏳ |
 | Institución | ⏳ |
