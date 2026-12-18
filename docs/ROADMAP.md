@@ -49,9 +49,10 @@ miembro + PIN en `any_member`. Backups formato 2 incluyen todos los envelopes;
 formato 1 sigue siendo restaurable.
 
 Validado en dispositivo real (**TCL 408, Android 12**) con el APK release firmado
-con keystore propia: restauración desde backup e ingreso con Admin y con un
-miembro Editor. Pendiente: prueba completa de relevo entre dos editores y del
-flujo biométrico `any_member`, y rate limiting de PIN.
+con keystore propia: restauración desde backup, ingreso con Admin y con un
+miembro Editor, y revocación de miembro (el revocado ya no puede desbloquear el
+vault). Pendiente: prueba completa de relevo entre dos editores y del flujo
+biométrico `any_member`, y rate limiting de PIN.
 
 **Salida:** dos cuidadores se relevan sin pisarse; el registro muestra quién hizo qué.
 
