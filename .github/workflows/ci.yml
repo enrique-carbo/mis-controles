@@ -96,6 +96,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm tauri android init --ci --skip-targets-install
+      # gen/android ya existe: esto escribe los mipmaps/adaptive icons en
+      # src-tauri/gen/android/app/src/main/res (si no, quedan en icons/android
+      # y el APK usa el icono por defecto de Tauri).
+      - run: pnpm tauri icon assets/icon-manifest.json
       - run: pnpm tauri android build --ci --debug --apk --target aarch64
 
       - uses: actions/upload-artifact@v4

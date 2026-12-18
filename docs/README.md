@@ -107,7 +107,10 @@ NDK r27, `ANDROID_HOME` y `NDK_HOME` configurados. El plugin de Keystore requier
 
 **CI (GitHub Actions):** `.github/workflows/ci.yml` corre en cada push a `main`:
 - Desktop: `pnpm test`, `pnpm build`, tests Rust, `cargo check` y build Tauri debug.
-- Android: instala SDK/NDK, inicializa el proyecto y compila:
+- Android: instala SDK/NDK, inicializa el proyecto (`tauri android init`),
+  regenera los iconos dentro de `gen/android/app/src/main/res` con
+  `pnpm tauri icon assets/icon-manifest.json` (si se corren antes del `init`, el
+  APK usa el icono por defecto de Tauri) y compila:
   - `miscontroles-android-debug-apk` (debug, pesado, para desarrollo).
   - `miscontroles-android-release-apk` (release arm64, firmado en CI).
 
