@@ -3154,6 +3154,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-keystore",
  "tauri-plugin-sharekit",
+ "tempfile",
  "tokio",
  "uuid",
  "zeroize",

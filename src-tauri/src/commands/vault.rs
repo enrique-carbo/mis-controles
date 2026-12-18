@@ -237,36 +237,27 @@ pub async fn init_vault<R: Runtime>(
     })
 }
 
-#[tauri::command]
-pub async fn unlock_vault<R: Runtime>(
-    app: AppHandle<R>,
-    state: State<'_, AppState>,
-    pin: String,
-) -> Result<SessionInfo, CommandError> {
-    let paths = vault_paths(&app)?;
-    let _pin_guard = state.pin_attempts.lock().await;
-    check_pin_lockout(&paths)?;
-
+/// Desbloquea por PIN sin tocar el estado global ni el rate limiting: prueba
+/// el envelope legado (migrándolo) y luego los envelopes de miembros.
+pub(crate) async fn unlock_with_pin(
+    paths: &crate::state::VaultPaths,
+    pin: &str,
+) -> Result<Session, CommandError> {
     // Compatibilidad Fase 1: vault.envelope.json único del Admin.
     if paths.legacy_envelope.exists() {
         if let Ok(envelope_json) = std::fs::read_to_string(&paths.legacy_envelope) {
             if let Ok(envelope) = serde_json::from_str::<Envelope>(&envelope_json) {
-                if let Ok(dek) = open_dek(&envelope, &pin, ENVELOPE_AAD) {
+                if let Ok(dek) = open_dek(&envelope, pin, ENVELOPE_AAD) {
                     let db = Database::open(&paths.database, &dek).await?;
                     let (profile, member) = load_profile_and_member(&db).await?;
-                    write_member_envelope(&paths, member.id, &dek, &pin)?;
+                    write_member_envelope(paths, member.id, &dek, pin)?;
                     let _ = std::fs::remove_file(&paths.legacy_envelope);
-                    let session = Session {
+                    return Ok(Session {
                         db,
                         profile,
                         member,
                         dek,
-                    };
-                    let info = SessionInfo::from_session(&session);
-                    *state.session.lock().await = Some(session);
-                    *state.pending_keystore_dek.lock().await = None;
-                    reset_pin_attempts(&paths);
-                    return Ok(info);
+                    });
                 }
             }
         }
@@ -281,7 +272,7 @@ pub async fn unlock_vault<R: Runtime>(
             continue;
         };
         let aad = member_envelope_aad(&member_id);
-        let Ok(dek) = open_dek(&envelope, &pin, &aad) else {
+        let Ok(dek) = open_dek(&envelope, pin, &aad) else {
             continue;
         };
         let Ok(member_uuid) = Uuid::parse_str(&member_id) else {
@@ -295,17 +286,38 @@ pub async fn unlock_vault<R: Runtime>(
                 "este miembro fue revocado",
             ));
         }
-        let session = build_session(db, member, dek).await?;
-        let info = SessionInfo::from_session(&session);
-        *state.session.lock().await = Some(session);
-        *state.pending_keystore_dek.lock().await = None;
-        reset_pin_attempts(&paths);
-        return Ok(info);
+        return build_session(db, member, dek).await;
     }
 
-    record_pin_failure(&paths)?;
-    check_pin_lockout(&paths)?;
     Err(CommandError::new("invalid_pin", "PIN incorrecto"))
+}
+
+#[tauri::command]
+pub async fn unlock_vault<R: Runtime>(
+    app: AppHandle<R>,
+    state: State<'_, AppState>,
+    pin: String,
+) -> Result<SessionInfo, CommandError> {
+    let paths = vault_paths(&app)?;
+    let _pin_guard = state.pin_attempts.lock().await;
+    check_pin_lockout(&paths)?;
+
+    match unlock_with_pin(&paths, &pin).await {
+        Ok(session) => {
+            let info = SessionInfo::from_session(&session);
+            *state.session.lock().await = Some(session);
+            *state.pending_keystore_dek.lock().await = None;
+            reset_pin_attempts(&paths);
+            Ok(info)
+        }
+        Err(error) => {
+            if error.code == "invalid_pin" {
+                record_pin_failure(&paths)?;
+                check_pin_lockout(&paths)?;
+            }
+            Err(error)
+        }
+    }
 }
 
 #[tauri::command]

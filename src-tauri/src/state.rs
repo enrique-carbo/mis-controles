@@ -47,6 +47,16 @@ pub struct Session {
     pub dek: Zeroizing<[u8; 32]>,
 }
 
+impl std::fmt::Debug for Session {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Session")
+            .field("profile_id", &self.profile.id)
+            .field("member_id", &self.member.id)
+            .field("role", &self.member.role)
+            .finish()
+    }
+}
+
 const PIN_FREE_ATTEMPTS: u32 = 5;
 const PIN_BASE_LOCK_SECS: u64 = 30;
 const PIN_MAX_LOCK_SECS: u64 = 900;

@@ -1,5 +1,6 @@
 use chrono::Utc;
 use mc_crypto::validate_pin;
+use mc_db::Database;
 use mc_domain::{Member, Role};
 use serde::Serialize;
 use tauri::{AppHandle, Runtime, State};
@@ -7,7 +8,7 @@ use uuid::Uuid;
 
 use crate::commands::vault::write_member_envelope;
 use crate::error::CommandError;
-use crate::state::{require_role, vault_paths, AppState};
+use crate::state::{require_role, vault_paths, AppState, VaultPaths};
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -35,6 +36,155 @@ fn parse_member_id(value: &str) -> Result<Uuid, CommandError> {
     Uuid::parse_str(value).map_err(|_| CommandError::new("invalid_id", "miembro inválido"))
 }
 
+fn require_actor_admin(actor: &Member) -> Result<(), CommandError> {
+    if actor.role != Role::Admin || actor.revoked_at.is_some() {
+        return Err(CommandError::new(
+            "forbidden",
+            "solo un Admin activo puede gestionar miembros",
+        ));
+    }
+    Ok(())
+}
+
+async fn active_admin_count(db: &Database) -> Result<usize, CommandError> {
+    Ok(db
+        .list_members()
+        .await?
+        .into_iter()
+        .filter(|member| member.role == Role::Admin && member.revoked_at.is_none())
+        .count())
+}
+
+/// Crea un miembro, su envelope y su registro en DB (sin chequeo de rol).
+pub(crate) async fn create_member_op(
+    db: &Database,
+    paths: &VaultPaths,
+    dek: &[u8; 32],
+    display_name: &str,
+    role: Role,
+    pin: &str,
+) -> Result<Member, CommandError> {
+    let name = display_name.trim().to_string();
+    if name.is_empty() {
+        return Err(CommandError::new(
+            "validation_error",
+            "el nombre del miembro no puede estar vacío",
+        ));
+    }
+    validate_pin(pin)?;
+
+    let member = Member {
+        id: Uuid::now_v7(),
+        display_name: name,
+        role,
+        revoked_at: None,
+        created_at: Utc::now(),
+    };
+    let envelope_path = paths.member_envelope(member.id);
+    write_member_envelope(paths, member.id, dek, pin)?;
+    if let Err(error) = db.insert_member(&member).await {
+        let _ = std::fs::remove_file(&envelope_path);
+        return Err(error.into());
+    }
+    Ok(member)
+}
+
+/// Reenvuelve la DEK con un PIN nuevo para el miembro activo indicado.
+pub(crate) async fn reset_member_pin_op(
+    db: &Database,
+    paths: &VaultPaths,
+    dek: &[u8; 32],
+    member_id: Uuid,
+    new_pin: &str,
+) -> Result<(), CommandError> {
+    validate_pin(new_pin)?;
+    let target = db
+        .get_member(member_id)
+        .await?
+        .ok_or_else(|| CommandError::new("no_member", "miembro no encontrado"))?;
+    if target.revoked_at.is_some() {
+        return Err(CommandError::new(
+            "member_revoked",
+            "el miembro está revocado",
+        ));
+    }
+    write_member_envelope(paths, member_id, dek, new_pin)?;
+    Ok(())
+}
+
+pub(crate) async fn update_member_role_op(
+    db: &Database,
+    actor: &Member,
+    member_id: Uuid,
+    role: Role,
+) -> Result<Member, CommandError> {
+    require_actor_admin(actor)?;
+    if actor.id == member_id {
+        return Err(CommandError::new(
+            "validation_error",
+            "no podés cambiar tu propio rol",
+        ));
+    }
+    let target = db
+        .get_member(member_id)
+        .await?
+        .ok_or_else(|| CommandError::new("no_member", "miembro no encontrado"))?;
+    if target.revoked_at.is_some() {
+        return Err(CommandError::new(
+            "member_revoked",
+            "el miembro está revocado",
+        ));
+    }
+    if target.role == Role::Admin && role != Role::Admin && active_admin_count(db).await? <= 1 {
+        return Err(CommandError::new(
+            "last_admin",
+            "el vault debe conservar al menos un Admin activo",
+        ));
+    }
+    db.update_member_role(member_id, role).await?;
+    db.get_member(member_id)
+        .await?
+        .ok_or_else(|| CommandError::new("no_member", "miembro no encontrado"))
+}
+
+pub(crate) async fn revoke_member_op(
+    db: &Database,
+    paths: &VaultPaths,
+    actor: &Member,
+    member_id: Uuid,
+) -> Result<Member, CommandError> {
+    require_actor_admin(actor)?;
+    if actor.id == member_id {
+        return Err(CommandError::new(
+            "validation_error",
+            "no podés revocar tu propio miembro",
+        ));
+    }
+    let target = db
+        .get_member(member_id)
+        .await?
+        .ok_or_else(|| CommandError::new("no_member", "miembro no encontrado"))?;
+    if target.revoked_at.is_some() {
+        return Err(CommandError::new(
+            "member_revoked",
+            "el miembro ya está revocado",
+        ));
+    }
+    if target.role == Role::Admin && active_admin_count(db).await? <= 1 {
+        return Err(CommandError::new(
+            "last_admin",
+            "el vault debe conservar al menos un Admin activo",
+        ));
+    }
+    let now = Utc::now();
+    db.revoke_member(member_id, now).await?;
+    let _ = std::fs::remove_file(paths.member_envelope(member_id));
+    Ok(Member {
+        revoked_at: Some(now),
+        ..target
+    })
+}
+
 #[tauri::command]
 pub async fn list_members(state: State<'_, AppState>) -> Result<Vec<MemberDto>, CommandError> {
     let guard = state.session.lock().await;
@@ -53,35 +203,21 @@ pub async fn create_member<R: Runtime>(
     role: Role,
     pin: String,
 ) -> Result<MemberDto, CommandError> {
-    let name = display_name.trim().to_string();
-    if name.is_empty() {
-        return Err(CommandError::new(
-            "validation_error",
-            "el nombre del miembro no puede estar vacío",
-        ));
-    }
-    validate_pin(&pin)?;
-
     let paths = vault_paths(&app)?;
     let guard = state.session.lock().await;
     let session = guard
         .as_ref()
         .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
     require_role(session, &[Role::Admin])?;
-
-    let member = Member {
-        id: Uuid::now_v7(),
-        display_name: name,
+    let member = create_member_op(
+        &session.db,
+        &paths,
+        &session.dek,
+        &display_name,
         role,
-        revoked_at: None,
-        created_at: Utc::now(),
-    };
-    let envelope_path = paths.member_envelope(member.id);
-    write_member_envelope(&paths, member.id, &session.dek, &pin)?;
-    if let Err(error) = session.db.insert_member(&member).await {
-        let _ = std::fs::remove_file(&envelope_path);
-        return Err(error.into());
-    }
+        &pin,
+    )
+    .await?;
     Ok(MemberDto::from(&member))
 }
 
@@ -96,45 +232,8 @@ pub async fn update_member_role(
     let session = guard
         .as_ref()
         .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
-    require_role(session, &[Role::Admin])?;
-    if session.member.id == member_uuid {
-        return Err(CommandError::new(
-            "validation_error",
-            "no podés cambiar tu propio rol",
-        ));
-    }
-    let target = session
-        .db
-        .get_member(member_uuid)
-        .await?
-        .ok_or_else(|| CommandError::new("no_member", "miembro no encontrado"))?;
-    if target.revoked_at.is_some() {
-        return Err(CommandError::new(
-            "member_revoked",
-            "el miembro está revocado",
-        ));
-    }
-    if target.role == Role::Admin && role != Role::Admin {
-        let active_admins = session
-            .db
-            .list_members()
-            .await?
-            .into_iter()
-            .filter(|m| m.role == Role::Admin && m.revoked_at.is_none())
-            .count();
-        if active_admins <= 1 {
-            return Err(CommandError::new(
-                "last_admin",
-                "el vault debe conservar al menos un Admin activo",
-            ));
-        }
-    }
-    session.db.update_member_role(member_uuid, role).await?;
-    let updated = session
-        .db
-        .get_member(member_uuid)
-        .await?
-        .ok_or_else(|| CommandError::new("no_member", "miembro no encontrado"))?;
+    let updated =
+        update_member_role_op(&session.db, &session.member, member_uuid, role).await?;
     Ok(MemberDto::from(&updated))
 }
 
@@ -146,26 +245,20 @@ pub async fn reset_member_pin<R: Runtime>(
     new_pin: String,
 ) -> Result<(), CommandError> {
     let member_uuid = parse_member_id(&member_id)?;
-    validate_pin(&new_pin)?;
     let paths = vault_paths(&app)?;
     let guard = state.session.lock().await;
     let session = guard
         .as_ref()
         .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
     require_role(session, &[Role::Admin])?;
-    let target = session
-        .db
-        .get_member(member_uuid)
-        .await?
-        .ok_or_else(|| CommandError::new("no_member", "miembro no encontrado"))?;
-    if target.revoked_at.is_some() {
-        return Err(CommandError::new(
-            "member_revoked",
-            "el miembro está revocado",
-        ));
-    }
-    write_member_envelope(&paths, member_uuid, &session.dek, &new_pin)?;
-    Ok(())
+    reset_member_pin_op(
+        &session.db,
+        &paths,
+        &session.dek,
+        member_uuid,
+        &new_pin,
+    )
+    .await
 }
 
 #[tauri::command]
@@ -180,45 +273,6 @@ pub async fn revoke_member<R: Runtime>(
     let session = guard
         .as_ref()
         .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
-    require_role(session, &[Role::Admin])?;
-    if session.member.id == member_uuid {
-        return Err(CommandError::new(
-            "validation_error",
-            "no podés revocar tu propio miembro",
-        ));
-    }
-    let target = session
-        .db
-        .get_member(member_uuid)
-        .await?
-        .ok_or_else(|| CommandError::new("no_member", "miembro no encontrado"))?;
-    if target.revoked_at.is_some() {
-        return Err(CommandError::new(
-            "member_revoked",
-            "el miembro ya está revocado",
-        ));
-    }
-    if target.role == Role::Admin {
-        let active_admins = session
-            .db
-            .list_members()
-            .await?
-            .into_iter()
-            .filter(|m| m.role == Role::Admin && m.revoked_at.is_none())
-            .count();
-        if active_admins <= 1 {
-            return Err(CommandError::new(
-                "last_admin",
-                "el vault debe conservar al menos un Admin activo",
-            ));
-        }
-    }
-    let now = Utc::now();
-    session.db.revoke_member(member_uuid, now).await?;
-    let _ = std::fs::remove_file(paths.member_envelope(member_uuid));
-    let updated = Member {
-        revoked_at: Some(now),
-        ..target
-    };
+    let updated = revoke_member_op(&session.db, &paths, &session.member, member_uuid).await?;
     Ok(MemberDto::from(&updated))
 }
