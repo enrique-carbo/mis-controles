@@ -123,6 +123,8 @@ dispara manualmente (Actions → CI → **Run workflow**) o al pushear un tag `v
   o tag `v*`; compila y sube artifacts:
   - Linux: `miscontroles-linux` (`.deb` + `.AppImage`).
   - Windows: `miscontroles-windows` (`.msi` + instalador NSIS `.exe`).
+  - Ambos builds desktop verificados en CI con el layout responsive para
+    pantallas grandes.
 
 **Firma release Android:** si configurás los secrets `ANDROID_KEYSTORE_BASE64`,
 `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (opcional, default
