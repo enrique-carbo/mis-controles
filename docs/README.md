@@ -115,7 +115,7 @@ NDK r27, `ANDROID_HOME` y `NDK_HOME` configurados. El plugin de Keystore requier
 | Fase | Estado |
 |---|---|
 | Diseño (docs base, modelo, cripto, stack cerrado) | ✅ cerrado |
-| Vertical slice Android (perfil + medicación + toma + PDF) | ✅ validado en dispositivo real (TCL 408) |
+| Vertical slice Android (perfil + medicación + toma + PDF) | ✅ validado en dispositivo real (TCL 408, Android 12) |
 | Cuidadores y roles | ⏳ |
 | Export completo | ⏳ |
 | Sync automático | ⏳ |

@@ -24,7 +24,7 @@ con historial de variables vitales, export PDF (Typst embebido) compartido por s
 sheet, DEK envuelta por Keystore (usada solo desde Rust) y recuperación BIP-39. Sin
 estudios/fotos, sin sync, sin roles múltiples.
 
-**Estado actual:** ✅ validado en dispositivo Android real (**TCL 408**) —
+**Estado actual:** ✅ validado en dispositivo Android real (**TCL 408, Android 12**) —
 Keystore/biometría, share sheet del PDF, SQLCipher, backup/restore `.zip`,
 recuperación BIP-39 y PIN. CI verde en desktop y Android (APK debug como artifact).
 
