@@ -9,6 +9,7 @@ import {
   Pill,
   Sun,
 } from "lucide-react";
+import logoUrl from "@/assets/logo.svg";
 import { BackupPanel } from "@/features/backup/BackupPanel";
 import { ExportReport } from "@/features/export/ExportReport";
 import { BmiCard } from "@/features/measurements/BmiCard";
@@ -115,11 +116,14 @@ function App() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col px-4 pb-24 pt-6">
       <header className="mb-5 flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">{t("app.title")}</h1>
-          <p className="text-xs text-(--color-muted)">
-            {session.displayName}
-          </p>
+        <div className="flex items-center gap-2.5">
+          <img src={logoUrl} alt="" aria-hidden="true" className="size-10 shrink-0" />
+          <div>
+            <h1 className="text-xl font-semibold">{t("app.title")}</h1>
+            <p className="text-xs text-(--color-muted)">
+              {session.displayName}
+            </p>
+          </div>
         </div>
         <button
           type="button"

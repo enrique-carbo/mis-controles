@@ -1,6 +1,7 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { FileUp, Fingerprint, HeartPulse, KeyRound, Lock } from "lucide-react";
+import { FileUp, Fingerprint } from "lucide-react";
+import logoUrl from "@/assets/logo.svg";
 import {
   commandErrorMessage,
   enableBiometricUnlock,
@@ -191,9 +192,11 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 px-4 py-8">
         <div className="space-y-2 text-center">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-(--color-primary) text-white">
-            <KeyRound className="size-7" aria-hidden="true" />
-          </div>
+          <img
+            src={logoUrl}
+            alt="MisControles"
+            className="mx-auto size-20"
+          />
           <h1 className="text-xl font-semibold">{t("vault.phraseTitle")}</h1>
           <p className="text-sm text-(--color-muted)">
             {t("vault.phraseSubtitle")}
@@ -268,13 +271,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-8">
       <div className="flex flex-col items-center gap-2 text-center">
-        <div className="flex size-14 items-center justify-center rounded-2xl bg-(--color-primary) text-white">
-          {mode === "setup" ? (
-            <HeartPulse className="size-7" aria-hidden="true" />
-          ) : (
-            <Lock className="size-7" aria-hidden="true" />
-          )}
-        </div>
+        <img src={logoUrl} alt="MisControles" className="mx-auto size-20" />
         <h1 className="text-2xl font-semibold">
           {mode === "setup"
             ? t("vault.setupTitle")
