@@ -35,6 +35,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - run: pnpm install --frozen-lockfile
+      - run: pnpm test
       - run: pnpm build
       - run: cargo test --workspace --locked
       - run: cargo check -p mis-controles --locked

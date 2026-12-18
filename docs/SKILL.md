@@ -51,9 +51,9 @@ mis-controles/
 │   ├── DESIGN.md
 │   ├── ROADMAP.md
 │   ├── SKILL.md
-│   ├── SECURITY.md         # pendiente
-│   ├── AGENTS.md           # pendiente
-│   └── adr/                # pendiente
+│   ├── SECURITY.md         # modelo de amenazas y garantías
+│   ├── AGENTS.md           # pendiente (opcional, apunta a SKILL.md)
+│   └── adr/                # ADR-0001 a ADR-0007
 ├── src/                    # React + TS + Tailwind (frontend)
 │   ├── components/         # UI pura, sin lógica de negocio
 │   ├── config/             # variables.ts: catálogo de variables clínicas
@@ -226,9 +226,11 @@ declarada en la config sin cambiar código Rust.
   escenarios de conflicto simulados (incluyendo tombstones y LWW). Export comparando
   snapshot (Typst/MD).
 - **Comandos Tauri:** tests de integración con SQLite temporal cifrado con SQLCipher.
-- **Frontend:** tests de componentes para flujos críticos (registrar toma, exportar,
-  agregar una variable nueva sin tocar UI). No hace falta cobertura alta; sí cubrir
-  el loop de adherencia.
+- **Frontend:** Vitest + Testing Library (`pnpm test`, tests en `src/**/*.test.tsx`),
+  mockeando `@tauri-apps/api/core` con `invoke`. Cubrir flujos críticos: registrar
+  toma en dos toques, omitir con motivo, guardar medición, exportar/compartir PDF y
+  crear vault/desbloquear. No hace falta cobertura alta; sí cubrir el loop de
+  adherencia.
 - **Android:** validar en dispositivo real, no solo emulador. Especialmente Keystore,
   notificaciones y share sheet.
 
