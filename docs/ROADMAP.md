@@ -9,12 +9,12 @@ Docs base en `docs/`: README, DESIGN, SKILL y ROADMAP. Las decisiones de stack y
 cripto están cerradas en DESIGN (SQLCipher + `sqlx`, Typst embebido, DEK/KEK con
 Keystore y recuperación BIP-39).
 
-Pendientes documentales (no bloquean el inicio de Fase 1, pero deben redactarse
-durante Fase 1, antes de estabilizar cripto o iniciar sync): `SECURITY.md`,
-`AGENTS.md` y ADRs individuales en `docs/adr/`.
+Estado de documentación: `SECURITY.md` y los ADRs 0001–0007 están redactados en
+`docs/` y reflejan las decisiones implementadas y validadas en Fase 1. Queda
+pendiente `AGENTS.md` (opcional, puede apuntar a `SKILL.md`).
 
-**Salida:** los cuatro documentos base están escritos y revisados; las decisiones de
-stack y cripto están cerradas en DESIGN.
+**Salida:** ✅ los documentos base, `SECURITY.md` y los ADRs están escritos y
+revisados; las decisiones de stack y cripto están cerradas.
 
 ## Fase 1 — Vertical slice Android
 

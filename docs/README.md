@@ -130,9 +130,10 @@ Todo vive en `docs/`:
 - [DESIGN.md](./DESIGN.md) — arquitectura, modelo de dominio y decisiones de diseño
 - [SKILL.md](./SKILL.md) — convenciones para trabajar en el repo
 - [ROADMAP.md](./ROADMAP.md) — fases y criterios de salida
+- [SECURITY.md](./SECURITY.md) — modelo de amenazas, garantías y límites
+- [docs/adr/](./adr/) — decisiones de arquitectura (ADR-0001 a ADR-0007)
 
-Pendiente de redactar (no existen todavía): `SECURITY.md`, `AGENTS.md` y ADRs
-individuales en `docs/adr/`.
+Pendiente de redactar: `AGENTS.md`.
 
 ## Licencia
 

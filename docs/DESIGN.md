@@ -1,7 +1,8 @@
 # MisControles — Diseño
 
 Documento vivo. Resume principios, dominio, arquitectura y las decisiones de stack
-ya cerradas. Los ADRs individuales en `docs/adr/` están pendientes de redacción.
+ya cerradas. Las decisiones individuales están en [`docs/adr/`](./adr/) y el modelo
+de amenazas en [`SECURITY.md`](./SECURITY.md).
 
 ## Principios
 
