@@ -102,3 +102,12 @@ jobs:
           name: miscontroles-android-debug-apk
           path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+
+      - name: Build release APK
+        run: pnpm tauri android build --ci --apk --target aarch64 --split-per-abi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: miscontroles-android-release-apk
+          path: src-tauri/gen/android/app/build/outputs/apk/**/release/*.apk
+          if-no-files-found: error
