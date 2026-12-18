@@ -225,7 +225,11 @@ declarada en la config sin cambiar código Rust.
 - **Núcleo Rust:** unitarios por crate. Cripto con vectores de prueba. Sync con
   escenarios de conflicto simulados (incluyendo tombstones y LWW). Export comparando
   snapshot (Typst/MD).
-- **Comandos Tauri:** tests de integración con SQLite temporal cifrado con SQLCipher.
+- **Comandos Tauri:** tests de integración con SQLite temporal cifrado con SQLCipher
+  y `tempfile` (ver `src-tauri/src/commands/backup.rs`): backup/restore formato 2
+  con miembros, restore de backup legado formato 1, migración de
+  `vault.envelope.json` a `member_<id>.enc`, operaciones de miembros (crear,
+  reset PIN, rol, revocar) y rate limiting de PIN.
 - **Frontend:** Vitest + Testing Library (`pnpm test`, tests en `src/**/*.test.tsx`),
   mockeando `@tauri-apps/api/core` con `invoke`. Cubrir flujos críticos: registrar
   toma en dos toques, omitir con motivo, guardar medición, exportar/compartir PDF y
