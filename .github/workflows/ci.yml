@@ -1,9 +1,11 @@
 name: CI
 
 on:
+  # No corre en cada commit: se dispara manualmente o al publicar un tag v*
+  workflow_dispatch:
   push:
-    branches: [main]
-  pull_request:
+    tags:
+      - "v*"
 
 jobs:
   desktop:

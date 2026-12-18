@@ -105,7 +105,8 @@ Requisitos de Android: JDK 17 o 21, Android SDK con Build-Tools y API 36,
 NDK r27, `ANDROID_HOME` y `NDK_HOME` configurados. El plugin de Keystore requiere
 **Android 9+ (minSdk 28)** en el proyecto Android generado.
 
-**CI (GitHub Actions):** `.github/workflows/ci.yml` corre en cada push a `main`:
+**CI (GitHub Actions):** `.github/workflows/ci.yml` no corre en cada commit; se
+dispara manualmente (Actions → CI → **Run workflow**) o al pushear un tag `v*`:
 - Desktop: `pnpm test`, `pnpm build`, tests Rust, `cargo check` y build Tauri debug.
 - Android: instala SDK/NDK, inicializa el proyecto (`tauri android init`),
   regenera los iconos dentro de `gen/android/app/src/main/res` con
