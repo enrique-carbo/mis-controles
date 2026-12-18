@@ -9,7 +9,7 @@ Docs base en `docs/`: README, DESIGN, SKILL y ROADMAP. Las decisiones de stack y
 cripto están cerradas en DESIGN (SQLCipher + `sqlx`, Typst embebido, DEK/KEK con
 Keystore y recuperación BIP-39).
 
-Estado de documentación: `SECURITY.md` y los ADRs 0001–0008 están redactados en
+Estado de documentación: `SECURITY.md` y los ADRs 0001–0009 están redactados en
 `docs/` y reflejan las decisiones implementadas y validadas en Fase 1. Queda
 pendiente `AGENTS.md` (opcional, puede apuntar a `SKILL.md`).
 
@@ -51,8 +51,12 @@ formato 1 sigue siendo restaurable.
 Validado en dispositivo real (**TCL 408, Android 12**) con el APK release firmado
 con keystore propia: restauración desde backup, ingreso con Admin y con un
 miembro Editor, y revocación de miembro (el revocado ya no puede desbloquear el
-vault). Pendiente: prueba completa de relevo entre dos editores y del flujo
-biométrico `any_member`, y rate limiting de PIN.
+vault). Implementados además: revisiones de pauta (`medication_revisions`,
+integridad del historial de dosis esperadas) y rate limiting de PIN con backoff
+persistido. Pendiente: prueba completa de relevo entre dos editores y del flujo
+biométrico `any_member`.
+
+**Pendiente técnico de seguridad:** rotación de DEK al revocar un miembro.
 
 **Salida:** dos cuidadores se relevan sin pisarse; el registro muestra quién hizo qué.
 

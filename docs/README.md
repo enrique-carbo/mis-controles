@@ -136,7 +136,7 @@ base64 -w0 miscontroles-release.keystore > miscontroles-release.b64
 |---|---|
 | Diseño (docs base, modelo, cripto, stack cerrado) | ✅ cerrado |
 | Vertical slice Android (perfil + medicación + toma + PDF) | ✅ validado en dispositivo real (TCL 408, Android 12) |
-| Cuidadores y roles | 🟡 validado restore + Admin/Editor + revocación en TCL 408 (Android 12) con APK release firmado; falta relevo completo y `any_member` biométrico |
+| Cuidadores y roles | 🟡 validado restore + Admin/Editor + revocación en TCL 408 (Android 12) con APK release firmado; falta relevo completo y `any_member` biométrico. Pautas versionadas y rate limiting de PIN implementados |
 | Export completo | ⏳ |
 | Sync automático | ⏳ |
 | Institución | ⏳ |
@@ -151,7 +151,7 @@ Todo vive en `docs/`:
 - [SKILL.md](./SKILL.md) — convenciones para trabajar en el repo
 - [ROADMAP.md](./ROADMAP.md) — fases y criterios de salida
 - [SECURITY.md](./SECURITY.md) — modelo de amenazas, garantías y límites
-- [docs/adr/](./adr/) — decisiones de arquitectura (ADR-0001 a ADR-0008)
+- [docs/adr/](./adr/) — decisiones de arquitectura (ADR-0001 a ADR-0009)
 
 Pendiente de redactar: `AGENTS.md`.
 

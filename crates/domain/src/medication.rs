@@ -88,6 +88,19 @@ pub struct DoseOccurrence {
     pub dose: Option<String>,
 }
 
+/// Versión de la pauta de un medicamento vigente desde `effective_from`
+/// (fecha local, inclusive). Permite editar la medicación sin reescribir el
+/// historial de tomas esperadas de fechas anteriores.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MedicationRevision {
+    pub effective_from: NaiveDate,
+    pub dosage: Option<String>,
+    pub schedule: MedicationSchedule,
+    pub tolerance_minutes: u16,
+    pub start_date: NaiveDate,
+    pub end_date: Option<NaiveDate>,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Medication {
     pub id: Uuid,
@@ -106,6 +119,32 @@ pub struct Medication {
     pub tolerance_minutes: u16,
     /// Etiqueta de color para la UI (opcional).
     pub color: Option<String>,
+    /// Historial de versiones de la pauta (ordenado por `effective_from`).
+    /// Vacío = medicamento legado sin versiones: se usan los campos actuales.
+    #[serde(default)]
+    pub revisions: Vec<MedicationRevision>,
+}
+
+struct EffectiveMedication<'a> {
+    schedule: &'a MedicationSchedule,
+    dosage: Option<&'a str>,
+    start_date: NaiveDate,
+    end_date: Option<NaiveDate>,
+    tolerance_minutes: u16,
+}
+
+impl MedicationRevision {
+    /// Crea una revisión con los datos de pauta actuales del medicamento.
+    pub fn snapshot_of(medication: &Medication, effective_from: NaiveDate) -> Self {
+        Self {
+            effective_from,
+            dosage: medication.dosage.clone(),
+            schedule: medication.schedule.clone(),
+            tolerance_minutes: medication.tolerance_minutes,
+            start_date: medication.start_date,
+            end_date: medication.end_date,
+        }
+    }
 }
 
 impl Medication {
@@ -182,29 +221,57 @@ impl Medication {
         Duration::minutes(i64::from(self.tolerance_minutes))
     }
 
+    fn effective_for_date(&self, date: NaiveDate) -> Option<EffectiveMedication<'_>> {
+        if self.revisions.is_empty() {
+            return Some(EffectiveMedication {
+                schedule: &self.schedule,
+                dosage: self.dosage.as_deref(),
+                start_date: self.start_date,
+                end_date: self.end_date,
+                tolerance_minutes: self.tolerance_minutes,
+            });
+        }
+        self.revisions
+            .iter()
+            .filter(|revision| revision.effective_from <= date)
+            .max_by_key(|revision| revision.effective_from)
+            .map(|revision| EffectiveMedication {
+                schedule: &revision.schedule,
+                dosage: revision.dosage.as_deref(),
+                start_date: revision.start_date,
+                end_date: revision.end_date,
+                tolerance_minutes: revision.tolerance_minutes,
+            })
+    }
+
     pub fn is_active_on(&self, date: NaiveDate) -> bool {
-        date >= self.start_date && self.end_date.is_none_or(|end| date <= end)
+        let Some(effective) = self.effective_for_date(date) else {
+            return false;
+        };
+        date >= effective.start_date
+            && effective.end_date.is_none_or(|end| date <= end)
     }
 
     pub fn is_temporary(&self) -> bool {
         self.end_date.is_some()
     }
 
-    fn raw_doses_for_local_date(&self, date: NaiveDate) -> Vec<&ScheduledDose> {
-        match &self.schedule {
-            MedicationSchedule::Daily { times } => times.iter().collect(),
+    fn raw_doses_for_local_date(&self, date: NaiveDate) -> Vec<ScheduledDose> {
+        let Some(effective) = self.effective_for_date(date) else {
+            return Vec::new();
+        };
+        match effective.schedule {
+            MedicationSchedule::Daily { times } => times.clone(),
             MedicationSchedule::Weekly { days } => {
                 let weekday = date.weekday().num_days_from_monday() as u8;
-                days.get(&weekday)
-                    .map(|times| times.iter().collect())
-                    .unwrap_or_default()
+                days.get(&weekday).cloned().unwrap_or_default()
             }
             MedicationSchedule::EveryNDays { every_days, times } => {
-                let days_since_start = (date - self.start_date).num_days();
+                let days_since_start = (date - effective.start_date).num_days();
                 if days_since_start >= 0
                     && days_since_start % i64::from(*every_days) == 0
                 {
-                    times.iter().collect()
+                    times.clone()
                 } else {
                     Vec::new()
                 }
@@ -214,12 +281,17 @@ impl Medication {
 
     /// Tomas pautadas para una fecha local del perfil, con la dosis resuelta.
     ///
-    /// En cambios de horario (DST), una hora inexistente se omite y una hora
-    /// ambigua se resuelve tomando la primera ocurrencia.
+    /// Usa la revisión de pauta vigente para esa fecha. En cambios de horario
+    /// (DST), una hora inexistente se omite y una hora ambigua se resuelve
+    /// tomando la primera ocurrencia.
     pub fn scheduled_doses_for_local_date(&self, date: NaiveDate) -> Vec<DoseOccurrence> {
         if !self.is_active_on(date) {
             return Vec::new();
         }
+        let Some(effective) = self.effective_for_date(date) else {
+            return Vec::new();
+        };
+        let base_dosage = effective.dosage.map(str::to_string);
         let mut occurrences: Vec<DoseOccurrence> = self
             .raw_doses_for_local_date(date)
             .into_iter()
@@ -228,9 +300,8 @@ impl Medication {
                     resolve_local_datetime(self.timezone, date, scheduled.time)?;
                 let dose = scheduled
                     .dose
-                    .clone()
                     .filter(|dose| !dose.trim().is_empty())
-                    .or_else(|| self.dosage.clone());
+                    .or_else(|| base_dosage.clone());
                 Some(DoseOccurrence {
                     scheduled_at,
                     dose,
@@ -267,7 +338,13 @@ impl Medication {
         if !self.matches_scheduled_instant(scheduled_at) {
             return Err(DomainError::DoseNotScheduled);
         }
-        if administered_at > scheduled_at + self.grace_period() {
+        let local_date = scheduled_at.with_timezone(&self.timezone).date_naive();
+        let tolerance_minutes = self
+            .effective_for_date(local_date)
+            .map(|effective| effective.tolerance_minutes)
+            .unwrap_or(self.tolerance_minutes);
+        let grace = Duration::minutes(i64::from(tolerance_minutes));
+        if administered_at > scheduled_at + grace {
             Ok(crate::event::DoseStatus::Late)
         } else {
             Ok(crate::event::DoseStatus::Taken)
@@ -360,6 +437,7 @@ mod tests {
             instructions: Some("en ayunas".into()),
             tolerance_minutes: DEFAULT_TOLERANCE_MINUTES,
             color: Some("#3b82f6".into()),
+            revisions: Vec::new(),
         }
     }
 
@@ -495,6 +573,57 @@ mod tests {
         assert_eq!(day0[0].dose.as_deref(), Some("1 mg"));
         assert!(day1.is_empty());
         assert_eq!(day2.len(), 1);
+    }
+
+    #[test]
+    fn uses_revision_effective_for_each_date() {
+        let tz = chrono_tz::America::Argentina::Buenos_Aires;
+        let mut med = sample_medication(tz);
+        let old_revision = MedicationRevision {
+            effective_from: NaiveDate::from_ymd_opt(2026, 1, 1).unwrap(),
+            dosage: Some("10 mg".into()),
+            schedule: MedicationSchedule::Daily {
+                times: vec![scheduled((9, 0), None)],
+            },
+            tolerance_minutes: 60,
+            start_date: NaiveDate::from_ymd_opt(2026, 1, 1).unwrap(),
+            end_date: None,
+        };
+        let new_revision = MedicationRevision {
+            effective_from: NaiveDate::from_ymd_opt(2026, 3, 10).unwrap(),
+            dosage: Some("20 mg".into()),
+            schedule: MedicationSchedule::Daily {
+                times: vec![scheduled((9, 0), None), scheduled((21, 0), None)],
+            },
+            tolerance_minutes: 30,
+            start_date: NaiveDate::from_ymd_opt(2026, 1, 1).unwrap(),
+            end_date: None,
+        };
+        med.dosage = Some("20 mg".into());
+        med.schedule = new_revision.schedule.clone();
+        med.tolerance_minutes = 30;
+        med.revisions = vec![old_revision, new_revision];
+
+        let before = med.scheduled_doses_for_local_date(NaiveDate::from_ymd_opt(2026, 3, 9).unwrap());
+        assert_eq!(before.len(), 1);
+        assert_eq!(before[0].dose.as_deref(), Some("10 mg"));
+
+        let after = med.scheduled_doses_for_local_date(NaiveDate::from_ymd_opt(2026, 3, 10).unwrap());
+        assert_eq!(after.len(), 2);
+        assert_eq!(after[0].dose.as_deref(), Some("20 mg"));
+
+        // La tolerancia de la revisión vigente (30 min) se usa para `late`.
+        let administered = after[0].scheduled_at + Duration::minutes(45);
+        assert_eq!(
+            med.classify_dose(after[0].scheduled_at, administered).unwrap(),
+            crate::event::DoseStatus::Late
+        );
+        let before_administered = before[0].scheduled_at + Duration::minutes(45);
+        assert_eq!(
+            med.classify_dose(before[0].scheduled_at, before_administered)
+                .unwrap(),
+            crate::event::DoseStatus::Taken
+        );
     }
 
     #[test]

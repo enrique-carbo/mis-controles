@@ -78,12 +78,14 @@ protege la implementación actual y lo que no. Las decisiones puntuales están e
   dispositivo puede desbloquear la clave del Keystore. No prueba quién es el
   miembro ni asigna autoría. En tablet compartida ver política
   `device_policy.biometric_unlock` en DESIGN.md.
-- **PIN débil / fuerza bruta offline:** si se extrae `vault.envelope.json`,
-  alguien puede intentar PINs offline contra Argon2id. El costo (64 MiB × 3)
-  frena ataques masivos, pero un PIN corto sigue siendo atacable. **El rate
-  limiting / bloqueo progresivo de intentos todavía no está implementado**; usar
-  PIN de 6+ dígitos (idealmente más largo) o frase de recuperación cuando el
-  riesgo de extracción sea alto.
+- **PIN débil / fuerza bruta offline:** si se extrae un envelope
+  (`member_<id>.enc`), alguien puede intentar PINs offline contra Argon2id sin
+  pasar por la app. El costo (64 MiB × 3) frena ataques masivos, pero un PIN
+  corto sigue siendo atacable. Dentro de la app hay rate limiting persistido
+  (`pin_attempts.json`): 5 fallos consecutivos bloquean con backoff exponencial
+  30 s → 15 min; un acierto limpia el contador. Usar PIN de 6+ dígitos
+  (idealmente más largo) o frase de recuperación cuando el riesgo de extracción
+  sea alto.
 - **Frase de recuperación comprometida:** 12 palabras estándar dan buena
   entropía, pero si se filtra junto con un backup, el vault queda expuesto. No se
   puede revocar sin rotar la DEK.
@@ -147,7 +149,10 @@ la frase BIP-39 de recuperación, y se guardan `vault.envelope.json` y
 requiere confirmación explícita.
 
 ### Desbloquear
-- **PIN:** Argon2id → KEK → AES-GCM abre envelope → DEK → SQLCipher.
+- **PIN:** Argon2id → KEK → AES-GCM abre envelope → DEK → SQLCipher. Los
+  intentos fallidos se cuentan por dispositivo (también en
+  `complete_keystore_unlock` y restore con PIN); tras 5 fallos hay bloqueo
+  progresivo persistido. La frase BIP-39 no está limitada por intentos.
 - **Biometría (Android):** Keystore recupera la DEK tras autenticación; no usa
   Argon2id. Fallback siempre disponible: PIN o frase.
 - **Bloquear:** se descarta la sesión y se cierra el pool SQLCipher; las claves
@@ -178,10 +183,12 @@ requiere confirmación explícita.
 
 ## Riesgos residuales y pendientes
 
-- Implementar **rate limiting / backoff** en desbloqueo y recuperación.
-- PIN por miembro/envelopes múltiples y `device_policy.biometric_unlock`
-  (Fase 2), con autoría siempre por `member_id`.
-- Rotación de DEK y revocación fuerte de miembros (Fase 2).
+- **Rotación de DEK:** al revocar un miembro se borra su envelope pero la DEK no
+  cambia; si se extrajo antes, sigue siendo válida hasta rotar.
+- **PIN de 6 dígitos:** el rate limiting protege la app pero no ataques offline
+  sobre un envelope extraído; impulsar PIN más largo o frase.
+- **Integridad de pautas:** las ediciones rigen desde la fecha de edición
+  (`medication_revisions`); no hay UI para corregir una revisión retroactiva.
 - Keystore release: configurar keystore de firma propia para distribución; hoy
   se usa la del template.
 - Revisar dependencias alpha/rc (`tauri-plugin-keystore` alpha,

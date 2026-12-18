@@ -243,9 +243,22 @@ pub async fn save_medication(
         instructions: input.instructions.filter(|value| !value.trim().is_empty()),
         tolerance_minutes: input.tolerance_minutes.unwrap_or(60),
         color: input.color.filter(|value| !value.trim().is_empty()),
+        revisions: Vec::new(),
     };
     medication.validate()?;
-    session.db.save_medication(&medication).await?;
+    // En una edición, la nueva versión de la pauta rige desde hoy (fecha local
+    // del perfil). Las fechas anteriores conservan su revisión histórica.
+    let effective_from = if input.id.is_some() {
+        Utc::now()
+            .with_timezone(&session.profile.timezone)
+            .date_naive()
+    } else {
+        medication.start_date
+    };
+    session
+        .db
+        .save_medication_version(&medication, effective_from)
+        .await?;
     Ok(MedicationDto::from(&medication))
 }
 

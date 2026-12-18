@@ -122,6 +122,7 @@
     "empty": "No hay medicamentos cargados.",
     "add": "Agregar medicamento",
     "edit": "Editar",
+    "editVersionHint": "Los cambios de pauta/dosis rigen desde hoy; las fechas anteriores conservan la pauta anterior.",
     "delete": "Eliminar",
     "deleteConfirm": "¿Eliminar este medicamento?",
     "name": "Nombre",

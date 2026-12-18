@@ -4,18 +4,24 @@ use uuid::Uuid;
 
 use crate::database::{dt_to_millis, parse_tz, parse_uuid, Database};
 use crate::error::DbError;
-use mc_domain::{Medication, MedicationSchedule, ScheduledDose};
+use mc_domain::{Medication, MedicationRevision, MedicationSchedule, ScheduledDose};
 
 impl Database {
-    pub async fn save_medication(&self, medication: &Medication) -> Result<(), DbError> {
+    /// Guarda el medicamento y registra/actualiza una revisión de pauta con
+    /// vigencia desde `effective_from` (fecha local del perfil).
+    pub async fn save_medication_version(
+        &self,
+        medication: &Medication,
+        effective_from: NaiveDate,
+    ) -> Result<(), DbError> {
         medication.validate()?;
         let now = Utc::now();
-        let scheduled_times = serde_json::to_string(&medication.schedule)?;
-        let start_date = medication.start_date.format("%Y-%m-%d").to_string();
-        let end_date = medication
-            .end_date
-            .map(|date| date.format("%Y-%m-%d").to_string());
+        let schedule_json = serde_json::to_string(&medication.schedule)?;
+        let start_date = format_date(medication.start_date);
+        let end_date = medication.end_date.map(format_date);
+        let effective_from_text = format_date(effective_from);
 
+        let mut tx = self.pool().begin().await?;
         sqlx::query(
             "INSERT INTO medications (
                 id, profile_id, name, dosage, scheduled_times, timezone, start_date,
@@ -40,19 +46,49 @@ impl Database {
         .bind(medication.profile_id.to_string())
         .bind(&medication.name)
         .bind(&medication.dosage)
-        .bind(scheduled_times)
+        .bind(&schedule_json)
         .bind(medication.timezone.name())
-        .bind(start_date)
-        .bind(end_date)
+        .bind(&start_date)
+        .bind(&end_date)
         .bind(&medication.prescriber)
         .bind(&medication.instructions)
         .bind(i64::from(medication.tolerance_minutes))
         .bind(&medication.color)
         .bind(dt_to_millis(now))
         .bind(dt_to_millis(now))
-        .execute(self.pool())
+        .execute(&mut *tx)
         .await?;
+
+        sqlx::query(
+            "INSERT INTO medication_revisions (
+                medication_id, effective_from, dosage, schedule,
+                tolerance_minutes, start_date, end_date, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(medication_id, effective_from) DO UPDATE SET
+                dosage = excluded.dosage,
+                schedule = excluded.schedule,
+                tolerance_minutes = excluded.tolerance_minutes,
+                start_date = excluded.start_date,
+                end_date = excluded.end_date",
+        )
+        .bind(medication.id.to_string())
+        .bind(effective_from_text)
+        .bind(&medication.dosage)
+        .bind(&schedule_json)
+        .bind(i64::from(medication.tolerance_minutes))
+        .bind(&start_date)
+        .bind(&end_date)
+        .bind(dt_to_millis(now))
+        .execute(&mut *tx)
+        .await?;
+
+        tx.commit().await?;
         Ok(())
+    }
+
+    pub async fn save_medication(&self, medication: &Medication) -> Result<(), DbError> {
+        self.save_medication_version(medication, medication.start_date)
+            .await
     }
 
     pub async fn get_medication(&self, id: Uuid) -> Result<Option<Medication>, DbError> {
@@ -65,7 +101,12 @@ impl Database {
         .fetch_optional(self.pool())
         .await?;
 
-        row.map(row_to_medication).transpose()
+        let Some(row) = row else {
+            return Ok(None);
+        };
+        let mut medication = row_to_medication(row)?;
+        medication.revisions = self.load_revisions(id).await?;
+        Ok(Some(medication))
     }
 
     pub async fn list_medications(&self, profile_id: Uuid) -> Result<Vec<Medication>, DbError> {
@@ -78,7 +119,38 @@ impl Database {
         .fetch_all(self.pool())
         .await?;
 
-        rows.into_iter().map(row_to_medication).collect()
+        let mut medications = Vec::with_capacity(rows.len());
+        for row in rows {
+            let mut medication = row_to_medication(row)?;
+            medication.revisions = self.load_revisions(medication.id).await?;
+            medications.push(medication);
+        }
+        Ok(medications)
+    }
+
+    pub async fn list_medication_revisions(
+        &self,
+        medication_id: Uuid,
+    ) -> Result<Vec<MedicationRevision>, DbError> {
+        self.load_revisions(medication_id).await
+    }
+
+    async fn load_revisions(
+        &self,
+        medication_id: Uuid,
+    ) -> Result<Vec<MedicationRevision>, DbError> {
+        let rows = sqlx::query(
+            "SELECT effective_from, dosage, schedule, tolerance_minutes,
+                    start_date, end_date
+             FROM medication_revisions
+             WHERE medication_id = ?
+             ORDER BY effective_from ASC",
+        )
+        .bind(medication_id.to_string())
+        .fetch_all(self.pool())
+        .await?;
+
+        rows.into_iter().map(row_to_revision).collect()
     }
 
     pub async fn delete_medication(&self, id: Uuid) -> Result<bool, DbError> {
@@ -88,6 +160,15 @@ impl Database {
             .await?;
         Ok(result.rows_affected() > 0)
     }
+}
+
+fn format_date(date: NaiveDate) -> String {
+    date.format("%Y-%m-%d").to_string()
+}
+
+fn parse_date(value: &str) -> Result<NaiveDate, DbError> {
+    NaiveDate::parse_from_str(value, "%Y-%m-%d")
+        .map_err(|error| DbError::InvalidData(format!("fecha inválida: {error}")))
 }
 
 fn row_to_medication(row: sqlx::sqlite::SqliteRow) -> Result<Medication, DbError> {
@@ -105,12 +186,8 @@ fn row_to_medication(row: sqlx::sqlite::SqliteRow) -> Result<Medication, DbError
     let color: Option<String> = row.try_get("color")?;
 
     let schedule = parse_schedule(&schedule_json)?;
-    let start_date = NaiveDate::parse_from_str(&start_date, "%Y-%m-%d")
-        .map_err(|error| DbError::InvalidData(format!("fecha inválida: {error}")))?;
-    let end_date = end_date
-        .map(|value| NaiveDate::parse_from_str(&value, "%Y-%m-%d"))
-        .transpose()
-        .map_err(|error| DbError::InvalidData(format!("fecha inválida: {error}")))?;
+    let start_date = parse_date(&start_date)?;
+    let end_date = end_date.as_deref().map(parse_date).transpose()?;
 
     Ok(Medication {
         id: parse_uuid(&id)?,
@@ -127,6 +204,27 @@ fn row_to_medication(row: sqlx::sqlite::SqliteRow) -> Result<Medication, DbError
             DbError::InvalidData(format!("tolerancia inválida: {tolerance_minutes}"))
         })?,
         color,
+        revisions: Vec::new(),
+    })
+}
+
+fn row_to_revision(row: sqlx::sqlite::SqliteRow) -> Result<MedicationRevision, DbError> {
+    let effective_from: String = row.try_get("effective_from")?;
+    let dosage: Option<String> = row.try_get("dosage")?;
+    let schedule_json: String = row.try_get("schedule")?;
+    let tolerance_minutes: i64 = row.try_get("tolerance_minutes")?;
+    let start_date: String = row.try_get("start_date")?;
+    let end_date: Option<String> = row.try_get("end_date")?;
+
+    Ok(MedicationRevision {
+        effective_from: parse_date(&effective_from)?,
+        dosage,
+        schedule: parse_schedule(&schedule_json)?,
+        tolerance_minutes: u16::try_from(tolerance_minutes).map_err(|_| {
+            DbError::InvalidData(format!("tolerancia inválida: {tolerance_minutes}"))
+        })?,
+        start_date: parse_date(&start_date)?,
+        end_date: end_date.as_deref().map(parse_date).transpose()?,
     })
 }
 
@@ -143,4 +241,3 @@ fn parse_schedule(json: &str) -> Result<MedicationSchedule, DbError> {
             .collect(),
     })
 }
-

@@ -109,7 +109,9 @@ Vault
   su dosis resuelta (override de la pauta o dosis base) y se guarda snapshot en el
   evento `medication_dose`. `mc-domain` deriva las tomas esperadas por día
   (respetando pauta, inicio/fin y DST) y clasifica cada toma como `taken` o `late`;
-  no existe "desmarcar" una toma, se corrige con un evento.
+  no existe "desmarcar" una toma, se corrige con un evento. Las ediciones de pauta
+  crean una `MedicationRevision` con `effective_from` (hoy al editar, `start_date`
+  al crear); las fechas anteriores conservan su revisión (ver ADR-0009).
 - **MeasurementVariable:** definición declarativa de una métrica clínica (`id`,
   `labelKey`, `category`, `inputType`, `unit`, `icon`, `validation`, `subFields`).
   Las variables iniciales viven en `src/config/variables.ts`; ver "Variables
@@ -237,8 +239,8 @@ Modelo DEK/KEK con envelopes múltiples (uno por miembro):
 - **DEK** (Data Encryption Key): AES-256-GCM, una por vault. Cifra todos los datos.
 - **KEK** (Key Encryption Key): derivada con Argon2id + salt por miembro, a partir
   del PIN/contraseña. Un envelope por miembro. Parámetros base: 64 MiB de memoria,
-  3 iteraciones, paralelismo 1 (ver ADR-0002). PIN mínimo de 6 dígitos; el rate
-  limiting estricto de intentos está pendiente (ver `SECURITY.md`).
+  3 iteraciones, paralelismo 1 (ver ADR-0002). PIN mínimo de 6 dígitos con rate
+  limiting persistido: 5 fallos → backoff exponencial 30 s…15 min (ver ADR-0009).
 - **Recovery:** la DEK también se envuelve con Argon2id de una frase BIP-39 de 12
   palabras. La frase la tiene el Admin. Sirve para agregar miembros nuevos y para
   recuperar la tablet si se olvidan todos los PIN.

@@ -300,6 +300,12 @@ export function MedicationManager({
             </button>
           </div>
 
+          {editingId && (
+            <p className="rounded-lg bg-slate-100 p-2 text-xs text-(--color-muted)">
+              {t("meds.editVersionHint")}
+            </p>
+          )}
+
           <label className="flex flex-col gap-1 text-sm font-medium">
             {t("meds.name")}
             <input

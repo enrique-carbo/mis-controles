@@ -53,7 +53,7 @@ mis-controles/
 │   ├── SKILL.md
 │   ├── SECURITY.md         # modelo de amenazas y garantías
 │   ├── AGENTS.md           # pendiente (opcional, apunta a SKILL.md)
-│   └── adr/                # ADR-0001 a ADR-0008
+│   └── adr/                # ADR-0001 a ADR-0009
 ├── src/                    # React + TS + Tailwind (frontend)
 │   ├── components/         # UI pura, sin lógica de negocio
 │   ├── config/             # variables.ts: catálogo de variables clínicas

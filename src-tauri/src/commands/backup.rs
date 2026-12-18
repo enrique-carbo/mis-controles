@@ -15,8 +15,9 @@ use crate::commands::vault::{
 };
 use crate::error::CommandError;
 use crate::state::{
-    member_envelope_aad, require_role, vault_paths, AppState, Session, BACKUP_FORMAT_VERSION,
-    ENVELOPE_AAD, RECOVERY_AAD,
+    check_pin_lockout, member_envelope_aad, record_pin_failure, require_role,
+    reset_pin_attempts, vault_paths, AppState, Session, BACKUP_FORMAT_VERSION, ENVELOPE_AAD,
+    RECOVERY_AAD,
 };
 
 const LEGACY_BACKUP_FORMAT_VERSION: u32 = 1;
@@ -37,7 +38,7 @@ pub struct BackupResult {
     pub size_bytes: usize,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Copy, Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RestoreMethod {
     Pin,
@@ -227,6 +228,10 @@ pub async fn restore_backup<R: Runtime>(
     }
 
     let paths = vault_paths(&app)?;
+    let _pin_guard = state.pin_attempts.lock().await;
+    if matches!(input.method, RestoreMethod::Pin) {
+        check_pin_lockout(&paths)?;
+    }
     let existing = state.session.lock().await.take();
     if let Some(session) = existing {
         session.db.close().await;
@@ -246,7 +251,14 @@ pub async fn restore_backup<R: Runtime>(
         let dek = match input.method {
             RestoreMethod::Pin => {
                 let envelope: Envelope = serde_json::from_slice(&legacy_envelope_bytes)?;
-                open_dek(&envelope, &input.secret, ENVELOPE_AAD)?
+                match open_dek(&envelope, &input.secret, ENVELOPE_AAD) {
+                    Ok(dek) => dek,
+                    Err(_) => {
+                        record_pin_failure(&paths)?;
+                        check_pin_lockout(&paths)?;
+                        return Err(CommandError::new("invalid_pin", "PIN incorrecto"));
+                    }
+                }
             }
             RestoreMethod::Phrase => {
                 let envelope: Envelope = serde_json::from_slice(&recovery_bytes)?;
@@ -296,8 +308,11 @@ pub async fn restore_backup<R: Runtime>(
                         break;
                     }
                 }
-                let (dek, member_id) =
-                    matched.ok_or_else(|| CommandError::new("invalid_pin", "PIN incorrecto"))?;
+                let Some((dek, member_id)) = matched else {
+                    record_pin_failure(&paths)?;
+                    check_pin_lockout(&paths)?;
+                    return Err(CommandError::new("invalid_pin", "PIN incorrecto"));
+                };
                 (dek, Some(member_id))
             }
             RestoreMethod::Phrase => {
@@ -389,5 +404,8 @@ pub async fn restore_backup<R: Runtime>(
     };
     let info = SessionInfo::from_session(&session);
     *state.session.lock().await = Some(session);
+    if matches!(input.method, RestoreMethod::Pin) {
+        reset_pin_attempts(&paths);
+    }
     Ok(info)
 }

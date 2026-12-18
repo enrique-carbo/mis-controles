@@ -65,6 +65,7 @@ fn sample_medication(profile_id: Uuid) -> Medication {
         instructions: Some("con comida".into()),
         tolerance_minutes: 60,
         color: Some("#3b82f6".into()),
+        revisions: Vec::new(),
     }
 }
 
@@ -221,6 +222,8 @@ async fn roundtrips_medications() {
     let mut med = sample_medication(profile.id);
     db.save_medication(&med).await.unwrap();
     let fetched = db.get_medication(med.id).await.unwrap().unwrap();
+    assert_eq!(fetched.revisions.len(), 1);
+    med.revisions = fetched.revisions.clone();
     assert_eq!(fetched, med);
 
     med.name = "Enalapril 20".into();
@@ -229,10 +232,62 @@ async fn roundtrips_medications() {
     db.save_medication(&med).await.unwrap();
     let listed = db.list_medications(profile.id).await.unwrap();
     assert_eq!(listed.len(), 1);
-    assert_eq!(listed[0], med);
+    assert_eq!(listed[0].revisions.len(), 1);
+    assert_eq!(listed[0].tolerance_minutes, 90);
+    assert_eq!(listed[0].end_date, med.end_date);
 
     assert!(db.delete_medication(med.id).await.unwrap());
     assert!(db.list_medications(profile.id).await.unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn versioned_medication_preserves_past_schedule() {
+    let (_dir, path) = temp_db();
+    let dek = [14u8; 32];
+    let db = Database::open(&path, &dek).await.unwrap();
+    let (profile, _) = seed_profile_and_member(&db).await;
+
+    let mut med = sample_medication(profile.id);
+    med.schedule = MedicationSchedule::Daily {
+        times: vec![ScheduledDose {
+            time: NaiveTime::from_hms_opt(9, 0, 0).unwrap(),
+            dose: None,
+        }],
+    };
+    med.dosage = Some("10 mg".into());
+    db.save_medication(&med).await.unwrap();
+
+    // Nueva versión desde 2026-03-10: dos tomas y 20 mg.
+    med.dosage = Some("20 mg".into());
+    med.schedule = MedicationSchedule::Daily {
+        times: vec![
+            ScheduledDose {
+                time: NaiveTime::from_hms_opt(9, 0, 0).unwrap(),
+                dose: None,
+            },
+            ScheduledDose {
+                time: NaiveTime::from_hms_opt(21, 0, 0).unwrap(),
+                dose: None,
+            },
+        ],
+    };
+    db.save_medication_version(&med, NaiveDate::from_ymd_opt(2026, 3, 10).unwrap())
+        .await
+        .unwrap();
+
+    let loaded = db.get_medication(med.id).await.unwrap().unwrap();
+    assert_eq!(loaded.revisions.len(), 2);
+    let slots = derive_dose_slots(
+        &[loaded],
+        &[],
+        NaiveDate::from_ymd_opt(2026, 3, 9).unwrap(),
+        NaiveDate::from_ymd_opt(2026, 3, 10).unwrap(),
+        Utc::now(),
+    );
+    assert_eq!(slots.len(), 3);
+    assert_eq!(slots[0].expected_dose.as_deref(), Some("10 mg"));
+    assert_eq!(slots[1].expected_dose.as_deref(), Some("20 mg"));
+    assert_eq!(slots[2].expected_dose.as_deref(), Some("20 mg"));
 }
 
 #[tokio::test]

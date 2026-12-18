@@ -47,12 +47,18 @@ pub struct Session {
     pub dek: Zeroizing<[u8; 32]>,
 }
 
+const PIN_FREE_ATTEMPTS: u32 = 5;
+const PIN_BASE_LOCK_SECS: u64 = 30;
+const PIN_MAX_LOCK_SECS: u64 = 900;
+
 #[derive(Default)]
 pub struct AppState {
     pub session: Mutex<Option<Session>>,
     /// DEK recuperada por Keystore cuando la política es `any_member` y falta
     /// identificar al miembro con su PIN.
     pub pending_keystore_dek: Mutex<Option<Zeroizing<[u8; 32]>>>,
+    /// Serializa intentos de PIN para aplicar rate limiting sin carreras.
+    pub pin_attempts: Mutex<()>,
 }
 
 pub struct VaultPaths {
@@ -61,6 +67,70 @@ pub struct VaultPaths {
     pub recovery: PathBuf,
     pub database: PathBuf,
     pub policy: PathBuf,
+    pub pin_attempts: PathBuf,
+}
+
+#[derive(Debug, Default, Serialize, Deserialize)]
+struct PinAttemptsFile {
+    failed_attempts: u32,
+    locked_until: Option<i64>,
+}
+
+/// Backoff exponencial a partir del 5º fallo: 30s, 60s, 120s… hasta 15 min.
+fn pin_lockout_delay_secs(failed_attempts: u32) -> Option<u64> {
+    if failed_attempts < PIN_FREE_ATTEMPTS {
+        return None;
+    }
+    let extra = failed_attempts - PIN_FREE_ATTEMPTS;
+    let multiplier = 2u64.saturating_pow(extra.min(10));
+    Some(
+        PIN_BASE_LOCK_SECS
+            .saturating_mul(multiplier)
+            .min(PIN_MAX_LOCK_SECS),
+    )
+}
+
+fn read_pin_attempts(paths: &VaultPaths) -> PinAttemptsFile {
+    let Ok(json) = std::fs::read_to_string(&paths.pin_attempts) else {
+        return PinAttemptsFile::default();
+    };
+    serde_json::from_str(&json).unwrap_or_default()
+}
+
+fn write_pin_attempts(paths: &VaultPaths, data: &PinAttemptsFile) -> Result<(), CommandError> {
+    std::fs::write(&paths.pin_attempts, serde_json::to_string(data)?)?;
+    Ok(())
+}
+
+pub fn check_pin_lockout(paths: &VaultPaths) -> Result<(), CommandError> {
+    let data = read_pin_attempts(paths);
+    if let Some(until) = data.locked_until {
+        let now = chrono::Utc::now().timestamp();
+        if until > now {
+            let remaining = until - now;
+            return Err(CommandError::new(
+                "too_many_attempts",
+                format!(
+                    "Demasiados intentos fallidos. Probá de nuevo en {} segundo(s).",
+                    remaining
+                ),
+            ));
+        }
+    }
+    Ok(())
+}
+
+pub fn record_pin_failure(paths: &VaultPaths) -> Result<(), CommandError> {
+    let mut data = read_pin_attempts(paths);
+    data.failed_attempts = data.failed_attempts.saturating_add(1);
+    if let Some(delay) = pin_lockout_delay_secs(data.failed_attempts) {
+        data.locked_until = Some(chrono::Utc::now().timestamp() + delay as i64);
+    }
+    write_pin_attempts(paths, &data)
+}
+
+pub fn reset_pin_attempts(paths: &VaultPaths) {
+    let _ = std::fs::remove_file(&paths.pin_attempts);
 }
 
 impl VaultPaths {
@@ -107,6 +177,7 @@ pub fn vault_paths<R: Runtime>(app: &AppHandle<R>) -> Result<VaultPaths, Command
         recovery: dir.join("admin_recovery.enc"),
         database: dir.join("miscontroles.db"),
         policy: dir.join("device_policy.json"),
+        pin_attempts: dir.join("pin_attempts.json"),
         dir,
     })
 }
@@ -140,4 +211,21 @@ pub fn require_role(session: &Session, allowed: &[Role]) -> Result<(), CommandEr
         ));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pin_lockout_backoff_grows_and_caps() {
+        assert_eq!(pin_lockout_delay_secs(0), None);
+        assert_eq!(pin_lockout_delay_secs(4), None);
+        assert_eq!(pin_lockout_delay_secs(5), Some(30));
+        assert_eq!(pin_lockout_delay_secs(6), Some(60));
+        assert_eq!(pin_lockout_delay_secs(7), Some(120));
+        assert_eq!(pin_lockout_delay_secs(9), Some(480));
+        assert_eq!(pin_lockout_delay_secs(10), Some(900));
+        assert_eq!(pin_lockout_delay_secs(15), Some(900));
+    }
 }

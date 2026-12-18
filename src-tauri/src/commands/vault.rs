@@ -15,8 +15,9 @@ use zeroize::Zeroizing;
 
 use crate::error::CommandError;
 use crate::state::{
-    member_envelope_aad, read_biometric_policy, vault_paths, write_biometric_policy, AppState,
-    BiometricUnlockPolicy, Session, ENVELOPE_AAD, RECOVERY_AAD,
+    check_pin_lockout, member_envelope_aad, read_biometric_policy, record_pin_failure,
+    reset_pin_attempts, vault_paths, write_biometric_policy, AppState, BiometricUnlockPolicy,
+    Session, ENVELOPE_AAD, RECOVERY_AAD,
 };
 
 #[derive(Debug, Serialize)]
@@ -229,6 +230,7 @@ pub async fn init_vault<R: Runtime>(
     };
     let info = SessionInfo::from_session(&session);
     *state.session.lock().await = Some(session);
+    reset_pin_attempts(&paths);
     Ok(InitVaultResult {
         session: info,
         recovery_phrase,
@@ -242,6 +244,8 @@ pub async fn unlock_vault<R: Runtime>(
     pin: String,
 ) -> Result<SessionInfo, CommandError> {
     let paths = vault_paths(&app)?;
+    let _pin_guard = state.pin_attempts.lock().await;
+    check_pin_lockout(&paths)?;
 
     // Compatibilidad Fase 1: vault.envelope.json único del Admin.
     if paths.legacy_envelope.exists() {
@@ -261,6 +265,7 @@ pub async fn unlock_vault<R: Runtime>(
                     let info = SessionInfo::from_session(&session);
                     *state.session.lock().await = Some(session);
                     *state.pending_keystore_dek.lock().await = None;
+                    reset_pin_attempts(&paths);
                     return Ok(info);
                 }
             }
@@ -294,9 +299,12 @@ pub async fn unlock_vault<R: Runtime>(
         let info = SessionInfo::from_session(&session);
         *state.session.lock().await = Some(session);
         *state.pending_keystore_dek.lock().await = None;
+        reset_pin_attempts(&paths);
         return Ok(info);
     }
 
+    record_pin_failure(&paths)?;
+    check_pin_lockout(&paths)?;
     Err(CommandError::new("invalid_pin", "PIN incorrecto"))
 }
 
@@ -574,6 +582,8 @@ pub async fn complete_keystore_unlock<R: Runtime>(
     pin: String,
 ) -> Result<SessionInfo, CommandError> {
     let paths = vault_paths(&app)?;
+    let _pin_guard = state.pin_attempts.lock().await;
+    check_pin_lockout(&paths)?;
     let policy = read_biometric_policy(&paths);
     if policy == BiometricUnlockPolicy::Disabled {
         return Err(CommandError::new(
@@ -599,8 +609,17 @@ pub async fn complete_keystore_unlock<R: Runtime>(
         CommandError::new("no_member", "el miembro no tiene envelope en este dispositivo")
     })?;
     let envelope: Envelope = serde_json::from_str(&envelope_json)?;
-    let dek = open_dek(&envelope, &pin, &member_envelope_aad(&member_id))?;
+    let dek = match open_dek(&envelope, &pin, &member_envelope_aad(&member_id)) {
+        Ok(dek) => dek,
+        Err(error) => {
+            record_pin_failure(&paths)?;
+            check_pin_lockout(&paths)?;
+            return Err(error.into());
+        }
+    };
     if *dek != *pending {
+        record_pin_failure(&paths)?;
+        check_pin_lockout(&paths)?;
         return Err(CommandError::new(
             "invalid_pin",
             "el PIN no corresponde a este vault",
@@ -625,6 +644,7 @@ pub async fn complete_keystore_unlock<R: Runtime>(
     let info = SessionInfo::from_session(&session);
     *state.session.lock().await = Some(session);
     *state.pending_keystore_dek.lock().await = None;
+    reset_pin_attempts(&paths);
     Ok(info)
 }
 
@@ -731,5 +751,6 @@ pub async fn recover_vault_with_phrase<R: Runtime>(
     };
     let info = SessionInfo::from_session(&session);
     *state.session.lock().await = Some(session);
+    reset_pin_attempts(&paths);
     Ok(info)
 }
