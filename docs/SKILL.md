@@ -158,6 +158,8 @@ declarada en la config sin cambiar código Rust.
 - Componentes sin lógica de negocio: reciben props, llaman comandos, muestran estado.
 - Tailwind v4: usar el shorthand de variables CSS para el tema, p.ej.
   `text-(--color-muted)`, `bg-(--color-surface)`, `border-(--color-border)`.
+  El color principal (azul oscuro) es `--color-primary` (`bg-(--color-primary)`),
+  definido en `src/styles/index.css`.
 
 **Naming:**
 - Tablas y columnas SQLite en `snake_case`.

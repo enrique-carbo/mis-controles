@@ -144,7 +144,7 @@ export function ExportReport() {
                   type="checkbox"
                   checked={sections[key]}
                   onChange={() => toggleSection(key)}
-                  className="size-4 accent-slate-900"
+                  className="size-4 accent-(--color-primary)"
                 />
                 {t(labelKey)}
               </label>
@@ -165,7 +165,7 @@ export function ExportReport() {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-slate-900 py-3 font-medium text-white disabled:opacity-50"
+            className="w-full rounded-xl bg-(--color-primary) py-3 font-medium text-white disabled:opacity-50"
           >
             {busy ? t("export.generating") : t("export.generate")}
           </button>

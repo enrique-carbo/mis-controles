@@ -260,7 +260,7 @@ export function MedicationManager({ onChanged }: MedicationManagerProps) {
           <button
             type="button"
             onClick={openNew}
-            className="flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-2 text-sm font-medium text-white"
+            className="flex items-center gap-1 rounded-xl bg-(--color-primary) px-3 py-2 text-sm font-medium text-white"
           >
             <Plus className="size-4" aria-hidden="true" />
             {t("meds.add")}
@@ -333,7 +333,7 @@ export function MedicationManager({ onChanged }: MedicationManagerProps) {
                   onClick={() => setMode(value)}
                   className={`rounded-full px-3 py-1.5 text-sm ${
                     mode === value
-                      ? "bg-slate-900 text-white"
+                      ? "bg-(--color-primary) text-white"
                       : "bg-slate-100 text-slate-600"
                   }`}
                 >
@@ -357,7 +357,7 @@ export function MedicationManager({ onChanged }: MedicationManagerProps) {
                       aria-pressed={selected}
                       className={`rounded-full px-3 py-1.5 text-xs font-medium ${
                         selected
-                          ? "bg-slate-900 text-white"
+                          ? "bg-(--color-primary) text-white"
                           : "bg-slate-100 text-slate-600"
                       }`}
                     >
@@ -496,7 +496,7 @@ export function MedicationManager({ onChanged }: MedicationManagerProps) {
                   setEndDate(startDate);
                 }
               }}
-              className="size-4 accent-slate-900"
+              className="size-4 accent-(--color-primary)"
             />
             {t("meds.temporary")}
           </label>
@@ -513,7 +513,7 @@ export function MedicationManager({ onChanged }: MedicationManagerProps) {
                   aria-label={option.name}
                   className={`size-8 rounded-full ${
                     color === option.value
-                      ? "ring-2 ring-slate-900 ring-offset-2"
+                      ? "ring-2 ring-(--color-primary) ring-offset-2"
                       : "opacity-70"
                   }`}
                   style={{ backgroundColor: option.value }}
@@ -525,7 +525,7 @@ export function MedicationManager({ onChanged }: MedicationManagerProps) {
           <button
             type="submit"
             disabled={isSaving}
-            className="w-full rounded-xl bg-slate-900 py-3 font-medium text-white disabled:opacity-50"
+            className="w-full rounded-xl bg-(--color-primary) py-3 font-medium text-white disabled:opacity-50"
           >
             {isSaving ? t("meds.saving") : t("meds.save")}
           </button>

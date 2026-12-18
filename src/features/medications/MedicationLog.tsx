@@ -239,7 +239,7 @@ export function MedicationLog({ refreshKey }: MedicationLogProps) {
                             type="button"
                             disabled={busy}
                             onClick={() => void handleOmitted(slot)}
-                            className="flex-1 rounded-xl bg-slate-900 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+                            className="flex-1 rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-white disabled:opacity-50"
                           >
                             {busy
                               ? t("doses.saving")

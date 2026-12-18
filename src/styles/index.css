@@ -6,6 +6,9 @@
   --color-text: #0f172a;
   --color-muted: #64748b;
   --color-border: #e2e8f0;
+  /* Azul oscuro principal: botones, chips activos, íconos destacados */
+  --color-primary: #0f172a;
+  --color-primary-foreground: #ffffff;
 }
 
 body {

@@ -95,7 +95,7 @@ export function BackupPanel() {
           type="button"
           onClick={() => void handleBackup()}
           disabled={backupBusy}
-          className="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+          className="w-full rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-white disabled:opacity-50"
         >
           {backupBusy ? t("backup.creating") : t("backup.create")}
         </button>
@@ -163,7 +163,7 @@ export function BackupPanel() {
               type="button"
               disabled={biometricBusy}
               onClick={() => void handleBiometric(true)}
-              className="flex-1 rounded-xl bg-slate-900 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+              className="flex-1 rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-white disabled:opacity-50"
             >
               {biometricBusy
                 ? t("backup.biometricWorking")

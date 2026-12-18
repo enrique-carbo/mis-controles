@@ -161,7 +161,7 @@ export function DailyLogger({ onSubmit }: DailyLoggerProps) {
           onClick={() => setActiveCategory("all")}
           className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${
             activeCategory === "all"
-              ? "bg-slate-900 text-white"
+              ? "bg-(--color-primary) text-white"
               : "bg-slate-100 text-slate-600"
           }`}
         >
@@ -174,7 +174,7 @@ export function DailyLogger({ onSubmit }: DailyLoggerProps) {
             onClick={() => setActiveCategory(category.id)}
             className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${
               activeCategory === category.id
-                ? "bg-slate-900 text-white"
+                ? "bg-(--color-primary) text-white"
                 : "bg-slate-100 text-slate-600"
             }`}
           >
@@ -231,7 +231,7 @@ export function DailyLogger({ onSubmit }: DailyLoggerProps) {
                         : (variable.validation?.min ?? 0)
                     }
                     onChange={(e) => setSimpleValue(variable.id, e.target.value)}
-                    className="w-full accent-slate-900"
+                    className="w-full accent-(--color-primary)"
                   />
                   <div className="text-right text-sm font-semibold">
                     {typeof values[variable.id] === "number"
@@ -309,7 +309,7 @@ export function DailyLogger({ onSubmit }: DailyLoggerProps) {
         <button
           type="submit"
           disabled={isSaving}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 py-3 font-medium text-white disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-(--color-primary) py-3 font-medium text-white disabled:opacity-50"
         >
           <Plus className="size-4" aria-hidden="true" />
           {isSaving ? t("measurements.saving") : t("measurements.save")}

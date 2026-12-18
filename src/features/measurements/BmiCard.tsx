@@ -253,7 +253,7 @@ export function BmiCard({ session }: BmiCardProps) {
         type="button"
         onClick={() => void handleSaveMeasures()}
         disabled={isSaving || !hasChanges}
-        className="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+        className="w-full rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-white disabled:opacity-50"
       >
         {isSaving ? t("bmi.saving") : t("bmi.saveMeasures")}
       </button>

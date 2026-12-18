@@ -191,7 +191,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 px-4 py-8">
         <div className="space-y-2 text-center">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-slate-900 text-white">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-(--color-primary) text-white">
             <KeyRound className="size-7" aria-hidden="true" />
           </div>
           <h1 className="text-xl font-semibold">{t("vault.phraseTitle")}</h1>
@@ -221,7 +221,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
             type="checkbox"
             checked={phraseConfirmed}
             onChange={(e) => setPhraseConfirmed(e.target.checked)}
-            className="mt-0.5 size-4 accent-slate-900"
+            className="mt-0.5 size-4 accent-(--color-primary)"
           />
           {t("vault.phraseConfirm")}
         </label>
@@ -237,7 +237,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
             type="button"
             disabled={!phraseConfirmed || busy}
             onClick={() => void handleContinueFromPhrase(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-900 py-3 font-medium disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-(--color-primary) py-3 font-medium disabled:opacity-50"
           >
             <Fingerprint className="size-4" aria-hidden="true" />
             {busy
@@ -253,7 +253,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
           className={`w-full rounded-xl py-3 font-medium disabled:opacity-50 ${
             platform?.keystoreAvailable
               ? "border border-(--color-border)"
-              : "bg-slate-900 text-white"
+              : "bg-(--color-primary) text-white"
           }`}
         >
           {t("vault.continue")}
@@ -268,7 +268,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-8">
       <div className="flex flex-col items-center gap-2 text-center">
-        <div className="flex size-14 items-center justify-center rounded-2xl bg-slate-900 text-white">
+        <div className="flex size-14 items-center justify-center rounded-2xl bg-(--color-primary) text-white">
           {mode === "setup" ? (
             <HeartPulse className="size-7" aria-hidden="true" />
           ) : (
@@ -321,7 +321,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
                   name="restore-method"
                   checked={restoreMethod === "pin"}
                   onChange={() => setRestoreMethod("pin")}
-                  className="accent-slate-900"
+                  className="accent-(--color-primary)"
                 />
                 {t("vault.restoreWithPin")}
               </label>
@@ -331,7 +331,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
                   name="restore-method"
                   checked={restoreMethod === "phrase"}
                   onChange={() => setRestoreMethod("phrase")}
-                  className="accent-slate-900"
+                  className="accent-(--color-primary)"
                 />
                 {t("vault.restoreWithPhrase")}
               </label>
@@ -386,7 +386,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-slate-900 py-3 font-medium text-white disabled:opacity-50"
+            className="w-full rounded-xl bg-(--color-primary) py-3 font-medium text-white disabled:opacity-50"
           >
             {busy ? t("vault.working") : t("vault.restoreAction")}
           </button>
@@ -439,7 +439,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-slate-900 py-3 font-medium text-white disabled:opacity-50"
+            className="w-full rounded-xl bg-(--color-primary) py-3 font-medium text-white disabled:opacity-50"
           >
             {busy ? t("vault.working") : t("vault.recoverAction")}
           </button>
@@ -462,7 +462,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
               type="button"
               disabled={busy}
               onClick={() => void handleKeystoreUnlock()}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-900 bg-(--color-surface) py-3 font-medium disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-(--color-primary) bg-(--color-surface) py-3 font-medium disabled:opacity-50"
             >
               <Fingerprint className="size-5" aria-hidden="true" />
               {busy
@@ -539,7 +539,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-xl bg-slate-900 py-3 font-medium text-white disabled:opacity-50"
+              className="w-full rounded-xl bg-(--color-primary) py-3 font-medium text-white disabled:opacity-50"
             >
               {busy
                 ? t("vault.working")

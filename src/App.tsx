@@ -169,7 +169,7 @@ function App() {
                 type="button"
                 onClick={() => setTab(item.id)}
                 className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] ${
-                  active ? "text-slate-900" : "text-slate-400"
+                  active ? "text-(--color-primary)" : "text-slate-400"
                 }`}
               >
                 <Icon className="size-5" aria-hidden="true" />
