@@ -107,8 +107,11 @@ NDK r27, `ANDROID_HOME` y `NDK_HOME` configurados. El plugin de Keystore requier
 
 **CI (GitHub Actions):** `.github/workflows/ci.yml` corre en cada push a `main`:
 - Desktop: `pnpm build`, tests Rust, `cargo check` y build Tauri debug.
-- Android: instala SDK/NDK, inicializa el proyecto y compila `app-universal-debug.apk`
-  (se descarga como artifact `miscontroles-android-debug-apk` desde la página del run).
+- Android: instala SDK/NDK, inicializa el proyecto y compila:
+  - `miscontroles-android-debug-apk` (debug, pesado, para desarrollo).
+  - `miscontroles-android-release-apk` (release arm64, firmado en CI con una
+    debug/test keystore para poder instalar en dispositivo; para Play/distribución
+    formal hay que configurar una keystore propia).
 
 ## Estado
 
