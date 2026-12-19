@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import i18n from "@/i18n";
 import type {
   BackupResult,
   BiometricUnlockPolicy,
@@ -175,11 +176,57 @@ export const getBiometricPolicy = () =>
 export const setBiometricPolicy = (policy: BiometricUnlockPolicy) =>
   invokeCommand<BiometricUnlockPolicy>("set_biometric_policy", { policy });
 
+const ERROR_KEYS: Record<string, string> = {
+  invalid_pin: "errors.invalidPin",
+  invalid_phrase: "errors.invalidPhrase",
+  too_many_attempts: "errors.tooManyAttempts",
+  member_revoked: "errors.memberRevoked",
+  forbidden: "errors.forbidden",
+  locked: "errors.locked",
+  not_initialized: "errors.notInitialized",
+  already_initialized: "errors.alreadyInitialized",
+  no_recovery: "errors.noRecovery",
+  invalid_backup: "errors.invalidBackup",
+  unsupported_backup: "errors.unsupportedBackup",
+  invalid_timezone: "errors.invalidTimezone",
+  no_profile: "errors.noProfile",
+  no_member: "errors.noMember",
+  validation_error: "errors.validation",
+  invalid_date: "errors.invalidDate",
+  invalid_datetime: "errors.invalidDatetime",
+  invalid_time: "errors.invalidTime",
+  invalid_id: "errors.invalidId",
+  last_admin: "errors.lastAdmin",
+  keystore_error: "errors.keystoreError",
+  share_error: "errors.shareError",
+  unavailable: "errors.unavailable",
+  not_found: "errors.notFound",
+  db_error: "errors.dbError",
+  export_error: "errors.exportError",
+  io_error: "errors.ioError",
+  path_error: "errors.pathError",
+  zip_error: "errors.zipError",
+  crypto_error: "errors.cryptoError",
+};
+
 export function commandErrorMessage(error: unknown): string {
   if (typeof error === "string") return error;
-  if (error && typeof error === "object" && "message" in error) {
-    const message = (error as { message?: unknown }).message;
-    if (typeof message === "string") return message;
+  if (error && typeof error === "object") {
+    const code =
+      "code" in error && typeof error.code === "string" ? error.code : null;
+    const message =
+      "message" in error && typeof error.message === "string"
+        ? error.message
+        : null;
+    if (code === "too_many_attempts") {
+      const seconds = message?.match(/\d+/)?.[0];
+      if (seconds) {
+        return i18n.t("errors.tooManyAttempts", { seconds });
+      }
+    }
+    const key = code ? ERROR_KEYS[code] : undefined;
+    if (key) return i18n.t(key);
+    if (message) return message;
   }
-  return "Ocurrió un error inesperado.";
+  return i18n.t("errors.unexpected");
 }

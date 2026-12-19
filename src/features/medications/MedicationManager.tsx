@@ -15,14 +15,14 @@ import type {
 } from "@/types";
 
 const COLOR_OPTIONS = [
-  { name: "Rojo", value: "#ef4444" },
-  { name: "Azul", value: "#3b82f6" },
-  { name: "Verde", value: "#22c55e" },
-  { name: "Naranja", value: "#f97316" },
-  { name: "Púrpura", value: "#a855f7" },
-  { name: "Rosa", value: "#ec4899" },
-  { name: "Cian", value: "#06b6d4" },
-  { name: "Ámbar", value: "#f59e0b" },
+  { nameKey: "colors.red", value: "#ef4444" },
+  { nameKey: "colors.blue", value: "#3b82f6" },
+  { nameKey: "colors.green", value: "#22c55e" },
+  { nameKey: "colors.orange", value: "#f97316" },
+  { nameKey: "colors.purple", value: "#a855f7" },
+  { nameKey: "colors.pink", value: "#ec4899" },
+  { nameKey: "colors.cyan", value: "#06b6d4" },
+  { nameKey: "colors.amber", value: "#f59e0b" },
 ];
 
 const WEEKDAY_KEYS = [
@@ -518,9 +518,9 @@ export function MedicationManager({
                 <button
                   key={option.value}
                   type="button"
-                  title={option.name}
+                  title={t(option.nameKey)}
                   onClick={() => setColor(option.value)}
-                  aria-label={option.name}
+                  aria-label={t(option.nameKey)}
                   className={`size-8 rounded-full ${
                     color === option.value
                       ? "ring-2 ring-(--color-primary) ring-offset-2"

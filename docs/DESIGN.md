@@ -150,7 +150,8 @@ Vault
 ## Variables clínicas configurables
 
 Los desarrolladores agregan una métrica clínica nueva editando **un solo archivo
-de definición**: `src/config/variables.ts`, más su texto en `src/i18n/locales/es.json`.
+de definición**: `src/config/variables.ts`, más sus textos en `locales/es.json` y
+`locales/en.json` (catálogo compartido entre la UI y el exportador Rust).
 Sin tocar componentes, formularios ni lógica de UI.
 
 ```ts

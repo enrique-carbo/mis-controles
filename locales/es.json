@@ -3,6 +3,10 @@
     "title": "MisControles",
     "tagline": "Historia clínica personal y medicación crónica"
   },
+  "language": {
+    "label": "Idioma",
+    "switch": "Cambiar idioma"
+  },
   "roles": {
     "admin": "Admin",
     "editor": "Editor",
@@ -63,11 +67,12 @@
     "cancel": "Cancelar"
   },
   "categories": {
+    "vital_signs": "Signos vitales",
     "metabolic": "Metabólicas",
-    "cardiology": "Cardiología",
     "anthropometric": "Antropométricas",
-    "pulmonology": "Neumonología",
-    "subjective": "Subjetivas"
+    "subjective": "Subjetivas",
+    "cardiology": "Cardiología",
+    "pulmonology": "Neumonología"
   },
   "variables": {
     "blood_pressure": {
@@ -81,6 +86,12 @@
     "heart_rate": {
       "label": "Frecuencia Cardíaca"
     },
+    "respiratory_rate": {
+      "label": "Frecuencia Respiratoria"
+    },
+    "temperature": {
+      "label": "Temperatura"
+    },
     "weight": {
       "label": "Peso"
     },
@@ -92,6 +103,12 @@
     },
     "oxygen_saturation": {
       "label": "Saturación de Oxígeno"
+    },
+    "pain": {
+      "label": "Dolor"
+    },
+    "mood": {
+      "label": "Ánimo"
     }
   },
   "measurements": {
@@ -107,6 +124,34 @@
     "success": "Registro guardado con éxito.",
     "error": "No se pudo guardar el registro.",
     "readOnly": "Solo lectura: tu rol permite consultar y exportar, no registrar mediciones."
+  },
+  "mood": {
+    "title": "Registro rápido de ánimo",
+    "hint": "¿Cómo te sentís hoy? Tocá una opción (1 a 5).",
+    "scale": "Ánimo {{value}} de 5",
+    "saving": "Guardando...",
+    "saved": "Ánimo registrado.",
+    "error": "No se pudo registrar el ánimo.",
+    "readOnly": "Solo lectura: tu rol no permite registrar ánimo."
+  },
+  "colors": {
+    "red": "Rojo",
+    "blue": "Azul",
+    "green": "Verde",
+    "orange": "Naranja",
+    "purple": "Púrpura",
+    "pink": "Rosa",
+    "cyan": "Cian",
+    "amber": "Ámbar"
+  },
+  "calendar": {
+    "d0": "L",
+    "d1": "M",
+    "d2": "M",
+    "d3": "J",
+    "d4": "V",
+    "d5": "S",
+    "d6": "D"
   },
   "weekdays": {
     "mon": "Lun",
@@ -280,22 +325,32 @@
     "subtitle": "Generá un PDF con el resumen del período para compartir en la consulta.",
     "from": "Desde",
     "to": "Hasta",
+    "reportLanguage": "Idioma del informe",
+    "languageEs": "Español",
+    "languageEn": "English",
     "sections": "Secciones a incluir",
     "medications": "Medicación",
     "adherence": "Tomas y adherencia",
     "measurements": "Mediciones",
+    "trends": "Gráficos de tendencia",
     "notes": "Notas",
     "warning": "El PDF se guarda sin cifrar en el dispositivo. Compartilo solo por canales seguros y solo con quien corresponda.",
     "generate": "Generar PDF",
     "generating": "Generando...",
     "success": "PDF generado y guardado en:",
+    "pdfLabel": "PDF",
+    "markdownLabel": "Markdown",
     "size": "Tamaño: {{kb}} KB",
     "emptySections": "Seleccioná al menos una sección para incluir.",
     "invalidRange": "La fecha hasta no puede ser anterior a la fecha desde.",
-    "share": "Compartir PDF",
+    "sharePdf": "Compartir PDF",
+    "shareMarkdown": "Compartir Markdown",
     "sharing": "Abriendo...",
-    "shared": "PDF compartido.",
-    "shareTitle": "Informe MisControles"
+    "sharedPdf": "PDF compartido.",
+    "sharedMarkdown": "Markdown compartido.",
+    "shareTitle": "Informe MisControles",
+    "share": "Compartir PDF",
+    "shared": "PDF compartido."
   },
   "vitals": {
     "title": "Historial de variables vitales",
@@ -306,5 +361,87 @@
     "empty": "Sin registros de mediciones en este mes.",
     "count": "{{count}} registros",
     "note": "Nota"
+  },
+  "report": {
+    "title": "Informe de MisControles",
+    "patient": "Paciente",
+    "period": "Período",
+    "from": "Desde",
+    "to": "Hasta",
+    "birthDate": "Fecha de nacimiento",
+    "headings": {
+      "medications": "Medicación",
+      "adherence": "Medicación administrada",
+      "measurements": "Mediciones",
+      "trends": "Tendencias",
+      "notes": "Notas"
+    },
+    "noMedications": "Sin medicamentos cargados.",
+    "noDoses": "Sin dosis registradas en el período.",
+    "noMeasurements": "Sin mediciones registradas en el período.",
+    "noNotes": "Sin notas registradas en el período.",
+    "noTrends": "Sin datos suficientes para gráficos de tendencia.",
+    "adherence": "Adherencia",
+    "taken": "tomadas",
+    "late": "tardías",
+    "omitted": "omitidas",
+    "pending": "pendientes",
+    "recordedBy": "Registrado por",
+    "dose": "Dosis",
+    "schedule": "Pauta",
+    "instructions": "Indicaciones",
+    "prescriber": "Prescriptor",
+    "start": "Inicio",
+    "end": "Fin",
+    "note": "Nota",
+    "schedulePrefix": {
+      "daily": "Diaria",
+      "weekly": "Semanal",
+      "everyNDays": "Cada {n} días"
+    },
+    "stats": {
+      "min": "Mín",
+      "max": "Máx",
+      "latest": "Último",
+      "points": "Registros"
+    },
+    "disclaimer": "Documento generado localmente por MisControles. No constituye un dispositivo médico ni una recomendación clínica."
+  },
+  "errors": {
+    "unexpected": "Ocurrió un error inesperado.",
+    "invalidPin": "PIN incorrecto.",
+    "tooManyAttempts": "Demasiados intentos fallidos. Probá de nuevo en {{seconds}} segundo(s).",
+    "memberRevoked": "Este miembro fue revocado.",
+    "forbidden": "Tu rol no permite realizar esta acción.",
+    "locked": "El vault está bloqueado.",
+    "notInitialized": "Todavía no hay un vault configurado.",
+    "alreadyInitialized": "El vault ya existe.",
+    "noRecovery": "No hay una frase de recuperación configurada.",
+    "invalidBackup": "El archivo de respaldo no es válido.",
+    "unsupportedBackup": "La versión del respaldo no está soportada.",
+    "invalidTimezone": "Zona horaria inválida.",
+    "noProfile": "El vault no tiene perfiles.",
+    "noMember": "El vault no tiene un miembro activo.",
+    "validation": "Revisá los datos ingresados.",
+    "invalidRange": "La fecha hasta no puede ser anterior a la fecha desde.",
+    "emptySections": "Seleccioná al menos una sección para incluir.",
+    "lastAdmin": "El vault debe conservar al menos un Admin activo.",
+    "keystoreError": "No se pudo usar la biometría del dispositivo.",
+    "keystoreEmpty": "No hay desbloqueo biométrico configurado en este dispositivo.",
+    "shareError": "No se pudo compartir el archivo.",
+    "unavailable": "Esta función no está disponible en esta plataforma.",
+    "invalidPhrase": "Frase de recuperación incorrecta.",
+    "invalidDate": "Fecha inválida.",
+    "invalidDatetime": "Fecha y hora inválidas.",
+    "invalidTime": "Hora inválida.",
+    "invalidId": "Identificador inválido.",
+    "notFound": "No se encontró el recurso.",
+    "dbError": "No se pudo acceder a la base de datos.",
+    "exportError": "No se pudo generar el informe.",
+    "ioError": "No se pudo leer o escribir el archivo.",
+    "pathError": "No se pudo resolver la ubicación del archivo.",
+    "zipError": "No se pudo procesar el archivo de respaldo.",
+    "cryptoError": "No se pudo cifrar o descifrar.",
+    "validationError": "Revisá los datos ingresados."
   }
 }

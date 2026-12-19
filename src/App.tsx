@@ -10,6 +10,7 @@ import {
   Sun,
 } from "lucide-react";
 import logoUrl from "@/assets/logo.svg";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { BackupPanel } from "@/features/backup/BackupPanel";
 import { ExportReport } from "@/features/export/ExportReport";
 import { BmiCard } from "@/features/measurements/BmiCard";
@@ -155,9 +156,12 @@ function App() {
         </nav>
 
         <div className="mt-4 space-y-2 border-t border-(--color-border) px-2 pt-3">
-          <p className="text-xs text-(--color-muted)">
-            {session.memberName} · {t(`roles.${session.role}`)}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="truncate text-xs text-(--color-muted)">
+              {session.memberName} · {t(`roles.${session.role}`)}
+            </p>
+            <LanguageToggle />
+          </div>
           <button
             type="button"
             onClick={() => void handleLock()}
@@ -189,15 +193,18 @@ function App() {
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => void handleLock()}
-              aria-label={t("nav.lock")}
-              className="flex items-center gap-1.5 rounded-xl border border-(--color-border) px-2.5 py-2 text-xs text-(--color-muted)"
-            >
-              <Lock className="size-3.5" aria-hidden="true" />
-              {t("nav.lock")}
-            </button>
+            <div className="flex shrink-0 items-center gap-2">
+              <LanguageToggle />
+              <button
+                type="button"
+                onClick={() => void handleLock()}
+                aria-label={t("nav.lock")}
+                className="flex items-center gap-1.5 rounded-xl border border-(--color-border) px-2.5 py-2 text-xs text-(--color-muted)"
+              >
+                <Lock className="size-3.5" aria-hidden="true" />
+                {t("nav.lock")}
+              </button>
+            </div>
           </header>
 
           <main className="flex-1">

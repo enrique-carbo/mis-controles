@@ -60,7 +60,7 @@ mis-controles/
 │   ├── config/             # variables.ts: catálogo de variables clínicas
 │   ├── features/           # una carpeta por dominio: medications, measurements, export
 │   ├── lib/                # wrappers tipados de invoke, hooks, utils
-│   ├── i18n/               # locales/es.json (en.json en Fase 3)
+│   ├── i18n/               # i18next (carga locales/es.json y locales/en.json)
 │   ├── types/              # VariableDefinition, CategoryDefinition, tipos IPC
 │   └── styles/             # Tailwind, CSS variables de tema
 ├── src-tauri/              # Tauri + comandos delgados

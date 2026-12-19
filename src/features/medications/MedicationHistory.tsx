@@ -139,8 +139,8 @@ export function MedicationHistory() {
         )}
 
         <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-(--color-muted)">
-          {["L", "M", "M", "J", "V", "S", "D"].map((day, index) => (
-            <span key={`${day}-${index}`}>{day}</span>
+          {[0, 1, 2, 3, 4, 5, 6].map((index) => (
+            <span key={index}>{t(`calendar.d${index}`)}</span>
           ))}
         </div>
         <div className="mt-1 grid grid-cols-7 gap-1">
@@ -208,7 +208,7 @@ export function MedicationHistory() {
                 </span>
                 <span className="flex items-center gap-1 text-(--color-muted)">
                   <Clock className="size-3" aria-hidden="true" />
-                  {new Date(slot.scheduledAt).toLocaleDateString("es", {
+                  {new Date(slot.scheduledAt).toLocaleDateString(i18n.language, {
                     day: "2-digit",
                     month: "2-digit",
                   })}{" "}

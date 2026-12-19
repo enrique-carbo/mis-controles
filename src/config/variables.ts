@@ -41,7 +41,7 @@ export const CATEGORIES = {
 } as const satisfies Record<string, CategoryDefinition>;
 
 // Catálogo inicial. Para sumar una métrica nueva alcanza con agregar una entrada
-// acá y sus textos en src/i18n/locales/es.json; la UI y el núcleo son genéricos.
+// acá y sus textos en locales/es.json y locales/en.json; la UI y el núcleo son genéricos.
 export const CLINICAL_VARIABLES: VariableDefinition[] = [
   {
     id: "blood_pressure",
