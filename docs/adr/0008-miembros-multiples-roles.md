@@ -1,7 +1,9 @@
 # ADR-0008 — Miembros múltiples, roles y política biométrica
 
-- **Estado:** aceptado; implementado en código y CI (pendiente validación
-  específica en tablet compartida real).
+- **Estado:** aceptado; implementado y validado en dispositivo real (TCL 408,
+  Android 12): restauración, Admin/Editor/Viewer, relevo entre editores,
+  revocación y flujo biométrico `any_member`. El rate limiting de PIN se agregó
+  en ADR-0009 y la rotación de DEK queda diferida fuera del MVP.
 - **Fecha:** 2026-12.
 
 ## Contexto
@@ -55,8 +57,9 @@ lo que no puede asignar autoría.
   no es identidad”; los vaults existentes migran solos.
 - Negativas: `unlock_vault(pin)` deriva Argon2id por cada envelope hasta acertar
   (hasta N intentos); con muchos miembros puede agregarse selector explícito de
-  miembro más adelante. El rate limiting de PIN sigue pendiente. Rotación de DEK
-  no está implementada (revocar borra el envelope pero la DEK no cambia).
+  miembro más adelante. El rate limiting de PIN se implementó en ADR-0009.
+  Rotación de DEK diferida fuera del MVP (revocar borra el envelope pero la DEK
+  no cambia).
 - Los archivos de envelopes y `device_policy.json` son metadatos fuera de
   SQLCipher; no contienen datos clínicos, solo blobs cifrados y preferencia.
 

@@ -3,44 +3,71 @@
 Historia clínica personal y gestor de medicación crónica para pacientes y sus cuidadores.
 Local-first, cifrado en reposo, exportable para compartir con tu médico.
 
-> **Estado:** pre-alpha (diseño). No hay código de producción todavía.
+> **Estado:** proyecto en desarrollo activo, usable en Android (validado en un
+> TCL 408 con Android 12; builds desktop Linux/Windows en CI). Fase 1 y Fase 2
+> implementadas y validadas en dispositivo; Fase 3 (export completo) en Etapas
+> 1–4 implementadas con validación en dispositivo pendiente. Fases 4 (sync) y 5
+> (institución) no implementadas. Ver [ROADMAP.md](./ROADMAP.md).
 
 ## El problema
 
 Un paciente crónico maneja varias drogas, mediciones (presión, glucemia, oximetría,
-peso/IMC), visitas y notas clínicas. Hoy eso vive en papel, en notas del teléfono y
-en fotos de WhatsApp. Cuando llega la consulta, el médico recibe un montón de datos
-sin orden o no recibe nada.
+temperatura, peso/IMC), visitas y notas clínicas. Hoy eso vive en papel, en notas
+del teléfono y en fotos de WhatsApp. Cuando llega la consulta, el médico recibe un
+montón de datos sin orden o no recibe nada.
 
 Del otro lado, el cuidador (hijo/a, pareja, cuidador contratado) lleva la medicación
 de memoria, anota en papel y coordina con el resto de la familia por mensajería.
 
 ## Qué hace
 
-### MVP (Fase 1)
+- **Vault local cifrado:** SQLCipher con una DEK aleatoria de 32 bytes; el PIN de
+  cada miembro (Argon2id) y una frase de recuperación BIP-39 del Admin envuelven
+  la DEK. La DEK nunca cruza el IPC.
+- **Miembros y roles:** Admin, Editor y Lector con PIN y envelope propios
+  (`member_<id>.enc`), autoría por miembro en cada evento, revocación y política
+  biométrica de tablet compartida (`disabled | admin_only | any_member`). La
+  biometría solo desbloquea el dispositivo; no reemplaza miembro + PIN.
+- **Medicación crónica:** pautas diarias, semanales o cada N días, con dosis por
+  toma, tratamiento temporal, color de etiqueta y revisiones versionadas
+  (`medication_revisions`, con vigencia desde la fecha de edición).
+- **Registro de tomas en dos toques:** confirmar toma, omitir con motivo,
+  adherencia mensual y autoría visible. Las tomas se derivan de la pauta
+  respetando zona horaria IANA y cambios de horario (DST).
+- **Signos vitales y mediciones configurables:** presión arterial, frecuencia
+  cardíaca, frecuencia respiratoria, temperatura, saturación de oxígeno, peso,
+  talla, circunferencia de cintura, glucemia, dolor (1–10) y ánimo (1–5), con
+  historial por mes/variable, IMC e índice cintura-altura (ICA) en el inicio y
+  registro rápido de ánimo en un toque.
+- **i18n completo ES/EN:** toda la UI y el informe se traducen; selector de
+  idioma persistido como preferencia no sensible (`miscontroles.language`).
+- **Export para el médico:** PDF y Markdown generados en una sola operación,
+  selectivos por secciones (medicación, tomas y adherencia, mediciones,
+  tendencias y notas) y con **idioma de informe independiente de la UI**.
+  - **PDF** con Typst embebido, sin metadatos del dispositivo y gráficos de
+    tendencia vectoriales (SVG generado en Rust, sin librerías externas).
+  - **Markdown** liviano con tablas y resúmenes numéricos, sin gráficos.
+  - Ambos se pueden compartir por el share sheet de Android (`application/pdf`
+    y `text/markdown`) y se guardan **sin cifrar** (la UI lo advierte).
+- **Respaldo y recuperación:** backup `.zip` formato 2 con base cifrada,
+  recuperación y envelopes de todos los miembros; restauración con PIN o frase,
+  compatible con backups legados formato 1. Rate limiting de PIN persistido
+  (5 fallos → backoff exponencial 30 s → 15 min).
+- **Android Keystore:** desbloqueo con huella/rostro con política de dispositivo;
+  desactivar la biometría o cambiar de vault invalida la entrada anterior.
+- **Mobile-first con desktop:** bottom nav y layout de teléfono/tablet; desde
+  `lg` (≥1024 px) sidebar y grillas más anchas para revisar y exportar en desktop.
 
-- **Un perfil de paciente** con medicación crónica de pauta horaria.
-- **Registro de tomas en dos toques**, con estado (`taken`, `omitted`, `late`) y
-  autoría.
-- **Mediciones:** presión arterial, glucemia, frecuencia cardíaca, peso/talla,
-  circunferencia de cintura y oximetría, con historial de variables vitales, IMC e
-  índice cintura-altura (ICA) en el inicio.
-- **Export PDF** selectivo, pensado para leerse en 30 segundos en la consulta.
-- **Cifrado en reposo** con DEK envuelta por el Android Keystore y recuperación
-  BIP-39 del Admin.
-- **Mobile-first:** pensado para usarse en el teléfono o en una tablet compartida.
+### Planificado
 
-### Visión completa (fases posteriores)
-
-- **Perfiles de paciente** en un mismo vault (vos, tu madre, tu padre).
-- **Variables clínicas adicionales configurables** (p.ej. IMC, dolor): se agregan
-  editando un solo archivo (`src/config/variables.ts`), sin tocar la UI.
-- **Export para el médico** en PDF o Markdown, **selectivo por secciones**, con
-  idioma de informe independiente de la UI.
-- **Roles**: un Admin configura, editores registran, viewers miran.
-- **Sync automático** entre dispositivos vía outbox + relé ciego.
-- **Privacidad real**: todo se cifra en reposo. Los datos no salen del dispositivo
-  salvo que vos los exportes.
+- **Fase 3 — cierre:** validación en dispositivo real de i18n, variables nuevas,
+  export dual y compartir Markdown/PDF.
+- **Fase 4 — sync automático:** outbox + relé ciego, resolución de conflictos,
+  familia remota como viewer.
+- **Fase 5 — institución:** tablet por paciente, auto-lock, wipe/re-provisión,
+  enrolamiento y baja.
+- Rotación de DEK al revocar un miembro (diferida fuera del MVP; ver
+  `SECURITY.md`), tema oscuro y pantalla dedicada de notas.
 
 > **Fuera de alcance:** estudios, fotos y cualquier adjunto binario. Ver
 > [ROADMAP.md](./ROADMAP.md#fuera-de-alcance).
@@ -57,26 +84,27 @@ de memoria, anota en papel y coordina con el resto de la familia por mensajería
 
 - **Tauri v2** (Android, Windows, Linux)
 - **React 19 + TypeScript strict + Tailwind v4 + Zustand**
-- **Rust** (núcleo sin Tauri: cripto, SQLite cifrado, sync, export)
+- **Rust** (núcleo sin Tauri: cripto, SQLite cifrado, dominio, export, sync)
 - **SQLite cifrado: SQLCipher con `sqlx`** (decisión cerrada, ver DESIGN.md)
 - **Crates cripto:** `aes-gcm`, `argon2`, `bip39`, `zeroize`, `sha2`
-- **PDF: Typst embebido** desde Rust (decisión cerrada, ver DESIGN.md)
-- **i18next** para i18n (`es` en MVP; `en` en Fase 3), `lucide-react` para íconos,
-  tema claro en MVP con CSS variables preparadas para oscuro (Fase 3)
+- **PDF: Typst embebido** desde Rust; gráficos de tendencia en SVG propio
+- **i18next** para i18n ES/EN, `lucide-react` para íconos
+- **Tests:** Vitest + Testing Library en el frontend; unitarios e integración en
+  Rust (`cargo test --workspace`)
 
 Los plugins de Tauri (Keystore, share sheet, notificaciones) se usan **solo detrás de
 comandos Rust**; el frontend nunca los invoca directamente. En Android:
 `tauri-plugin-keystore` para desbloqueo rápido con huella/rostro (la DEK queda
 envuelta por Android Keystore, con PIN y frase BIP-39 como fallback) y
-`tauri-plugin-sharekit` para compartir el PDF por el share sheet nativo. La
+`tauri-plugin-sharekit` para compartir PDF/Markdown por el share sheet nativo. La
 biometría desbloquea el dispositivo, **no identifica al miembro ni da autoría**:
 en tablet compartida se usa miembro + PIN según `device_policy` (ver DESIGN.md).
 
 ## Arquitectura en una imagen
 
 ```
-UI (React, mobile-first)
-        │  invoke (IPC)
+UI (React, mobile-first, i18n ES/EN)
+        │  invoke (IPC, solo vía src/lib/commands.ts)
 Tauri commands (Rust, delgados)
         │
 Núcleo Rust (workspace de crates sin Tauri)
@@ -84,7 +112,7 @@ Núcleo Rust (workspace de crates sin Tauri)
   - crates/domain  (entidades y reglas)
   - crates/db      (SQLCipher + sqlx, migraciones, repositorios)
   - crates/sync    (outbox, relé ciego; Fase 4)
-  - crates/export  (ReportModel → PDF/MD con Typst)
+  - crates/export  (ReportModel → PDF Typst + Markdown + SVG)
 ```
 
 Regla dura: **el frontend nunca toca el sistema operativo ni la base de datos**.
@@ -96,6 +124,14 @@ Detalle completo en [DESIGN.md](./DESIGN.md).
 
 ```bash
 pnpm install
+pnpm test               # Vitest + Testing Library
+pnpm build              # tsc + vite build
+cargo test --workspace  # tests Rust (cripto, dominio, db, export, comandos)
+```
+
+Desarrollo y builds Tauri:
+
+```bash
 pnpm tauri dev          # desktop
 pnpm tauri android init # una vez, genera src-tauri/gen/android (requiere JDK 17, SDK, NDK 27)
 pnpm tauri android dev  # Android
@@ -106,7 +142,7 @@ NDK r27, `ANDROID_HOME` y `NDK_HOME` configurados. El plugin de Keystore requier
 **Android 9+ (minSdk 28)** en el proyecto Android generado.
 
 **Layouts:** mobile-first por defecto (`max-w-md`, bottom nav de 6 tabs) para
-teléfono/tablet; desde `lg` (≥1024px, desktop) se muestra sidebar de navegación,
+teléfono/tablet; desde `lg` (≥1024 px, desktop) se muestra sidebar de navegación,
 contenido más ancho (`max-w-5xl`) y grillas de dos columnas (Hoy, Informe,
 Historial, listas). Misma app, sin forks por plataforma.
 
@@ -147,25 +183,33 @@ base64 -w0 miscontroles-release.keystore > miscontroles-release.b64
 |---|---|
 | Diseño (docs base, modelo, cripto, stack cerrado) | ✅ cerrado |
 | Vertical slice Android (perfil + medicación + toma + PDF) | ✅ validado en dispositivo real (TCL 408, Android 12) |
-| Cuidadores y roles | ✅ validado en TCL 408 (Android 12) con APK release firmado: restore, Admin/Editor, relevo, revocación y `any_member` biométrico. Pautas versionadas y rate limiting de PIN implementados |
-| Export completo | ⏳ |
-| Sync automático | ⏳ |
-| Institución | ⏳ |
+| Cuidadores y roles | ✅ validado en TCL 408 (Android 12) con APK release firmado: restore, Admin/Editor/Viewer, relevo, revocación y `any_member` biométrico. Pautas versionadas y rate limiting de PIN implementados |
+| Export completo | 🟡 Etapas 1–4 implementadas: i18n ES/EN, variables nuevas + ánimo rápido, PDF+Markdown con idioma independiente y gráficos de tendencia en PDF. Pendiente validación en dispositivo (Etapa 5) |
+| Sync automático | ⏳ Fase 4 |
+| Institución | ⏳ Fase 5 |
 
 Roadmap detallado en [ROADMAP.md](./ROADMAP.md).
 
 ## Documentación
 
-Todo vive en `docs/`:
+Toda la documentación vive en `docs/`:
 
 - [DESIGN.md](./DESIGN.md) — arquitectura, modelo de dominio y decisiones de diseño
 - [SKILL.md](./SKILL.md) — convenciones para trabajar en el repo
 - [ROADMAP.md](./ROADMAP.md) — fases y criterios de salida
 - [SECURITY.md](./SECURITY.md) — modelo de amenazas, garantías y límites
-- [docs/adr/](./adr/) — decisiones de arquitectura (ADR-0001 a ADR-0009)
+- [docs/adr/](./adr/) — decisiones de arquitectura (ADR-0001 a ADR-0010)
+- [LICENSE](../LICENSE) — licencia del proyecto en la raíz del repo
 
-Pendiente de redactar: `AGENTS.md`.
+Pendiente de redactar: `AGENTS.md` (opcional, puede apuntar a `SKILL.md`).
 
 ## Licencia
 
-*(a definir)*
+MisControles se distribuye bajo la **GNU Affero General Public License v3.0 o
+posterior** (`AGPL-3.0-or-later`). Ver el texto completo en
+[`LICENSE`](../LICENSE).
+
+En resumen: podés usar, estudiar, modificar y redistribuir la app libremente; si
+distribuís una versión modificada (o la ofrecés como servicio en red) debés
+publicar el código fuente bajo la misma licencia. El software se entrega **sin
+garantía**.

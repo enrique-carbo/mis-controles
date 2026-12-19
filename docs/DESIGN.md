@@ -351,6 +351,9 @@ fallidos y política de biometría. En Fase 5 se documenta el wipe/re-provisión
 
 ## Export para el médico
 
+Implementado (Fase 1 + Fase 3, Etapas 1–4): PDF y Markdown localizados desde el
+mismo `ReportModel` v2; ver ADR-0010.
+
 **Un `ReportModel` único, dos renderizadores.**
 
 ```
@@ -409,10 +412,10 @@ MdRenderer   PdfRenderer (Typst embebido)
 - **Tauri v2** — Android, Windows, Linux. Android estable desde 2024.
 - **React 19 + TypeScript strict + Tailwind v4 + Zustand** — UI, con íconos
   `lucide-react` (única librería de íconos).
-- **i18next** — i18n (`es` en el MVP; `en` y idioma de informe independiente en
-  Fase 3).
-- **Tema** — claro pulido en el MVP, con CSS variables preparadas para oscuro
-  (Fase 3).
+- **i18next** — i18n ES/EN completo de la UI y del informe (catálogo compartido
+  en `locales/` con `mc-export`), con idioma de informe independiente.
+- **Tema** — claro pulido con CSS variables preparadas para un tema oscuro futuro.
+- **Licencia** — GNU AGPL-3.0-or-later (ver `LICENSE`).
 - **SQLite cifrado** — SQLCipher con `sqlx`, exclusivamente desde `crates/db`, con
   migraciones versionadas (`schema_migrations`) desde el día 1. `libsqlite3-sys` usa
   `bundled-sqlcipher-vendored-openssl` para compilar también en Android (OpenSSL
@@ -421,7 +424,8 @@ MdRenderer   PdfRenderer (Typst embebido)
 - **Crates de dominio/utilidades** — `serde`, `serde_json`, `thiserror`, `uuid`
   (v7), `chrono` + `chrono-tz` para zona horaria IANA.
 - **Íconos UI** — `lucide-react`.
-- **Export PDF** — Typst embebido desde Rust.
+- **Export PDF y Markdown** — Typst embebido desde Rust; Markdown con tablas y
+  resúmenes; gráficos de tendencia en SVG propio solo en PDF.
 - **Keystore Android** — `tauri-plugin-keystore`, accedido solo desde Rust
   (comandos propios `enable_biometric_unlock`, `disable_biometric_unlock`,
   `unlock_vault_with_keystore`). Requiere Android 9+ (minSdk 28).

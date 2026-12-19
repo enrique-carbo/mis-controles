@@ -8,8 +8,9 @@ description: Convenciones y arquitectura del proyecto MisControles. Usar cuando 
 App local-first de historia clínica personal y medicación crónica. Tauri v2 + React +
 Rust + SQLite cifrado (SQLCipher + `sqlx`). Mobile-first (Android es target principal).
 
-Toda la documentación vive en `docs/`: `README.md`, `DESIGN.md`, `ROADMAP.md` y este
-`SKILL.md`. Antes de una tarea, leer el `DESIGN.md` relevante.
+Toda la documentación vive en `docs/`: `README.md`, `DESIGN.md`, `ROADMAP.md`,
+`SECURITY.md` y este `SKILL.md`; `LICENSE` (AGPL-3.0-or-later) está en la raíz.
+Antes de una tarea, leer el `DESIGN.md` relevante.
 
 ## Reglas duras
 
@@ -54,7 +55,9 @@ mis-controles/
 │   ├── SKILL.md
 │   ├── SECURITY.md         # modelo de amenazas y garantías
 │   ├── AGENTS.md           # pendiente (opcional, apunta a SKILL.md)
-│   └── adr/                # ADR-0001 a ADR-0009
+│   └── adr/                # ADR-0001 a ADR-0010
+├── LICENSE                 # GNU AGPL-3.0-or-later
+├── locales/                # catálogo compartido UI + export (es.json, en.json)
 ├── src/                    # React + TS + Tailwind (frontend)
 │   ├── components/         # UI pura, sin lógica de negocio
 │   ├── config/             # variables.ts: catálogo de variables clínicas
@@ -66,14 +69,14 @@ mis-controles/
 ├── src-tauri/              # Tauri + comandos delgados
 │   ├── src/
 │   │   ├── commands/       # un comando por operación, sin lógica
-│   │   └── main.rs         # wiring
+│   │   └── lib.rs          # wiring
 │   └── Cargo.toml
 ├── crates/                 # workspace Rust SIN Tauri
 │   ├── crypto/             # mc-crypto: AEAD, KDF, envelopes, BIP-39
 │   ├── domain/             # mc-domain: entidades y reglas puras
 │   ├── db/                 # mc-db: SQLCipher + sqlx, migraciones, repositorios
 │   ├── sync/               # mc-sync: outbox, relé, resolución (Fase 4)
-│   └── export/             # mc-export: ReportModel, MdRenderer, PdfRenderer (Typst)
+│   └── export/             # mc-export: ReportModel, i18n, Markdown, PDF Typst + gráficos SVG
 ```
 
 **Regla de dependencias:** ningún crate del núcleo depende de Tauri; `src-tauri`
@@ -125,7 +128,8 @@ Las variables viven en **`src/config/variables.ts`** (fuente única de la defini
 VariableDefinition[]` (id, labelKey, category, inputType `number|composite|range`,
 unit, icon de lucide-react, validation `{min,max,step}`, subFields para composite).
 Helpers: `getVariableById`, `getCategoryLabel`, `getUniqueCategories`. Los textos
-visibles se resuelven con i18next desde `labelKey` (`es` en MVP; `en` en Fase 3).
+visibles se resuelven con i18next desde `labelKey` en `es` y `en` (catálogo
+compartido en `locales/`, con test de paridad de claves).
 
 Los componentes de mediciones son genéricos: renderizan según `inputType`. El
 payload de un evento `measurement` guarda `variable_id`, `values` (por `key` de
@@ -169,7 +173,7 @@ declarada en la config sin cambiar código Rust.
   en JS (Tauri convierte argumentos automáticamente; los wrappers de `commands.ts`
   ocultan la diferencia).
 - Códigos de dominio e i18n en inglés (`taken`, `omitted`, `late`); textos de UI
-  traducidos con i18next usando `labelKey` (`es` en MVP; `en` en Fase 3).
+  traducidos con i18next usando `labelKey` en `es` y `en`.
 
 ## Patrones clave
 
@@ -178,7 +182,7 @@ declarada en la config sin cambiar código Rust.
 2. Implementar la lógica en el crate correspondiente (`domain`, `db`, `export`, `sync`, `crypto`) con tests.
 3. Escribir el comando delgado en `src-tauri/src/commands/<dominio>.rs` que solo
    recibe, valida con el dominio y llama al núcleo.
-4. Registrar en `main.rs`.
+4. Registrar en `src-tauri/src/lib.rs`.
 5. Escribir el wrapper tipado en `src/lib/commands.ts`.
 
 **Agregar un tipo de evento:**
@@ -223,18 +227,20 @@ declarada en la config sin cambiar código Rust.
 ## Testing
 
 - **Núcleo Rust:** unitarios por crate. Cripto con vectores de prueba. Sync con
-  escenarios de conflicto simulados (incluyendo tombstones y LWW). Export comparando
-  snapshot (Typst/MD).
+  escenarios de conflicto simulados (incluyendo tombstones y LWW, Fase 4). Export
+  con tests de paridad de locales, series de tendencia, SVG válido, Markdown
+  (tablas/escaping/sin gráficos) y PDF ES/EN válido sin metadatos.
 - **Comandos Tauri:** tests de integración con SQLite temporal cifrado con SQLCipher
-  y `tempfile` (ver `src-tauri/src/commands/backup.rs`): backup/restore formato 2
-  con miembros, restore de backup legado formato 1, migración de
-  `vault.envelope.json` a `member_<id>.enc`, operaciones de miembros (crear,
-  reset PIN, rol, revocar) y rate limiting de PIN.
+  y `tempfile` (ver `src-tauri/src/commands/backup.rs` y `export.rs`):
+  backup/restore formato 2 con miembros, restore de backup legado formato 1,
+  migración de `vault.envelope.json` a `member_<id>.enc`, operaciones de miembros
+  (crear, reset PIN, rol, revocar), rate limiting de PIN y exportación dual PDF +
+  Markdown (rango, secciones, idioma, roles incluido Viewer).
 - **Frontend:** Vitest + Testing Library (`pnpm test`, tests en `src/**/*.test.tsx`),
   mockeando `@tauri-apps/api/core` con `invoke`. Cubrir flujos críticos: registrar
-  toma en dos toques, omitir con motivo, guardar medición, exportar/compartir PDF y
-  crear vault/desbloquear. No hace falta cobertura alta; sí cubrir el loop de
-  adherencia.
+  toma en dos toques, omitir con motivo, guardar medición y ánimo rápido, exportar y
+  compartir PDF/Markdown, crear vault/desbloquear, miembros y paridad i18n ES/EN. No
+  hace falta cobertura alta; sí cubrir el loop de adherencia y los flujos críticos.
 - **Android:** validar en dispositivo real, no solo emulador. Especialmente Keystore,
   notificaciones y share sheet.
 
@@ -249,4 +255,5 @@ declarada en la config sin cambiar código Rust.
    cada MB cuenta).
 5. Si la tarea cambia el modelo de datos o el formato de export, actualizar
    `docs/DESIGN.md`; si cambia el stack, actualizar `docs/README.md` también.
-6. Toda la documentación se edita en `docs/`, nunca en la raíz.
+6. Toda la documentación se edita en `docs/`, nunca en la raíz (excepto `LICENSE`
+   y archivos estándar del repo).

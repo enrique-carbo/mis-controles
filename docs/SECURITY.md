@@ -4,9 +4,11 @@ Modelo de amenazas, garantías y límites del diseño local-first. Describe lo q
 protege la implementación actual y lo que no. Las decisiones puntuales están en
 [`docs/adr/`](./adr/).
 
-> **Estado:** Fase 1 implementada y validada en dispositivo real (TCL 408,
-> Android 12). Este documento refleja lo que existe hoy en código, no solo la
-> intención de diseño.
+> **Estado:** Fases 1 y 2 implementadas y validadas en dispositivo real (TCL 408,
+> Android 12). Fase 3 (Etapas 1–4) implementada en código con tests y CI propia,
+> pendiente de validación en dispositivo (Etapa 5). Este documento refleja lo que
+> existe hoy en código, no solo la intención de diseño. Licencia:
+> AGPL-3.0-or-later (ver `LICENSE`).
 
 ## Activos a proteger
 
@@ -176,8 +178,8 @@ requiere confirmación explícita.
 - **Revocar miembro:** `revoke_member` (solo Admin) marca `revoked_at` y borra
   su `member_<id>.enc`; los eventos pasados conservan `recorded_by`. No se puede
   revocar el propio miembro ni dejar el vault sin Admin activo.
-- **Rotación de DEK:** pendiente; revocar un miembro no cambia la DEK (si se
-  extrajo antes, sigue siendo válida).
+- **Rotación de DEK:** diferida fuera del MVP; revocar un miembro no cambia la
+  DEK (ver "Riesgos residuales y pendientes").
 - **Regenerar frase:** reemplaza `admin_recovery.enc`; la frase anterior deja de
   servir. No rota la DEK.
 - **Política biométrica:** `set_biometric_policy` (solo Admin) escribe
@@ -198,8 +200,8 @@ requiere confirmación explícita.
   sobre un envelope extraído; impulsar PIN más largo o frase.
 - **Integridad de pautas:** las ediciones rigen desde la fecha de edición
   (`medication_revisions`); no hay UI para corregir una revisión retroactiva.
-- Keystore release: configurar keystore de firma propia para distribución; hoy
-  se usa la del template.
+- Keystore release: configurar la keystore propia por secrets de CI y guardarla
+  fuera del repo; si faltan secrets, CI usa una keystore de prueba y emite warning.
 - Revisar dependencias alpha/rc (`tauri-plugin-keystore` alpha,
   `tauri-plugin-sharekit` rc) antes de release.
 - Sync (Fase 4): definir autenticación del relé, tamaño mínimo de metadatos y

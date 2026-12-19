@@ -26,7 +26,7 @@ sin servidor central. El frontend no debe manejar claves.
   - Normalización NFC antes de derivar (PIN/frase).
   - Claves en memoria con `Zeroize`/`Zeroizing`; la DEK no cruza el IPC.
 - **PIN:** mínimo 6 caracteres (se recomienda más largo). El rate limiting
-  estricto queda pendiente de implementación (ver `SECURITY.md`).
+  persistido con backoff se agregó en ADR-0009 (ver `SECURITY.md`).
 - **Keystore Android:** se agrega como atajo de desbloqueo biométrico en
   Fase 1 (ver ADR-0007); el PIN y la frase siguen siendo fallback y base de
   recuperación.
