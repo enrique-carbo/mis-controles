@@ -300,6 +300,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
             gh release edit "$TAG" \
+              --draft=false \
               --prerelease \
               --title "MisControles $TAG (prerelease)" \
               --notes-file "$NOTES"
