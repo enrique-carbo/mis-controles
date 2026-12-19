@@ -168,9 +168,9 @@ export function MedicationHistory() {
                       key={index}
                       className={`size-1.5 rounded-full ${
                         slot.status === "taken"
-                          ? "bg-(--color-success-soft)0"
+                          ? "bg-(--color-success-dot)"
                           : slot.status === "late"
-                            ? "bg-(--color-warning-soft)0"
+                            ? "bg-(--color-warning-dot)"
                             : slot.status === "omitted"
                               ? "bg-slate-400"
                               : "bg-slate-200"
@@ -200,7 +200,9 @@ export function MedicationHistory() {
                 <span className="flex items-center gap-2 font-medium">
                   <span
                     className={`size-2 rounded-full ${
-                      slot.status === "late" ? "bg-(--color-warning-soft)0" : "bg-(--color-success-soft)0"
+                      slot.status === "late"
+                        ? "bg-(--color-warning-dot)"
+                        : "bg-(--color-success-dot)"
                     }`}
                   />
                   {slot.medicationName}
