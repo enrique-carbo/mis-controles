@@ -48,13 +48,15 @@ comandos, `MembersPanel` para gestión, autoría por `member_id`, y
 miembro + PIN en `any_member`. Backups formato 2 incluyen todos los envelopes;
 formato 1 sigue siendo restaurable.
 
-Validado en dispositivo real (**TCL 408, Android 12**) con el APK release firmado
-con keystore propia: restauración desde backup, ingreso con Admin y con un
-miembro Editor, y revocación de miembro (el revocado ya no puede desbloquear el
-vault). Implementados además: revisiones de pauta (`medication_revisions`,
-integridad del historial de dosis esperadas) y rate limiting de PIN con backoff
-persistido. Pendiente: prueba completa de relevo entre dos editores y del flujo
-biométrico `any_member`.
+Validado completo en dispositivo real (**TCL 408, Android 12**) con el APK
+release firmado con keystore propia: restauración desde backup, ingreso con
+Admin/Editor/Viewer, relevo entre editores con autoría visible, revocación de
+miembro (el revocado ya no puede desbloquear el vault), flujo biométrico
+`any_member` (huella + miembro + PIN) y política `device_policy.biometric_unlock`.
+Implementados además: revisiones de pauta (`medication_revisions`, integridad
+del historial de dosis esperadas) y rate limiting de PIN con backoff persistido.
+
+La rotación de DEK al revocar queda diferida fuera del MVP (ver `SECURITY.md`).
 
 **Decisión (MVP):** la rotación de DEK al revocar un miembro queda **diferida
 fuera del MVP** por costo/complejidad (recifrado completo, re-envoltura de PINs
