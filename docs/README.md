@@ -55,6 +55,12 @@ de memoria, anota en papel y coordina con el resto de la familia por mensajería
   recuperación y envelopes de todos los miembros; restauración con PIN o frase,
   compatible con backups legados formato 1. Rate limiting de PIN persistido
   (5 fallos → backoff exponencial 30 s → 15 min).
+- **Notas clínicas:** pantalla propia en la navegación para que Admin/Editor
+  registren observaciones con fecha y autoría; los Viewer solo consultan. Las
+  notas se incluyen en la sección de notas del informe PDF/Markdown.
+- **Tema claro/oscuro:** selector persistido como preferencia no sensible
+  (`miscontroles.theme`); toda la UI usa variables CSS semánticas y respeta
+  `color-scheme` en controles nativos.
 - **Android Keystore:** desbloqueo con huella/rostro con política de dispositivo;
   desactivar la biometría o cambiar de vault invalida la entrada anterior.
 - **Mobile-first con desktop:** bottom nav y layout de teléfono/tablet; desde
@@ -69,7 +75,7 @@ de memoria, anota en papel y coordina con el resto de la familia por mensajería
 - **Fase 5 — institución:** tablet por paciente, auto-lock, wipe/re-provisión,
   enrolamiento y baja.
 - Rotación de DEK al revocar un miembro (diferida fuera del MVP; ver
-  `SECURITY.md`), tema oscuro y pantalla dedicada de notas.
+  `SECURITY.md`).
 
 > **Fuera de alcance:** estudios, fotos y cualquier adjunto binario. Ver
 > [ROADMAP.md](./ROADMAP.md#fuera-de-alcance).

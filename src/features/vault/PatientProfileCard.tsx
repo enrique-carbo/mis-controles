@@ -120,7 +120,7 @@ export function PatientProfileCard({
           <p
             role="status"
             className={`text-xs ${
-              status.kind === "error" ? "text-red-600" : "text-green-700"
+              status.kind === "error" ? "text-(--color-danger)" : "text-(--color-success)"
             }`}
           >
             {status.text}
@@ -130,7 +130,7 @@ export function PatientProfileCard({
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-white disabled:opacity-50"
+          className="w-full rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-(--color-primary-foreground) disabled:opacity-50"
         >
           {busy ? t("profile.saving") : t("profile.save")}
         </button>

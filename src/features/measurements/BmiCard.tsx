@@ -181,7 +181,7 @@ export function BmiCard({ session }: BmiCardProps) {
           {t("bmi.waist")}
           <div className="relative">
             <Circle
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-(--color-subtle-text)"
               aria-hidden="true"
             />
             <input
@@ -205,7 +205,7 @@ export function BmiCard({ session }: BmiCardProps) {
       <div className="flex flex-col gap-1 text-xs text-(--color-muted)">
         {t("bmi.weight")}
         <div className="flex items-center gap-2 rounded-lg border border-(--color-border) px-3 py-2.5 text-sm text-(--color-text)">
-          <Weight className="size-4 text-slate-500" aria-hidden="true" />
+          <Weight className="size-4 text-(--color-icon)" aria-hidden="true" />
           {latestWeight === null ? (
             <span className="text-(--color-muted)">—</span>
           ) : (
@@ -243,7 +243,7 @@ export function BmiCard({ session }: BmiCardProps) {
         <p
           role="status"
           className={`text-xs ${
-            status.kind === "error" ? "text-red-600" : "text-green-700"
+            status.kind === "error" ? "text-(--color-danger)" : "text-(--color-success)"
           }`}
         >
           {status.text}
@@ -254,7 +254,7 @@ export function BmiCard({ session }: BmiCardProps) {
         type="button"
         onClick={() => void handleSaveMeasures()}
         disabled={isSaving || !hasChanges || !canRecord}
-        className="w-full rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-white disabled:opacity-50"
+        className="w-full rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-(--color-primary-foreground) disabled:opacity-50"
       >
         {isSaving ? t("bmi.saving") : t("bmi.saveMeasures")}
       </button>

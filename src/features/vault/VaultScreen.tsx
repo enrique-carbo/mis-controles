@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { FileUp, Fingerprint } from "lucide-react";
 import logoUrl from "@/assets/logo.svg";
 import { LanguageToggle } from "@/components/LanguageToggle";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   commandErrorMessage,
   completeKeystoreUnlock,
@@ -231,8 +232,9 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
     const words = pendingInit.recoveryPhrase.split(" ");
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 px-4 py-8">
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-2">
           <LanguageToggle />
+          <ThemeToggle />
         </div>
         <div className="space-y-2 text-center">
           <img
@@ -250,7 +252,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
           {words.map((word, index) => (
             <li
               key={`${word}-${index}`}
-              className="rounded-lg bg-slate-100 px-2 py-1.5 text-center font-mono text-xs"
+              className="rounded-lg bg-(--color-surface-muted) px-2 py-1.5 text-center font-mono text-xs"
             >
               <span className="mr-1 text-(--color-muted)">{index + 1}.</span>
               {word}
@@ -258,7 +260,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
           ))}
         </ol>
 
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+        <div className="rounded-xl border border-(--color-warning-border) bg-(--color-warning-soft) p-3 text-xs text-(--color-warning-text)">
           {t("vault.phraseWarning")}
         </div>
 
@@ -273,7 +275,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
         </label>
 
         {error && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-(--color-danger)">
             {error}
           </p>
         )}
@@ -299,7 +301,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
           className={`w-full rounded-xl py-3 font-medium disabled:opacity-50 ${
             biometricAllowed
               ? "border border-(--color-border)"
-              : "bg-(--color-primary) text-white"
+              : "bg-(--color-primary) text-(--color-primary-foreground)"
           }`}
         >
           {t("vault.continue")}
@@ -313,8 +315,9 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-8">
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
         <LanguageToggle />
+        <ThemeToggle />
       </div>
       <div className="flex flex-col items-center gap-2 text-center">
         <img src={logoUrl} alt="MisControles" className="mx-auto size-20" />
@@ -421,7 +424,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
           )}
 
           {error && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-(--color-danger)">
               {error}
             </p>
           )}
@@ -429,7 +432,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-(--color-primary) py-3 font-medium text-white disabled:opacity-50"
+            className="w-full rounded-xl bg-(--color-primary) py-3 font-medium text-(--color-primary-foreground) disabled:opacity-50"
           >
             {busy ? t("vault.working") : t("vault.restoreAction")}
           </button>
@@ -474,7 +477,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
           </label>
 
           {error && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-(--color-danger)">
               {error}
             </p>
           )}
@@ -482,7 +485,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-(--color-primary) py-3 font-medium text-white disabled:opacity-50"
+            className="w-full rounded-xl bg-(--color-primary) py-3 font-medium text-(--color-primary-foreground) disabled:opacity-50"
           >
             {busy ? t("vault.working") : t("vault.recoverAction")}
           </button>
@@ -551,7 +554,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
                 />
               </label>
               {error && (
-                <p role="alert" className="text-sm text-red-600">
+                <p role="alert" className="text-sm text-(--color-danger)">
                   {error}
                 </p>
               )}
@@ -559,7 +562,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="flex-1 rounded-xl bg-(--color-primary) py-3 font-medium text-white disabled:opacity-50"
+                  className="flex-1 rounded-xl bg-(--color-primary) py-3 font-medium text-(--color-primary-foreground) disabled:opacity-50"
                 >
                   {busy ? t("vault.working") : t("vault.enter")}
                 </button>
@@ -640,7 +643,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
             </label>
 
             {error && (
-              <p role="alert" className="text-sm text-red-600">
+              <p role="alert" className="text-sm text-(--color-danger)">
                 {error}
               </p>
             )}
@@ -648,7 +651,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-xl bg-(--color-primary) py-3 font-medium text-white disabled:opacity-50"
+              className="w-full rounded-xl bg-(--color-primary) py-3 font-medium text-(--color-primary-foreground) disabled:opacity-50"
             >
               {busy
                 ? t("vault.working")
@@ -666,7 +669,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
                   resetMessages();
                   setMode("recover");
                 }}
-                className="text-slate-700 underline underline-offset-2"
+                className="text-(--color-text) underline underline-offset-2"
               >
                 {t("vault.forgotPin")}
               </button>
@@ -677,7 +680,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
                 resetMessages();
                 setMode("restore");
               }}
-              className="flex items-center justify-center gap-1 text-slate-600"
+              className="flex items-center justify-center gap-1 text-(--color-soft-text)"
             >
               <FileUp className="size-3.5" aria-hidden="true" />
               {t("vault.restoreLink")}

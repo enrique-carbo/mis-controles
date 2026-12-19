@@ -17,6 +17,7 @@ import type {
   MedicationInput,
   MemberDto,
   MemberRole,
+  NoteDto,
   PatientSex,
   PlatformInfo,
   RestoreBackupInput,
@@ -110,6 +111,11 @@ export const listMeasurements = (
     to,
     variableId,
   });
+
+export const listNotes = () => invokeCommand<NoteDto[]>("list_notes");
+
+export const createNote = (text: string) =>
+  invokeCommand<NoteDto>("create_note", { input: { text } });
 
 export const exportReport = (input: ExportReportInput) =>
   invokeCommand<ExportReportResult>("export_report", { input });

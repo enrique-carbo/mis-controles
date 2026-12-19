@@ -103,7 +103,7 @@ export function QuickMoodCard({ readOnly = false }: QuickMoodCardProps) {
       </h2>
       <p className="text-xs text-(--color-muted)">{t("mood.hint")}</p>
       {readOnly && (
-        <p className="rounded-lg bg-slate-100 p-2 text-xs text-(--color-muted)">
+        <p className="rounded-lg bg-(--color-surface-muted) p-2 text-xs text-(--color-muted)">
           {t("mood.readOnly")}
         </p>
       )}
@@ -116,7 +116,7 @@ export function QuickMoodCard({ readOnly = false }: QuickMoodCardProps) {
             disabled={readOnly || busyValue !== null}
             onClick={() => void handleRecord(value)}
             aria-label={t("mood.scale", { value })}
-            className="flex flex-col items-center gap-1 rounded-xl border border-(--color-border) py-2.5 text-lg transition-colors hover:bg-slate-100 disabled:opacity-50"
+            className="flex flex-col items-center gap-1 rounded-xl border border-(--color-border) py-2.5 text-lg transition-colors hover:bg-(--color-surface-muted) disabled:opacity-50"
           >
             <span aria-hidden="true">{MOOD_FACES[value]}</span>
             <span className="text-[11px] font-medium text-(--color-muted)">
@@ -134,7 +134,7 @@ export function QuickMoodCard({ readOnly = false }: QuickMoodCardProps) {
         <p
           role="status"
           className={`text-xs ${
-            status.kind === "error" ? "text-red-600" : "text-green-700"
+            status.kind === "error" ? "text-(--color-danger)" : "text-(--color-success)"
           }`}
         >
           {status.text}

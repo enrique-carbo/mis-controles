@@ -103,7 +103,7 @@ export function MeasurementHistory() {
                   new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1),
                 )
               }
-              className="rounded-lg p-1.5 hover:bg-slate-100"
+              className="rounded-lg p-1.5 hover:bg-(--color-surface-muted)"
             >
               <ChevronLeft className="size-4" aria-hidden="true" />
             </button>
@@ -118,7 +118,7 @@ export function MeasurementHistory() {
                   new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1),
                 )
               }
-              className="rounded-lg p-1.5 hover:bg-slate-100"
+              className="rounded-lg p-1.5 hover:bg-(--color-surface-muted)"
             >
               <ChevronRight className="size-4" aria-hidden="true" />
             </button>
@@ -146,7 +146,7 @@ export function MeasurementHistory() {
         </p>
 
         {error && (
-          <p role="alert" className="mt-2 text-sm text-red-600">
+          <p role="alert" className="mt-2 text-sm text-(--color-danger)">
             {error}
           </p>
         )}
@@ -178,7 +178,7 @@ export function MeasurementHistory() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-2">
                         <Icon
-                          className="size-4 shrink-0 text-slate-500"
+                          className="size-4 shrink-0 text-(--color-icon)"
                           aria-hidden="true"
                         />
                         <div className="min-w-0">
@@ -199,7 +199,7 @@ export function MeasurementHistory() {
                       </span>
                     </div>
                     {measurement.note && (
-                      <p className="mt-2 rounded-lg bg-slate-50 px-2 py-1.5 text-xs text-(--color-muted)">
+                      <p className="mt-2 rounded-lg bg-(--color-surface-subtle) px-2 py-1.5 text-xs text-(--color-muted)">
                         <span className="font-medium">{t("vitals.note")}: </span>
                         {measurement.note}
                       </p>

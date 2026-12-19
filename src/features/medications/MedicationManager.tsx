@@ -264,7 +264,7 @@ export function MedicationManager({
           <button
             type="button"
             onClick={openNew}
-            className="flex items-center gap-1 rounded-xl bg-(--color-primary) px-3 py-2 text-sm font-medium text-white"
+            className="flex items-center gap-1 rounded-xl bg-(--color-primary) px-3 py-2 text-sm font-medium text-(--color-primary-foreground)"
           >
             <Plus className="size-4" aria-hidden="true" />
             {t("meds.add")}
@@ -273,7 +273,7 @@ export function MedicationManager({
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-(--color-danger)">
           {error}
         </p>
       )}
@@ -294,14 +294,14 @@ export function MedicationManager({
                 resetForm();
               }}
               aria-label={t("meds.cancel")}
-              className="rounded-full p-1 text-slate-400 hover:bg-slate-100"
+              className="rounded-full p-1 text-(--color-subtle-text) hover:bg-(--color-surface-muted)"
             >
               <X className="size-5" aria-hidden="true" />
             </button>
           </div>
 
           {editingId && (
-            <p className="rounded-lg bg-slate-100 p-2 text-xs text-(--color-muted)">
+            <p className="rounded-lg bg-(--color-surface-muted) p-2 text-xs text-(--color-muted)">
               {t("meds.editVersionHint")}
             </p>
           )}
@@ -343,8 +343,8 @@ export function MedicationManager({
                   onClick={() => setMode(value)}
                   className={`rounded-full px-3 py-1.5 text-sm ${
                     mode === value
-                      ? "bg-(--color-primary) text-white"
-                      : "bg-slate-100 text-slate-600"
+                      ? "bg-(--color-primary) text-(--color-primary-foreground)"
+                      : "bg-(--color-surface-muted) text-(--color-soft-text)"
                   }`}
                 >
                   {t(labelKey)}
@@ -367,8 +367,8 @@ export function MedicationManager({
                       aria-pressed={selected}
                       className={`rounded-full px-3 py-1.5 text-xs font-medium ${
                         selected
-                          ? "bg-(--color-primary) text-white"
-                          : "bg-slate-100 text-slate-600"
+                          ? "bg-(--color-primary) text-(--color-primary-foreground)"
+                          : "bg-(--color-surface-muted) text-(--color-soft-text)"
                       }`}
                     >
                       {t(labelKey)}
@@ -411,7 +411,7 @@ export function MedicationManager({
                     type="button"
                     onClick={() => toggleWeekday(weekday)}
                     aria-label={t("meds.removeDay")}
-                    className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-red-600"
+                    className="rounded-lg p-2 text-(--color-subtle-text) hover:bg-(--color-surface-muted) hover:text-(--color-danger)"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
                   </button>
@@ -451,7 +451,7 @@ export function MedicationManager({
                       onClick={() =>
                         setTimes((prev) => prev.filter((_, i) => i !== index))
                       }
-                      className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-red-600"
+                      className="rounded-lg p-2 text-(--color-subtle-text) hover:bg-(--color-surface-muted) hover:text-(--color-danger)"
                       aria-label={t("meds.removeTime")}
                     >
                       <Trash2 className="size-4" aria-hidden="true" />
@@ -462,7 +462,7 @@ export function MedicationManager({
               <button
                 type="button"
                 onClick={() => setTimes((prev) => [...prev, "20:00"])}
-                className="flex items-center gap-1 text-sm text-slate-600"
+                className="flex items-center gap-1 text-sm text-(--color-soft-text)"
               >
                 <Plus className="size-4" aria-hidden="true" />
                 {t("meds.addTime")}
@@ -535,7 +535,7 @@ export function MedicationManager({
           <button
             type="submit"
             disabled={isSaving}
-            className="w-full rounded-xl bg-(--color-primary) py-3 font-medium text-white disabled:opacity-50"
+            className="w-full rounded-xl bg-(--color-primary) py-3 font-medium text-(--color-primary-foreground) disabled:opacity-50"
           >
             {isSaving ? t("meds.saving") : t("meds.save")}
           </button>
@@ -564,7 +564,7 @@ export function MedicationManager({
                   <p className="flex items-center gap-1.5 truncate font-medium">
                     {medication.name}
                     {medication.endDate && (
-                      <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+                      <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-(--color-warning-chip) px-1.5 py-0.5 text-[10px] font-medium text-(--color-warning-strong)">
                         <CalendarClock className="size-3" aria-hidden="true" />
                         {t("meds.temporaryBadge", {
                           date: medication.endDate,
@@ -582,7 +582,7 @@ export function MedicationManager({
                   <button
                     type="button"
                     onClick={() => openEdit(medication)}
-                    className="rounded-lg px-2 py-1 text-xs text-slate-600 hover:bg-slate-100"
+                    className="rounded-lg px-2 py-1 text-xs text-(--color-soft-text) hover:bg-(--color-surface-muted)"
                   >
                     {t("meds.edit")}
                   </button>
@@ -590,7 +590,7 @@ export function MedicationManager({
                     type="button"
                     onClick={() => void handleDelete(medication)}
                     aria-label={t("meds.delete")}
-                    className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                    className="rounded-lg p-2 text-(--color-subtle-text) hover:bg-(--color-danger-soft) hover:text-(--color-danger)"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
                   </button>

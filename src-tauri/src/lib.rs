@@ -49,6 +49,8 @@ pub fn run() {
             update_member_role,
             reset_member_pin,
             revoke_member,
+            list_notes,
+            create_note,
         ])
         .run(tauri::generate_context!())
     {

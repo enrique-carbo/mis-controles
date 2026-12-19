@@ -133,7 +133,7 @@ export function DailyLogger({ onSubmit, readOnly = false }: DailyLoggerProps) {
       <div className="space-y-3 border-b border-(--color-border) pb-4">
         <h2 className="text-lg font-semibold">{t("measurements.title")}</h2>
         {readOnly && (
-          <p className="rounded-lg bg-slate-100 p-2 text-xs text-(--color-muted)">
+          <p className="rounded-lg bg-(--color-surface-muted) p-2 text-xs text-(--color-muted)">
             {t("measurements.readOnly")}
           </p>
         )}
@@ -167,8 +167,8 @@ export function DailyLogger({ onSubmit, readOnly = false }: DailyLoggerProps) {
           onClick={() => setActiveCategory("all")}
           className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${
             activeCategory === "all"
-              ? "bg-(--color-primary) text-white"
-              : "bg-slate-100 text-slate-600"
+              ? "bg-(--color-primary) text-(--color-primary-foreground)"
+              : "bg-(--color-surface-muted) text-(--color-soft-text)"
           }`}
         >
           {t("measurements.all")}
@@ -180,8 +180,8 @@ export function DailyLogger({ onSubmit, readOnly = false }: DailyLoggerProps) {
             onClick={() => setActiveCategory(category.id)}
             className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${
               activeCategory === category.id
-                ? "bg-(--color-primary) text-white"
-                : "bg-slate-100 text-slate-600"
+                ? "bg-(--color-primary) text-(--color-primary-foreground)"
+                : "bg-(--color-surface-muted) text-(--color-soft-text)"
             }`}
           >
             <span aria-hidden="true">{category.emoji}</span>{" "}
@@ -196,7 +196,7 @@ export function DailyLogger({ onSubmit, readOnly = false }: DailyLoggerProps) {
           return (
             <div key={variable.id} className="space-y-2">
               <div className="flex items-center gap-2 text-sm font-medium">
-                <Icon className="size-4 text-slate-500" aria-hidden="true" />
+                <Icon className="size-4 text-(--color-icon)" aria-hidden="true" />
                 {t(variable.labelKey)}
               </div>
 
@@ -307,7 +307,7 @@ export function DailyLogger({ onSubmit, readOnly = false }: DailyLoggerProps) {
           <p
             role="status"
             className={`text-sm ${
-              status.kind === "error" ? "text-red-600" : "text-green-700"
+              status.kind === "error" ? "text-(--color-danger)" : "text-(--color-success)"
             }`}
           >
             {status.text}
@@ -317,7 +317,7 @@ export function DailyLogger({ onSubmit, readOnly = false }: DailyLoggerProps) {
         <button
           type="submit"
           disabled={isSaving || readOnly}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-(--color-primary) py-3 font-medium text-white disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-(--color-primary) py-3 font-medium text-(--color-primary-foreground) disabled:opacity-50"
         >
           <Plus className="size-4" aria-hidden="true" />
           {isSaving ? t("measurements.saving") : t("measurements.save")}

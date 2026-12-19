@@ -229,6 +229,13 @@ export interface MeasurementDto {
   note: string | null;
 }
 
+export interface NoteDto {
+  eventId: string;
+  text: string;
+  createdAt: string;
+  recordedBy: string | null;
+}
+
 export interface ExportReportSections {
   medications: boolean;
   adherence: boolean;

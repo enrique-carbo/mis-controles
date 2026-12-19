@@ -95,18 +95,18 @@ export function BackupPanel() {
           type="button"
           onClick={() => void handleBackup()}
           disabled={backupBusy}
-          className="w-full rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-white disabled:opacity-50"
+          className="w-full rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-(--color-primary-foreground) disabled:opacity-50"
         >
           {backupBusy ? t("backup.creating") : t("backup.create")}
         </button>
         {backup && (
           <div
             role="status"
-            className="space-y-1 rounded-xl border border-green-200 bg-green-50 p-3 text-xs text-green-900"
+            className="space-y-1 rounded-xl border border-(--color-success-border) bg-(--color-success-soft) p-3 text-xs text-(--color-success-text)"
           >
             <p className="font-medium">{t("backup.created")}</p>
             <p className="break-all">{backup.path}</p>
-            <p className="text-green-700">
+            <p className="text-(--color-success)">
               {t("export.size", {
                 kb: Math.max(1, Math.round(backup.sizeBytes / 1024)),
               })}
@@ -133,7 +133,7 @@ export function BackupPanel() {
               {words.map((word, index) => (
                 <li
                   key={`${word}-${index}`}
-                  className="rounded-lg bg-slate-100 px-2 py-1.5 text-center font-mono text-xs"
+                  className="rounded-lg bg-(--color-surface-muted) px-2 py-1.5 text-center font-mono text-xs"
                 >
                   <span className="mr-1 text-(--color-muted)">
                     {index + 1}.
@@ -142,7 +142,7 @@ export function BackupPanel() {
                 </li>
               ))}
             </ol>
-            <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+            <p className="rounded-xl border border-(--color-warning-border) bg-(--color-warning-soft) p-3 text-xs text-(--color-warning-text)">
               {t("backup.phraseWarning")}
             </p>
           </div>
@@ -164,7 +164,7 @@ export function BackupPanel() {
               type="button"
               disabled={biometricBusy}
               onClick={() => void handleBiometric(true)}
-              className="flex-1 rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-white disabled:opacity-50"
+              className="flex-1 rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-(--color-primary-foreground) disabled:opacity-50"
             >
               {biometricBusy
                 ? t("backup.biometricWorking")
@@ -180,7 +180,7 @@ export function BackupPanel() {
             </button>
           </div>
           {biometricStatus && (
-            <p role="status" className="text-xs text-green-700">
+            <p role="status" className="text-xs text-(--color-success)">
               {biometricStatus}
             </p>
           )}
@@ -188,7 +188,7 @@ export function BackupPanel() {
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-(--color-danger)">
           {error}
         </p>
       )}

@@ -139,6 +139,10 @@ Vault
 - **Correcciones:** un evento `correction` referencia al original con
   `corrects_event_id` y lleva el detalle en payload. El original nunca se modifica ni
   se borra. Los renders y consultas resuelven la cadena y muestran el estado vigente.
+- **`note`:** texto libre obligatorio (se recorta y no puede quedar vacío),
+  creado desde la pantalla **Notas** (Admin/Editor), con autoría `recorded_by` y
+  fecha del evento. Se lista en la UI y se exporta en la sección Notas del
+  informe.
 - **Dosis pendientes:** no se persisten como eventos. Se derivan de la pauta de la
   medicación para el rango consultado, en la zona horaria del perfil (manejando DST).
   Al actuar sobre una dosis (registrar u omitir) se emite el evento correspondiente.
@@ -415,7 +419,11 @@ MdRenderer   PdfRenderer (Typst embebido)
   `lucide-react` (única librería de íconos).
 - **i18next** — i18n ES/EN completo de la UI y del informe (catálogo compartido
   en `locales/` con `mc-export`), con idioma de informe independiente.
-- **Tema** — claro pulido con CSS variables preparadas para un tema oscuro futuro.
+- **Tema** — claro/oscuro con variables CSS semánticas (`--color-bg`,
+  `--color-surface`, `--color-text`, `--color-muted`, `--color-border`,
+  `--color-primary`, `--color-primary-foreground` y colores de estado); el
+  selector global se persiste en `miscontroles.theme` y aplica `.dark` a `<html>`.
+  `color-scheme` acompaña para inputs nativos.
 - **Licencia** — GNU AGPL-3.0-or-later (ver `LICENSE`).
 - **SQLite cifrado** — SQLCipher con `sqlx`, exclusivamente desde `crates/db`, con
   migraciones versionadas (`schema_migrations`) desde el día 1. `libsqlite3-sys` usa

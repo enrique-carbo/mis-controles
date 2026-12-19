@@ -99,7 +99,7 @@ export function MedicationHistory() {
                   new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1),
                 )
               }
-              className="rounded-lg p-1.5 hover:bg-slate-100"
+              className="rounded-lg p-1.5 hover:bg-(--color-surface-muted)"
             >
               <ChevronLeft className="size-4" aria-hidden="true" />
             </button>
@@ -114,7 +114,7 @@ export function MedicationHistory() {
                   new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1),
                 )
               }
-              className="rounded-lg p-1.5 hover:bg-slate-100"
+              className="rounded-lg p-1.5 hover:bg-(--color-surface-muted)"
             >
               <ChevronRight className="size-4" aria-hidden="true" />
             </button>
@@ -133,7 +133,7 @@ export function MedicationHistory() {
         )}
 
         {error && (
-          <p role="alert" className="mt-2 text-sm text-red-600">
+          <p role="alert" className="mt-2 text-sm text-(--color-danger)">
             {error}
           </p>
         )}
@@ -152,12 +152,12 @@ export function MedicationHistory() {
                 key={day.key}
                 className={`aspect-square rounded-lg border p-1 text-left ${
                   day.slots.some((slot) => slot.status === "omitted")
-                    ? "border-slate-300 bg-slate-100"
+                    ? "border-(--color-border-strong) bg-(--color-surface-muted)"
                     : day.slots.some(
                           (slot) =>
                             slot.status === "taken" || slot.status === "late",
                         )
-                      ? "border-green-200 bg-green-50"
+                      ? "border-(--color-success-border) bg-(--color-success-soft)"
                       : "border-(--color-border) bg-transparent"
                 }`}
               >
@@ -168,9 +168,9 @@ export function MedicationHistory() {
                       key={index}
                       className={`size-1.5 rounded-full ${
                         slot.status === "taken"
-                          ? "bg-green-500"
+                          ? "bg-(--color-success-soft)0"
                           : slot.status === "late"
-                            ? "bg-amber-500"
+                            ? "bg-(--color-warning-soft)0"
                             : slot.status === "omitted"
                               ? "bg-slate-400"
                               : "bg-slate-200"
@@ -200,7 +200,7 @@ export function MedicationHistory() {
                 <span className="flex items-center gap-2 font-medium">
                   <span
                     className={`size-2 rounded-full ${
-                      slot.status === "late" ? "bg-amber-500" : "bg-green-500"
+                      slot.status === "late" ? "bg-(--color-warning-soft)0" : "bg-(--color-success-soft)0"
                     }`}
                   />
                   {slot.medicationName}

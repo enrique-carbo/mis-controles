@@ -19,7 +19,8 @@
     "log": "Log",
     "vitals": "Vitals",
     "report": "Report",
-    "lock": "Lock"
+    "lock": "Lock",
+    "notes": "Notes"
   },
   "vault": {
     "setupTitle": "Create your vault",
@@ -443,5 +444,19 @@
     "zipError": "Could not process the backup file.",
     "cryptoError": "Could not encrypt or decrypt.",
     "validationError": "Check the entered values."
+  },
+  "theme": {
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme"
+  },
+  "notes": {
+    "title": "Clinical notes",
+    "subtitle": "Record observations for the appointment. They are included in the report.",
+    "placeholder": "Write an observation...",
+    "save": "Save note",
+    "saving": "Saving...",
+    "saved": "Note saved.",
+    "empty": "No notes recorded yet.",
+    "readOnly": "Read-only: your role allows viewing and exporting, not recording notes."
   }
 }

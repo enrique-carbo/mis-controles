@@ -172,10 +172,72 @@ impl Event {
         })
     }
 
+    /// Crea una nota clínica libre (texto obligatorio, sin fechas pautadas).
+    pub fn note(
+        profile_id: Uuid,
+        recorded_by: Uuid,
+        text: impl Into<String>,
+        created_at: DateTime<Utc>,
+    ) -> Result<Self, DomainError> {
+        if profile_id.is_nil() || recorded_by.is_nil() {
+            return Err(DomainError::InvalidEvent(
+                "faltan ids obligatorios en la nota".into(),
+            ));
+        }
+        let text = text.into().trim().to_string();
+        if text.is_empty() {
+            return Err(DomainError::InvalidEvent(
+                "el texto de la nota no puede estar vacío".into(),
+            ));
+        }
+        Ok(Self {
+            id: Uuid::now_v7(),
+            profile_id,
+            event_type: EventType::Note,
+            scheduled_at: None,
+            administered_at: None,
+            status: None,
+            recorded_by,
+            created_at,
+            corrects_event_id: None,
+            payload: EventPayload::new(EventPayloadData::Note { text }),
+        })
+    }
+
     pub fn medication_id(&self) -> Option<Uuid> {
         match &self.payload.data {
             EventPayloadData::MedicationDose { medication_id, .. } => Some(*medication_id),
             _ => None,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::TimeZone;
+
+    #[test]
+    fn validates_note_text_and_ids() {
+        let created_at = Utc.with_ymd_and_hms(2026, 12, 19, 12, 0, 0).unwrap();
+        let profile_id = Uuid::now_v7();
+        let member_id = Uuid::now_v7();
+        let event = Event::note(profile_id, member_id, "  Observación  ", created_at).unwrap();
+        assert_eq!(event.event_type, EventType::Note);
+        assert_eq!(event.recorded_by, member_id);
+        assert_eq!(
+            event.payload.data,
+            EventPayloadData::Note {
+                text: "Observación".into()
+            }
+        );
+        assert!(matches!(
+            Event::note(profile_id, member_id, "   ", created_at),
+            Err(DomainError::InvalidEvent(_))
+        ));
+        assert!(matches!(
+            Event::note(Uuid::nil(), member_id, "texto", created_at),
+            Err(DomainError::InvalidEvent(_))
+        ));
     }
 }

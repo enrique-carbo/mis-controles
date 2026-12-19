@@ -1,14 +1,76 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --color-bg: #f8fafc;
   --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-muted: #f1f5f9;
+  --color-surface-subtle: #f8fafc;
   --color-text: #0f172a;
   --color-muted: #64748b;
   --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
   /* Azul oscuro principal: botones, chips activos, íconos destacados */
   --color-primary: #0f172a;
   --color-primary-foreground: #ffffff;
+  --color-soft-text: #475569;
+  --color-subtle-text: #94a3b8;
+  --color-icon: #64748b;
+  --color-faint: #cbd5e1;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fef2f2;
+  --color-danger-border: #fecaca;
+  --color-success: #15803d;
+  --color-success-strong: #166534;
+  --color-success-text: #14532d;
+  --color-success-soft: #f0fdf4;
+  --color-success-border: #bbf7d0;
+  --color-success-solid: #16a34a;
+  --color-success-dot: #22c55e;
+  --color-warning: #d97706;
+  --color-warning-strong: #92400e;
+  --color-warning-text: #78350f;
+  --color-warning-soft: #fffbeb;
+  --color-warning-border: #fde68a;
+  --color-warning-chip: #fef3c7;
+  --color-warning-dot: #f59e0b;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-bg: #020617;
+  --color-surface: #0f172a;
+  --color-surface-raised: #1e293b;
+  --color-surface-muted: #1e293b;
+  --color-surface-subtle: #0b1220;
+  --color-text: #f8fafc;
+  --color-muted: #94a3b8;
+  --color-border: #334155;
+  --color-border-strong: #475569;
+  --color-primary: #60a5fa;
+  --color-primary-foreground: #020617;
+  --color-soft-text: #cbd5e1;
+  --color-subtle-text: #94a3b8;
+  --color-icon: #94a3b8;
+  --color-faint: #475569;
+  --color-danger: #f87171;
+  --color-danger-soft: #2a1518;
+  --color-danger-border: #7f1d1d;
+  --color-success: #4ade80;
+  --color-success-strong: #86efac;
+  --color-success-text: #bbf7d0;
+  --color-success-soft: #10241a;
+  --color-success-border: #166534;
+  --color-success-solid: #22c55e;
+  --color-success-dot: #22c55e;
+  --color-warning: #fbbf24;
+  --color-warning-strong: #fcd34d;
+  --color-warning-text: #fde68a;
+  --color-warning-soft: #2a1f0f;
+  --color-warning-border: #78350f;
+  --color-warning-chip: #422006;
+  --color-warning-dot: #f59e0b;
 }
 
 body {
@@ -24,4 +86,14 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+option {
+  background-color: var(--color-surface);
+  color: var(--color-text);
 }

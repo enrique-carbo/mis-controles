@@ -190,7 +190,7 @@ export function MembersPanel({ session }: MembersPanelProps) {
                       type="button"
                       disabled={busy}
                       onClick={() => void handleRevoke(member)}
-                      className="rounded-lg px-2.5 py-1.5 text-xs text-red-600 hover:bg-red-50 disabled:opacity-50"
+                      className="rounded-lg px-2.5 py-1.5 text-xs text-(--color-danger) hover:bg-(--color-danger-soft) disabled:opacity-50"
                     >
                       {t("members.revoke")}
                     </button>
@@ -250,19 +250,19 @@ export function MembersPanel({ session }: MembersPanelProps) {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-white disabled:opacity-50"
+            className="w-full rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-(--color-primary-foreground) disabled:opacity-50"
           >
             {busy ? t("members.adding") : t("members.add")}
           </button>
         </form>
 
         {status && (
-          <p role="status" className="text-xs text-green-700">
+          <p role="status" className="text-xs text-(--color-success)">
             {status}
           </p>
         )}
         {error && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-(--color-danger)">
             {error}
           </p>
         )}
@@ -296,7 +296,7 @@ export function MembersPanel({ session }: MembersPanelProps) {
           type="button"
           disabled={busy || policy === policySaved}
           onClick={() => void handleSavePolicy()}
-          className="w-full rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-white disabled:opacity-50"
+          className="w-full rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-(--color-primary-foreground) disabled:opacity-50"
         >
           {t("policy.save")}
         </button>

@@ -124,7 +124,7 @@ export function MedicationLog({
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-(--color-danger)">
           {error}
         </p>
       )}
@@ -146,13 +146,13 @@ export function MedicationLog({
                 key={key}
                 className={`rounded-2xl border p-3 ${
                   slot.status === "taken"
-                    ? "border-green-200 bg-green-50"
+                    ? "border-(--color-success-border) bg-(--color-success-soft)"
                     : slot.status === "late"
-                      ? "border-amber-200 bg-amber-50"
+                      ? "border-(--color-warning-border) bg-(--color-warning-soft)"
                       : slot.status === "omitted"
-                        ? "border-slate-200 bg-slate-100"
+                        ? "border-(--color-border) bg-(--color-surface-muted)"
                         : slot.overdue
-                          ? "border-red-200 bg-red-50"
+                          ? "border-(--color-danger-border) bg-(--color-danger-soft)"
                           : "border-(--color-border) bg-(--color-surface)"
                 }`}
               >
@@ -169,20 +169,20 @@ export function MedicationLog({
                   <div className="flex items-center gap-3">
                     {slot.status === "taken" ? (
                       <CheckCircle2
-                        className="size-6 text-green-600"
+                        className="size-6 text-(--color-success)"
                         aria-hidden="true"
                       />
                     ) : slot.status === "late" ? (
-                      <Clock className="size-6 text-amber-600" aria-hidden="true" />
+                      <Clock className="size-6 text-(--color-warning)" aria-hidden="true" />
                     ) : slot.status === "omitted" ? (
                       <XCircle
-                        className="size-6 text-slate-400"
+                        className="size-6 text-(--color-subtle-text)"
                         aria-hidden="true"
                       />
                     ) : (
                       <Circle
                         className={`size-6 ${
-                          slot.overdue ? "text-red-500" : "text-slate-300"
+                          slot.overdue ? "text-(--color-danger)" : "text-(--color-faint)"
                         }`}
                         aria-hidden="true"
                       />
@@ -248,7 +248,7 @@ export function MedicationLog({
                             type="button"
                             disabled={busy}
                             onClick={() => void handleOmitted(slot)}
-                            className="flex-1 rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-white disabled:opacity-50"
+                            className="flex-1 rounded-xl bg-(--color-primary) py-2.5 text-sm font-medium text-(--color-primary-foreground) disabled:opacity-50"
                           >
                             {busy
                               ? t("doses.saving")

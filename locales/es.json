@@ -19,7 +19,8 @@
     "log": "Medición",
     "vitals": "Vitales",
     "report": "Informe",
-    "lock": "Bloquear"
+    "lock": "Bloquear",
+    "notes": "Notas"
   },
   "vault": {
     "setupTitle": "Crear tu vault",
@@ -443,5 +444,19 @@
     "zipError": "No se pudo procesar el archivo de respaldo.",
     "cryptoError": "No se pudo cifrar o descifrar.",
     "validationError": "Revisá los datos ingresados."
+  },
+  "theme": {
+    "toDark": "Cambiar a tema oscuro",
+    "toLight": "Cambiar a tema claro"
+  },
+  "notes": {
+    "title": "Notas clínicas",
+    "subtitle": "Registrá observaciones para la consulta. Se incluyen en el informe.",
+    "placeholder": "Escribí una observación...",
+    "save": "Guardar nota",
+    "saving": "Guardando...",
+    "saved": "Nota guardada.",
+    "empty": "Todavía no hay notas registradas.",
+    "readOnly": "Solo lectura: tu rol permite consultar y exportar, no registrar notas."
   }
 }

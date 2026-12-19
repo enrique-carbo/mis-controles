@@ -197,13 +197,13 @@ export function ExportReport() {
             ))}
           </fieldset>
 
-          <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          <div className="flex items-start gap-2 rounded-xl border border-(--color-warning-border) bg-(--color-warning-soft) p-3 text-xs text-(--color-warning-text)">
             <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <p>{t("export.warning")}</p>
           </div>
 
           {error && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-(--color-danger)">
               {error}
             </p>
           )}
@@ -211,7 +211,7 @@ export function ExportReport() {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-(--color-primary) py-3 font-medium text-white disabled:opacity-50"
+            className="w-full rounded-xl bg-(--color-primary) py-3 font-medium text-(--color-primary-foreground) disabled:opacity-50"
           >
             {busy ? t("export.generating") : t("export.generate")}
           </button>
@@ -220,7 +220,7 @@ export function ExportReport() {
         {result && (
           <div
             role="status"
-            className="space-y-2 rounded-xl border border-green-200 bg-green-50 p-3 text-xs text-green-900"
+            className="space-y-2 rounded-xl border border-(--color-success-border) bg-(--color-success-soft) p-3 text-xs text-(--color-success-text)"
           >
             <p className="font-medium">{t("export.success")}</p>
             {(["pdf", "markdown"] as const).map((kind) => {
@@ -232,11 +232,11 @@ export function ExportReport() {
               return (
                 <div
                   key={kind}
-                  className="space-y-1 rounded-lg border border-green-200 bg-white/60 p-2"
+                  className="space-y-1 rounded-lg border border-(--color-success-border) bg-(--color-surface-raised) p-2"
                 >
                   <p className="font-medium">{t(labelKey)}</p>
                   <p className="break-all">{file.path}</p>
-                  <p className="text-green-700">
+                  <p className="text-(--color-success)">
                     {t("export.size", {
                       kb: Math.max(1, Math.round(file.sizeBytes / 1024)),
                     })}
@@ -261,8 +261,8 @@ export function ExportReport() {
               <p
                 className={
                   shareStatus.kind === "error"
-                    ? "text-red-600"
-                    : "text-green-800"
+                    ? "text-(--color-danger)"
+                    : "text-(--color-success-strong)"
                 }
               >
                 {shareStatus.text}

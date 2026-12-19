@@ -7,10 +7,13 @@ import {
   FileText,
   Lock,
   Pill,
+  StickyNote,
   Sun,
 } from "lucide-react";
 import logoUrl from "@/assets/logo.svg";
 import { LanguageToggle } from "@/components/LanguageToggle";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { NotesPanel } from "@/features/notes/NotesPanel";
 import { BackupPanel } from "@/features/backup/BackupPanel";
 import { ExportReport } from "@/features/export/ExportReport";
 import { BmiCard } from "@/features/measurements/BmiCard";
@@ -37,6 +40,7 @@ type Tab =
   | "history"
   | "log"
   | "vitals"
+  | "notes"
   | "report";
 
 const NAV_ITEMS: Array<{ id: Tab; icon: typeof Sun; labelKey: string }> = [
@@ -45,6 +49,7 @@ const NAV_ITEMS: Array<{ id: Tab; icon: typeof Sun; labelKey: string }> = [
   { id: "history", icon: CalendarDays, labelKey: "nav.history" },
   { id: "log", icon: Activity, labelKey: "nav.log" },
   { id: "vitals", icon: ClipboardList, labelKey: "nav.vitals" },
+  { id: "notes", icon: StickyNote, labelKey: "nav.notes" },
   { id: "report", icon: FileText, labelKey: "nav.report" },
 ];
 
@@ -98,7 +103,7 @@ function App() {
   if (bootError) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-2 px-4 text-center">
-        <p className="text-sm text-red-600">{t("vault.loadError")}</p>
+        <p className="text-sm text-(--color-danger)">{t("vault.loadError")}</p>
         <p className="text-xs text-(--color-muted)">{bootError}</p>
       </main>
     );
@@ -145,8 +150,8 @@ function App() {
                 onClick={() => setTab(item.id)}
                 className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors ${
                   active
-                    ? "bg-(--color-primary) text-white"
-                    : "text-slate-600 hover:bg-slate-100"
+                    ? "bg-(--color-primary) text-(--color-primary-foreground)"
+                    : "text-(--color-soft-text) hover:bg-(--color-surface-muted)"
                 }`}
               >
                 <Icon className="size-5 shrink-0" aria-hidden="true" />
@@ -161,7 +166,10 @@ function App() {
             <p className="truncate text-xs text-(--color-muted)">
               {session.memberName} · {t(`roles.${session.role}`)}
             </p>
-            <LanguageToggle />
+            <div className="flex shrink-0 items-center gap-1">
+              <LanguageToggle />
+              <ThemeToggle />
+            </div>
           </div>
           <button
             type="button"
@@ -194,8 +202,9 @@ function App() {
                 </p>
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5">
               <LanguageToggle />
+              <ThemeToggle />
               <button
                 type="button"
                 onClick={() => void handleLock()}
@@ -241,6 +250,7 @@ function App() {
               />
             )}
             {tab === "vitals" && <MeasurementHistory />}
+            {tab === "notes" && <NotesPanel readOnly={!canRecord} />}
             {tab === "report" && (
               <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
                 <ExportReport />
@@ -256,7 +266,7 @@ function App() {
         </div>
 
         <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-(--color-border) bg-(--color-surface) pb-[env(safe-area-inset-bottom)] lg:hidden">
-          <div className="mx-auto grid max-w-md grid-cols-6">
+          <div className="mx-auto grid max-w-md grid-cols-7">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
@@ -265,12 +275,14 @@ function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id)}
-                  className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] ${
-                    active ? "text-(--color-primary)" : "text-slate-400"
+                  className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 text-[10px] ${
+                    active ? "text-(--color-primary)" : "text-(--color-subtle-text)"
                   }`}
                 >
-                  <Icon className="size-5" aria-hidden="true" />
-                  {t(item.labelKey)}
+                  <Icon className="size-5 shrink-0" aria-hidden="true" />
+                  <span className="w-full truncate text-center">
+                    {t(item.labelKey)}
+                  </span>
                 </button>
               );
             })}

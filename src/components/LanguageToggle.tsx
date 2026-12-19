@@ -15,7 +15,7 @@ export function LanguageToggle({ className = "" }: LanguageToggleProps) {
       onClick={() => void i18n.changeLanguage(next)}
       aria-label={t("language.switch")}
       title={t("language.switch")}
-      className={`rounded-lg border border-(--color-border) px-2 py-1 text-[11px] font-semibold tracking-wide text-(--color-muted) hover:bg-slate-100 ${className}`}
+      className={`rounded-lg border border-(--color-border) px-2 py-1 text-[11px] font-semibold tracking-wide text-(--color-muted) hover:bg-(--color-surface-muted) ${className}`}
     >
       {current.toUpperCase()}
     </button>

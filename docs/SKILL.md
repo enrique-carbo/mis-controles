@@ -62,7 +62,7 @@ mis-controles/
 ├── src/                    # React + TS + Tailwind (frontend)
 │   ├── components/         # UI pura, sin lógica de negocio
 │   ├── config/             # variables.ts: catálogo de variables clínicas
-│   ├── features/           # una carpeta por dominio: medications, measurements, export
+│   ├── features/           # una carpeta por dominio: medications, measurements, notes, export
 │   ├── lib/                # wrappers tipados de invoke, hooks, utils
 │   ├── i18n/               # i18next (carga locales/es.json y locales/en.json)
 │   ├── types/              # VariableDefinition, CategoryDefinition, tipos IPC
@@ -163,9 +163,15 @@ declarada en la config sin cambiar código Rust.
   componentes.
 - Componentes sin lógica de negocio: reciben props, llaman comandos, muestran estado.
 - Tailwind v4: usar el shorthand de variables CSS para el tema, p.ej.
-  `text-(--color-muted)`, `bg-(--color-surface)`, `border-(--color-border)`.
-  El color principal (azul oscuro) es `--color-primary` (`bg-(--color-primary)`),
-  definido en `src/styles/index.css`.
+  `text-(--color-muted)`, `bg-(--color-surface)`, `border-(--color-border)`,
+  `text-(--color-danger)`, `bg-(--color-success-soft)`. El color principal es
+  `--color-primary` (`bg-(--color-primary)`) con texto
+  `text-(--color-primary-foreground)`; definido en `src/styles/index.css` junto
+  con los overrides de `.dark`. No agregar colores hardcodeados nuevos
+  (`text-slate-*`, `bg-green-50`, etc.): sumar/usar variables semánticas.
+- Tema claro/oscuro en `src/lib/theme.ts` (Zustand + `localStorage`
+  `miscontroles.theme`, agrega `.dark` a `<html>`); usar `ThemeToggle` en
+  cabeceras/Vault. `color-scheme` se setea para inputs nativos.
 
 **Naming:**
 - Tablas y columnas SQLite en `snake_case`.
