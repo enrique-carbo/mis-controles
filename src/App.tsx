@@ -16,6 +16,7 @@ import { ExportReport } from "@/features/export/ExportReport";
 import { BmiCard } from "@/features/measurements/BmiCard";
 import { MembersPanel } from "@/features/members/MembersPanel";
 import { DailyLogger } from "@/features/measurements/DailyLogger";
+import { QuickMoodCard } from "@/features/measurements/QuickMoodCard";
 import { MeasurementHistory } from "@/features/measurements/MeasurementHistory";
 import { MedicationHistory } from "@/features/medications/MedicationHistory";
 import { MedicationLog } from "@/features/medications/MedicationLog";
@@ -211,6 +212,7 @@ function App() {
             {tab === "today" && (
               <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
                 <div className="space-y-4">
+                  <QuickMoodCard readOnly={!canRecord} />
                   <BmiCard session={session} />
                   {isAdmin && (
                     <PatientProfileCard

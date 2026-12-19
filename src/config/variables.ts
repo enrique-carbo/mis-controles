@@ -1,20 +1,25 @@
-import { Activity, Circle, Droplets, HeartPulse, Ruler, Weight, Wind } from "lucide-react";
+import {
+  Activity,
+  Circle,
+  Droplets,
+  Frown,
+  Gauge,
+  HeartPulse,
+  Ruler,
+  Smile,
+  Thermometer,
+  Weight,
+  Wind,
+} from "lucide-react";
 import i18n from "@/i18n";
 import type { CategoryDefinition, VariableDefinition } from "@/types";
 
 export const CATEGORIES = {
-  metabolic: {
-    id: "metabolic",
-    labelKey: "categories.metabolic",
-    descriptionKey: "categories.metabolic",
-    emoji: "🩸",
-    color: "purple",
-  },
-  cardiology: {
-    id: "cardiology",
-    labelKey: "categories.cardiology",
-    descriptionKey: "categories.cardiology",
-    emoji: "❤️",
+  vital_signs: {
+    id: "vital_signs",
+    labelKey: "categories.vital_signs",
+    descriptionKey: "categories.vital_signs",
+    emoji: "🩺",
     color: "red",
   },
   anthropometric: {
@@ -24,12 +29,12 @@ export const CATEGORIES = {
     emoji: "⚖️",
     color: "green",
   },
-  pulmonology: {
-    id: "pulmonology",
-    labelKey: "categories.pulmonology",
-    descriptionKey: "categories.pulmonology",
-    emoji: "🫁",
-    color: "blue",
+  metabolic: {
+    id: "metabolic",
+    labelKey: "categories.metabolic",
+    descriptionKey: "categories.metabolic",
+    emoji: "🩸",
+    color: "purple",
   },
   subjective: {
     id: "subjective",
@@ -46,7 +51,7 @@ export const CLINICAL_VARIABLES: VariableDefinition[] = [
   {
     id: "blood_pressure",
     labelKey: "variables.blood_pressure.label",
-    category: "cardiology",
+    category: "vital_signs",
     inputType: "composite",
     icon: HeartPulse,
     subFields: [
@@ -65,22 +70,40 @@ export const CLINICAL_VARIABLES: VariableDefinition[] = [
     ],
   },
   {
-    id: "glucose",
-    labelKey: "variables.glucose.label",
-    category: "metabolic",
-    inputType: "number",
-    unit: "mg/dL",
-    icon: Droplets,
-    validation: { min: 20, max: 600, step: 1 },
-  },
-  {
     id: "heart_rate",
     labelKey: "variables.heart_rate.label",
-    category: "cardiology",
+    category: "vital_signs",
     inputType: "number",
     unit: "lpm",
     icon: Activity,
     validation: { min: 30, max: 250 },
+  },
+  {
+    id: "respiratory_rate",
+    labelKey: "variables.respiratory_rate.label",
+    category: "vital_signs",
+    inputType: "number",
+    unit: "rpm",
+    icon: Wind,
+    validation: { min: 8, max: 60 },
+  },
+  {
+    id: "temperature",
+    labelKey: "variables.temperature.label",
+    category: "vital_signs",
+    inputType: "number",
+    unit: "°C",
+    icon: Thermometer,
+    validation: { min: 34, max: 43, step: 0.1 },
+  },
+  {
+    id: "oxygen_saturation",
+    labelKey: "variables.oxygen_saturation.label",
+    category: "vital_signs",
+    inputType: "number",
+    unit: "%",
+    icon: Gauge,
+    validation: { min: 50, max: 100, step: 1 },
   },
   {
     id: "weight",
@@ -110,13 +133,31 @@ export const CLINICAL_VARIABLES: VariableDefinition[] = [
     validation: { min: 30, max: 250, step: 0.1 },
   },
   {
-    id: "oxygen_saturation",
-    labelKey: "variables.oxygen_saturation.label",
-    category: "pulmonology",
+    id: "glucose",
+    labelKey: "variables.glucose.label",
+    category: "metabolic",
     inputType: "number",
-    unit: "%",
-    icon: Wind,
-    validation: { min: 50, max: 100, step: 1 },
+    unit: "mg/dL",
+    icon: Droplets,
+    validation: { min: 20, max: 600, step: 1 },
+  },
+  {
+    id: "pain",
+    labelKey: "variables.pain.label",
+    category: "subjective",
+    inputType: "range",
+    unit: "/10",
+    icon: Frown,
+    validation: { min: 1, max: 10, step: 1 },
+  },
+  {
+    id: "mood",
+    labelKey: "variables.mood.label",
+    category: "subjective",
+    inputType: "range",
+    unit: "/5",
+    icon: Smile,
+    validation: { min: 1, max: 5, step: 1 },
   },
 ];
 

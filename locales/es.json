@@ -70,9 +70,7 @@
     "vital_signs": "Signos vitales",
     "metabolic": "Metabólicas",
     "anthropometric": "Antropométricas",
-    "subjective": "Subjetivas",
-    "cardiology": "Cardiología",
-    "pulmonology": "Neumonología"
+    "subjective": "Subjetivas"
   },
   "variables": {
     "blood_pressure": {

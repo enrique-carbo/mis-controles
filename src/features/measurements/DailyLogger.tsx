@@ -213,6 +213,7 @@ export function DailyLogger({ onSubmit, readOnly = false }: DailyLoggerProps) {
                         ? String(values[variable.id])
                         : ""
                     }
+                    aria-label={t(variable.labelKey)}
                     onChange={(e) => setSimpleValue(variable.id, e.target.value)}
                     className="w-full rounded-lg border border-(--color-border) bg-transparent px-3 py-2.5 pr-16"
                   />
@@ -236,6 +237,7 @@ export function DailyLogger({ onSubmit, readOnly = false }: DailyLoggerProps) {
                         ? (values[variable.id] as number)
                         : (variable.validation?.min ?? 0)
                     }
+                    aria-label={t(variable.labelKey)}
                     onChange={(e) => setSimpleValue(variable.id, e.target.value)}
                     className="w-full accent-(--color-primary)"
                   />

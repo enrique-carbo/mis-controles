@@ -157,27 +157,26 @@ Sin tocar componentes, formularios ni lógica de UI.
 ```ts
 // src/config/variables.ts
 export const CATEGORIES = {
-  metabolic: { id: "metabolic", labelKey: "categories.metabolic", emoji: "🩸", /* ... */ },
-  cardiology: { id: "cardiology", labelKey: "categories.cardiology", emoji: "❤️", /* ... */ },
+  vital_signs: { id: "vital_signs", labelKey: "categories.vital_signs", emoji: "🩺", /* ... */ },
   anthropometric: { id: "anthropometric", labelKey: "categories.anthropometric", emoji: "⚖️", /* ... */ },
-  pulmonology: { id: "pulmonology", labelKey: "categories.pulmonology", emoji: "🫁", /* ... */ },
+  metabolic: { id: "metabolic", labelKey: "categories.metabolic", emoji: "🩸", /* ... */ },
   subjective: { id: "subjective", labelKey: "categories.subjective", emoji: "🧠", /* ... */ },
 } as const;
 
 export const CLINICAL_VARIABLES: VariableDefinition[] = [
   {
     id: "glucose",
-    labelKey: "variables.glucose",  // texto en es.json (en.json en Fase 3)
+    labelKey: "variables.glucose.label",
     category: "metabolic",
     inputType: "number",            // "number" | "composite" | "range"
     unit: "mg/dL",
-    icon: CandyOff,
+    icon: Droplets,
     validation: { min: 20, max: 600, step: 1 },
   },
   {
     id: "blood_pressure",
     labelKey: "variables.blood_pressure.label",
-    category: "cardiology",
+    category: "vital_signs",
     inputType: "composite",
     icon: HeartPulse,
     subFields: [
@@ -190,12 +189,15 @@ export const CLINICAL_VARIABLES: VariableDefinition[] = [
 
 Incluye helpers (`getVariableById`, `getCategoryLabel`, `getUniqueCategories`) y
 tipo `VariableDefinition` en `@/types`. Los textos visibles se resuelven con
-i18next a partir de `labelKey` (`es` en el MVP; `en` en Fase 3). El catálogo inicial
-incluye presión arterial, glucemia, frecuencia cardíaca, peso, talla,
-circunferencia de cintura y saturación de oxígeno; nuevas variables se agregan a la
-config sin tocar UI ni Rust. La pantalla de inicio calcula IMC (peso/altura²) e ICA
-(cintura/altura) y muestra referencias orientativas de cintura según el sexo del
-perfil, sin emitir recomendaciones clínicas.
+i18next a partir de `labelKey` (`es` o `en`). El catálogo inicial incluye:
+Signos vitales (presión arterial, frecuencia cardíaca, frecuencia respiratoria,
+temperatura y saturación de oxígeno), Antropométricas (peso, talla, cintura),
+Metabólicas (glucemia) y Subjetivas (dolor 1–10 y ánimo 1–5). El registro rápido
+de ánimo en la pantalla de inicio crea una medición `mood` en un toque (solo
+Admin/Editor). Nuevas variables se agregan a la config sin tocar UI ni Rust.
+La pantalla de inicio calcula IMC (peso/altura²) e ICA (cintura/altura) y muestra
+referencias orientativas de cintura según el sexo del perfil, sin emitir
+recomendaciones clínicas.
 
 **Reparto JS vs Rust:**
 

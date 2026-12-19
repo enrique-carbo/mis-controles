@@ -183,7 +183,11 @@ export function MeasurementHistory() {
                         />
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium">
-                            {measurement.label}
+                            {measurement.labelKey
+                              ? t(measurement.labelKey, {
+                                  defaultValue: measurement.label,
+                                })
+                              : measurement.label}
                           </p>
                           <p className="text-xs text-(--color-muted)">
                             {formatLocalTime(measurement.measuredAt)}
