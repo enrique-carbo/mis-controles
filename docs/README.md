@@ -153,10 +153,13 @@ Requisitos de Android: JDK 17 o 21, Android SDK con Build-Tools y API 36,
 NDK r27, `ANDROID_HOME` y `NDK_HOME` configurados. El plugin de Keystore requiere
 **Android 9+ (minSdk 28)** en el proyecto Android generado.
 
-**Layouts:** mobile-first por defecto (`max-w-md`, bottom nav de 6 tabs) para
-teléfono/tablet; desde `lg` (≥1024 px, desktop) se muestra sidebar de navegación,
-contenido más ancho (`max-w-5xl`) y grillas de dos columnas (Hoy, Informe,
-Historial, listas). Misma app, sin forks por plataforma.
+**Layouts:** mobile-first por defecto (`max-w-md`): barra inferior con 5
+accesos principales (Hoy, Medicamentos, Historial, Medición, Vitales) y
+**navigation drawer** con menú hamburguesa para todas las secciones (incluidas
+Notas e Informe), idioma, tema, versión y bloqueo. Desde `lg` (≥1024 px,
+desktop) se muestra sidebar de navegación fija, contenido más ancho
+(`max-w-5xl`) y grillas de dos columnas (Hoy, Informe, Historial, listas). Misma
+app, sin forks por plataforma.
 
 **CI (GitHub Actions):**
 - **Prerelease/release (`.github/workflows/release.yml`):** se dispara al pushear
