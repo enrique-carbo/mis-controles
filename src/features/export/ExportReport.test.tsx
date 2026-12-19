@@ -73,6 +73,7 @@ describe("ExportReport", () => {
               medications: true,
               adherence: true,
               measurements: true,
+              trends: true,
               notes: true,
             },
           }),
@@ -109,6 +110,30 @@ describe("ExportReport", () => {
         "export_report",
         expect.objectContaining({
           input: expect.objectContaining({ language: "en" }),
+        }),
+      ),
+    );
+  });
+
+  it("permite enviar sin la sección de gráficos de tendencia", async () => {
+    mockAndroid();
+    const user = userEvent.setup();
+
+    render(<ExportReport />);
+    await user.click(
+      screen.getByLabelText("Gráficos de tendencia"),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Generar PDF y Markdown" }),
+    );
+
+    await waitFor(() =>
+      expect(mockInvoke).toHaveBeenCalledWith(
+        "export_report",
+        expect.objectContaining({
+          input: expect.objectContaining({
+            sections: expect.objectContaining({ trends: false }),
+          }),
         }),
       ),
     );

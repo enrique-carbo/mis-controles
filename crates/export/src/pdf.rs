@@ -1,25 +1,28 @@
 //! Renderizador PDF con Typst: plantilla localizada, sin metadatos.
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 
 use chrono::{Datelike, Timelike, Utc};
 use typst::diag::{FileError, FileResult};
 use typst::foundations::{Bytes, Datetime, Smart};
-use typst::syntax::{FileId, Source};
+use typst::syntax::{FileId, RootedPath, Source, VirtualPath, VirtualRoot};
 use typst::text::{Font, FontBook};
 use typst::utils::LazyHash;
 use typst::{Library, LibraryExt, World};
 use typst_layout::PagedDocument;
 use typst_pdf::{PdfOptions, pdf};
 
+use crate::charts::render_trend_svg;
 use crate::i18n::ReportTranslator;
 use crate::model::ReportModel;
-use crate::{ExportError, format_report_date, format_report_datetime};
+use crate::trends::build_trend_series;
+use crate::{ExportError, format_plain_number, format_report_date, format_report_datetime};
 
 const FONT_BYTES: &[u8] = include_bytes!("../assets/LiberationSans-Regular.ttf");
 const FONT_FAMILY: &str = "Liberation Sans";
 
-pub fn render_typst_source(model: &ReportModel) -> String {
+fn build_typst_document(model: &ReportModel) -> (String, Vec<(String, String)>) {
     let tr = ReportTranslator::new(model.language);
     let mut out = String::new();
     out.push_str("#set page(paper: \"a4\", margin: 1.4cm)\n");
@@ -220,11 +223,53 @@ pub fn render_typst_source(model: &ReportModel) -> String {
         }
     }
 
+    let mut charts: Vec<(String, String)> = Vec::new();
+    if model.sections.trends {
+        out.push_str(&format!("#heading[{}]\n", tr.t("report.headings.trends")));
+        let series = build_trend_series(&model.measurements, &tr);
+        if series.is_empty() {
+            out.push_str(&format!("#muted[{}]\n\n", tr.t("report.noTrends")));
+        } else {
+            let mut chart_index = 0usize;
+            for item in &series {
+                if item.points.len() >= 2 {
+                    let filename = format!("chart-{chart_index}.svg");
+                    let svg = render_trend_svg(item, &tr);
+                    out.push_str(&format!("#image(\"{filename}\", width: 100%)\n#v(2pt)\n"));
+                    charts.push((filename, svg));
+                    chart_index += 1;
+                }
+            }
+            for item in series.iter().filter(|item| item.points.len() == 1) {
+                let point = &item.points[0];
+                let unit = item
+                    .unit
+                    .as_deref()
+                    .map(|unit| format!(" {}", escape_typst(unit)))
+                    .unwrap_or_default();
+                out.push_str(&format!(
+                    "- *{}*: {}{} — {}\n",
+                    escape_typst(&item.label),
+                    escape_typst(&format_plain_number(point.value)),
+                    unit,
+                    escape_typst(&format_report_datetime(&point.measured_at))
+                ));
+            }
+            if chart_index > 0 || series.iter().any(|item| item.points.len() == 1) {
+                out.push('\n');
+            }
+        }
+    }
+
     out.push_str(&format!(
         "\n#v(8pt)\n#hr\n#muted[{}]\n",
         tr.t("report.disclaimer")
     ));
-    out
+    (out, charts)
+}
+
+pub fn render_typst_source(model: &ReportModel) -> String {
+    build_typst_document(model).0
 }
 
 fn escape_typst(value: &str) -> String {
@@ -272,20 +317,30 @@ struct TypstWorld {
     main: FileId,
     source: Source,
     fonts: Vec<Font>,
+    files: HashMap<FileId, Bytes>,
 }
 
 impl TypstWorld {
-    fn new(source_text: String) -> Self {
+    fn new(source_text: String, charts: Vec<(String, String)>) -> Self {
         let source = Source::detached(source_text);
         let main = source.id();
         let fonts: Vec<Font> = Font::iter(Bytes::new(FONT_BYTES)).collect();
         let book = FontBook::from_fonts(fonts.iter());
+        let files = charts
+            .into_iter()
+            .map(|(name, svg)| {
+                let path = VirtualPath::new(&name).expect("nombre de gráfico válido");
+                let id = FileId::new(RootedPath::new(VirtualRoot::Project, path));
+                (id, Bytes::new(svg.into_bytes()))
+            })
+            .collect();
         Self {
             library: LazyHash::new(Library::default()),
             book: LazyHash::new(book),
             main,
             source,
             fonts,
+            files,
         }
     }
 }
@@ -314,6 +369,8 @@ impl World for TypstWorld {
     fn file(&self, id: FileId) -> FileResult<Bytes> {
         if id == self.main {
             Ok(Bytes::new(self.source.text().as_bytes().to_vec()))
+        } else if let Some(bytes) = self.files.get(&id) {
+            Ok(bytes.clone())
         } else {
             Err(FileError::NotFound(PathBuf::from("archivo no disponible")))
         }
@@ -340,8 +397,8 @@ pub fn render_pdf(model: &ReportModel) -> Result<Vec<u8>, ExportError> {
     if !model.sections.any() {
         return Err(ExportError::EmptyReport);
     }
-    let source = render_typst_source(model);
-    let world = TypstWorld::new(source);
+    let (source, charts) = build_typst_document(model);
+    let world = TypstWorld::new(source, charts);
     let warned = typst::compile::<PagedDocument>(&world);
     let document = warned.output.map_err(|errors| {
         ExportError::Typst(
@@ -400,6 +457,10 @@ mod tests {
         assert!(en.contains("09\\:00, 21\\:00"));
         assert!(en.contains("Recorded by: Admin"));
         assert!(!en.contains("Presión Arterial"));
+        assert!(es.contains("Tendencias"));
+        assert!(en.contains("Trends"));
+        assert!(en.contains("#image(\"chart-0.svg\", width: 100%)"));
+        assert!(en.contains("#image(\"chart-2.svg\", width: 100%)"));
     }
 
     #[test]
@@ -424,6 +485,7 @@ mod tests {
             medications: false,
             adherence: false,
             measurements: false,
+            trends: false,
             notes: true,
         };
         let source = render_typst_source(&model);
@@ -445,12 +507,35 @@ mod tests {
     }
 
     #[test]
+    fn renders_single_point_trends_as_values_without_charts() {
+        let mut model = sample_model(ReportLanguage::En);
+        model.measurements.truncate(1);
+        let source = render_typst_source(&model);
+        assert!(!source.contains("#image("));
+        assert!(source.contains("Blood Pressure · Systolic"));
+        assert!(source.contains("120"));
+        let pdf = render_pdf(&model).unwrap();
+        assert!(pdf.starts_with(b"%PDF-"));
+    }
+
+    #[test]
+    fn shows_no_trends_message_when_no_measurements_exist() {
+        let mut model = sample_model(ReportLanguage::Es);
+        model.measurements.clear();
+        let source = render_typst_source(&model);
+        assert!(source.contains("Sin datos suficientes para gráficos de tendencia."));
+        assert!(!source.contains("#image("));
+        assert!(render_pdf(&model).is_ok());
+    }
+
+    #[test]
     fn rejects_empty_sections() {
         let mut model = sample_model(ReportLanguage::Es);
         model.sections = ReportSections {
             medications: false,
             adherence: false,
             measurements: false,
+            trends: false,
             notes: false,
         };
         assert!(matches!(render_pdf(&model), Err(ExportError::EmptyReport)));

@@ -1,6 +1,8 @@
 //! Modelo semántico del informe, independiente de la plantilla de salida.
 
-use mc_domain::{AdherenceSummary, DoseSlotStatus, MedicationSchedule, Sex};
+use std::collections::BTreeMap;
+
+use mc_domain::{AdherenceSummary, DoseSlotStatus, MeasurementInputType, MedicationSchedule, Sex};
 
 use crate::i18n::ReportLanguage;
 
@@ -9,12 +11,13 @@ pub struct ReportSections {
     pub medications: bool,
     pub adherence: bool,
     pub measurements: bool,
+    pub trends: bool,
     pub notes: bool,
 }
 
 impl ReportSections {
     pub fn any(&self) -> bool {
-        self.medications || self.adherence || self.measurements || self.notes
+        self.medications || self.adherence || self.measurements || self.trends || self.notes
     }
 }
 
@@ -41,12 +44,31 @@ pub struct ReportDose {
     pub recorded_by: Option<String>,
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct ReportNumericRange {
+    pub min: f64,
+    pub max: f64,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReportMeasurementComponent {
+    pub key: String,
+    pub label_key: String,
+    /// Label del snapshot; fallback si falta la clave i18n.
+    pub label: String,
+    pub unit: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub struct ReportMeasurement {
     pub variable_id: String,
     pub label_key: String,
     /// Label del snapshot; se usa sólo como fallback si falta la clave i18n.
     pub label: String,
+    pub input_type: MeasurementInputType,
+    pub values: BTreeMap<String, f64>,
+    pub components: Vec<ReportMeasurementComponent>,
+    pub validation: Option<ReportNumericRange>,
     pub value: String,
     pub unit: Option<String>,
     /// Fecha/hora local ISO `YYYY-MM-DDTHH:MM`.
@@ -63,7 +85,7 @@ pub struct ReportNote {
     pub recorded_by: Option<String>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct ReportModel {
     pub language: ReportLanguage,
     pub profile_name: String,

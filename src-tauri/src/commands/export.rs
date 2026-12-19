@@ -5,8 +5,8 @@ use chrono::{DateTime, NaiveDate, Utc};
 use chrono_tz::Tz;
 use mc_domain::{AdherenceSummary, EventPayloadData, EventType, Profile, Role, derive_dose_slots};
 use mc_export::{
-    ReportDose, ReportLanguage, ReportMeasurement, ReportMedication, ReportModel, ReportNote,
-    ReportSections, render_markdown, render_pdf,
+    ReportDose, ReportLanguage, ReportMeasurement, ReportMeasurementComponent, ReportMedication,
+    ReportModel, ReportNote, ReportNumericRange, ReportSections, render_markdown, render_pdf,
 };
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, Runtime, State};
@@ -24,6 +24,8 @@ pub struct ExportSectionsInput {
     pub adherence: bool,
     #[serde(default = "default_true")]
     pub measurements: bool,
+    #[serde(default = "default_true")]
+    pub trends: bool,
     #[serde(default = "default_true")]
     pub notes: bool,
 }
@@ -182,6 +184,25 @@ fn build_report_model(
                         variable_id: data.variable_id.clone(),
                         label_key: data.snapshot.label_key.clone(),
                         label: data.snapshot.label.clone(),
+                        input_type: data.snapshot.input_type,
+                        values: data.values.clone(),
+                        components: data
+                            .snapshot
+                            .sub_fields
+                            .iter()
+                            .map(|sub| ReportMeasurementComponent {
+                                key: sub.key.clone(),
+                                label_key: sub.label_key.clone(),
+                                label: sub.label.clone(),
+                                unit: sub.unit.clone(),
+                            })
+                            .collect(),
+                        validation: data.snapshot.validation.as_ref().map(|range| {
+                            ReportNumericRange {
+                                min: range.min,
+                                max: range.max,
+                            }
+                        }),
                         value,
                         unit,
                         measured_at: iso_datetime_local(data.measured_at, profile.timezone),
@@ -297,6 +318,7 @@ pub(crate) async fn export_report_for_session(
         medications: input.sections.medications,
         adherence: input.sections.adherence,
         measurements: input.sections.measurements,
+        trends: input.sections.trends,
         notes: input.sections.notes,
     };
     if !sections.any() {
@@ -365,12 +387,14 @@ mod tests {
         medications: bool,
         adherence: bool,
         measurements: bool,
+        trends: bool,
         notes: bool,
     ) -> ExportSectionsInput {
         ExportSectionsInput {
             medications,
             adherence,
             measurements,
+            trends,
             notes,
         }
     }
@@ -482,8 +506,17 @@ mod tests {
             },
         };
         let measurement_event =
-            Event::measurement(profile.id, member.id, measurement, created_at).unwrap();
+            Event::measurement(profile.id, member.id, measurement.clone(), created_at).unwrap();
         db.insert_event(&measurement_event).await.unwrap();
+
+        let mut second_measurement = measurement;
+        second_measurement.values =
+            BTreeMap::from([("sys".to_string(), 130.0), ("dia".to_string(), 85.0)]);
+        second_measurement.measured_at = Utc.with_ymd_and_hms(2026, 12, 12, 12, 0, 0).unwrap();
+        second_measurement.note = None;
+        let second_event =
+            Event::measurement(profile.id, member.id, second_measurement, created_at).unwrap();
+        db.insert_event(&second_event).await.unwrap();
 
         // Medición fuera del rango solicitado (30/11): no debe aparecer.
         let outside = MeasurementData {
@@ -540,7 +573,7 @@ mod tests {
             input(
                 "2026-12-01",
                 "2026-12-15",
-                sections(true, true, true, true),
+                sections(true, true, true, true, true),
                 "en",
             ),
             out_dir.path(),
@@ -569,6 +602,10 @@ mod tests {
         assert!(md.contains("Taken"));
         assert!(md.contains("Recorded by: Lector"));
         assert!(md.contains("Nota de export"));
+        assert!(md.contains("## Trends"));
+        assert!(md.contains("### Blood Pressure · Systolic (mmHg)"));
+        assert!(md.contains("| Date | Value | Unit |"));
+        assert!(md.contains("| 12/12/2026 09:00 | 130 | mmHg |"));
         // La medición del 30/11 queda fuera del rango 01–15/12.
         assert!(!md.contains("Glucemia"));
         assert!(!md.contains("110"));
@@ -587,7 +624,7 @@ mod tests {
             input(
                 "2026-12-01",
                 "2026-12-15",
-                sections(false, false, false, true),
+                sections(false, false, false, false, true),
                 "es",
             ),
             out_dir.path(),
@@ -600,6 +637,7 @@ mod tests {
         assert!(md.contains("Nota de export"));
         assert!(!md.contains("## Medicación"));
         assert!(!md.contains("## Mediciones"));
+        assert!(!md.contains("## Tendencias"));
         assert!(!md.contains("Enalapril"));
         assert!(std::path::Path::new(&result.pdf.path).exists());
 
@@ -609,7 +647,7 @@ mod tests {
             input(
                 "2026-12-01",
                 "2026-12-15",
-                sections(false, false, true, false),
+                sections(false, false, true, false, false),
                 "es",
             ),
             out_dir_es.path(),
@@ -635,7 +673,7 @@ mod tests {
             input(
                 "2026-12-15",
                 "2026-12-01",
-                sections(true, true, true, true),
+                sections(true, true, true, true, true),
                 "en",
             ),
             out_dir.path(),
@@ -649,7 +687,7 @@ mod tests {
             input(
                 "2026-12-01",
                 "2026-12-15",
-                sections(false, false, false, false),
+                sections(false, false, false, false, false),
                 "en",
             ),
             out_dir.path(),
@@ -663,7 +701,7 @@ mod tests {
             input(
                 "2026-12-01",
                 "2026-12-15",
-                sections(true, true, true, true),
+                sections(true, true, true, true, true),
                 "fr",
             ),
             out_dir.path(),

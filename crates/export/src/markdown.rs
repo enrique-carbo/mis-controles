@@ -2,7 +2,8 @@
 
 use crate::i18n::ReportTranslator;
 use crate::model::ReportModel;
-use crate::{ExportError, format_report_date, format_report_datetime};
+use crate::trends::build_trend_series;
+use crate::{ExportError, format_plain_number, format_report_date, format_report_datetime};
 
 /// Escapa caracteres con significado en Markdown y colapsa saltos de línea para
 /// que una nota o nombre no pueda inyectar títulos, listas, tablas o HTML.
@@ -185,6 +186,57 @@ pub fn render_markdown(model: &ReportModel) -> Result<String, ExportError> {
         }
     }
 
+    if model.sections.trends {
+        out.push_str(&format!("\n## {}\n\n", tr.t("report.headings.trends")));
+        let series = build_trend_series(&model.measurements, &tr);
+        if series.is_empty() {
+            out.push_str(&format!("{}\n", tr.t("report.noTrends")));
+        } else {
+            for item in &series {
+                let mut heading = format!("### {}", escape_markdown(&item.label));
+                if let Some(unit) = item.unit.as_deref().filter(|unit| !unit.trim().is_empty()) {
+                    heading.push_str(&format!(" ({})", escape_markdown(unit)));
+                }
+                out.push_str(&heading);
+                out.push_str("\n\n");
+                out.push_str(&format!(
+                    "**{}:** {} · **{}:** {} · **{}:** {} · **{}:** {} · **{}:** {}\n\n",
+                    tr.t("report.stats.min"),
+                    format_plain_number(item.min),
+                    tr.t("report.stats.max"),
+                    format_plain_number(item.max),
+                    tr.t("report.stats.latest"),
+                    format_plain_number(item.latest),
+                    tr.t("report.stats.average"),
+                    format_plain_number(item.average),
+                    tr.t("report.stats.points"),
+                    item.total_points
+                ));
+                out.push_str(&format!(
+                    "| {} | {} | {} |\n| --- | ---: | --- |\n",
+                    tr.t("report.date"),
+                    tr.t("report.value"),
+                    tr.t("report.unit")
+                ));
+                let unit_cell = item
+                    .unit
+                    .as_deref()
+                    .filter(|unit| !unit.trim().is_empty())
+                    .map(escape_markdown)
+                    .unwrap_or_else(|| "—".to_string());
+                for point in &item.points {
+                    out.push_str(&format!(
+                        "| {} | {} | {} |\n",
+                        format_report_datetime(&point.measured_at),
+                        format_plain_number(point.value),
+                        unit_cell
+                    ));
+                }
+                out.push('\n');
+            }
+        }
+    }
+
     if model.sections.notes {
         out.push_str(&format!("\n## {}\n\n", tr.t("report.headings.notes")));
         if model.notes.is_empty() {
@@ -267,6 +319,7 @@ mod tests {
             medications: false,
             adherence: false,
             measurements: false,
+            trends: false,
             notes: true,
         };
         let md = render_markdown(&model).unwrap();
@@ -280,12 +333,38 @@ mod tests {
     }
 
     #[test]
+    fn renders_trend_tables_without_images_or_graphics() {
+        let es = render_markdown(&sample_model(ReportLanguage::Es)).unwrap();
+        assert!(es.contains("## Tendencias"));
+        assert!(es.contains("### Presión Arterial · Sistólica (mmHg)"));
+        assert!(es.contains("### Presión Arterial · Diastólica (mmHg)"));
+        assert!(es.contains("### Dolor (/10)"));
+        assert!(es.contains("| Fecha | Valor | Unidad |"));
+        assert!(es.contains("| 10/12/2026 09:05 | 120 | mmHg |"));
+        assert!(es.contains("| 13/12/2026 10:00 | 5 | /10 |"));
+        assert!(es.contains("Promedio"));
+
+        let en = render_markdown(&sample_model(ReportLanguage::En)).unwrap();
+        assert!(en.contains("## Trends"));
+        assert!(en.contains("### Blood Pressure · Systolic (mmHg)"));
+        assert!(en.contains("| Date | Value | Unit |"));
+        assert!(en.contains("Average"));
+
+        for markdown in [es, en] {
+            assert!(!markdown.contains("!["));
+            assert!(!markdown.contains("<svg"));
+            assert!(!markdown.contains("data:image"));
+        }
+    }
+
+    #[test]
     fn rejects_a_report_without_sections() {
         let mut model = sample_model(ReportLanguage::Es);
         model.sections = ReportSections {
             medications: false,
             adherence: false,
             measurements: false,
+            trends: false,
             notes: false,
         };
         assert!(matches!(

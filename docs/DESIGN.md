@@ -380,8 +380,15 @@ MdRenderer   PdfRenderer (Typst embebido)
   tablas/listas y sin gráficos embebidos. Se comparte como archivo
   `text/markdown` por share sheet o se abre como texto.
 - **Selectivo:** el paciente elige perfil, rango de fechas y secciones
-  (medicación, tomas/adherencia, mediciones, notas; tendencias en Etapa 4). No se
+  (medicación, tomas/adherencia, mediciones, gráficos de tendencia, notas). No se
   exporta el vault entero.
+- **Gráficos de tendencia (solo PDF):** series derivadas de las mediciones por
+  variable/componente (presión: sistólica/diastólica), ordenadas y acotadas
+  (máx. 10 series × 24 puntos por downsampling). SVG generado en Rust sin
+  librerías externas con ejes, línea, puntos, mín/máx/último/promedio y unidad;
+  rango fijo por validación en dolor/ánimo; sin bandas clínicas ni
+  recomendaciones. Markdown incluye la misma información como tablas y resumen
+  numérico, nunca imágenes.
 - **Idioma del informe** independiente del idioma de la UI (`es | en`), resuelto
   con catálogo compartido entre frontend y `mc-export`; fallback a español y al
   label guardado en el snapshot (ver ADR-0010).
@@ -392,8 +399,8 @@ MdRenderer   PdfRenderer (Typst embebido)
   (Markdown y Typst). Un `#` o `*` en una nota rompe el documento si no se escapa.
 - **Aceptación del PDF MVP:** 1–2 páginas por defecto, legible y escaneable en 30
   segundos, secciones con jerarquía clara, fuentes embebidas con acentos y signos
-  del español, sin metadatos. Los gráficos de tendencia (solo PDF, sin librerías
-  externas) se agregan en la Etapa 4 de Fase 3.
+  del español, sin metadatos. Los gráficos de tendencia son vectoriales, solo
+  aparecen en PDF y se pagan si hay series con ≥2 puntos.
 - **No FHIR/JSON** en el MVP. PDF y Markdown cubren al médico que imprime, lee o
   edita.
 

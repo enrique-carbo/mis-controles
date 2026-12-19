@@ -399,9 +399,13 @@
       "min": "Mín",
       "max": "Máx",
       "latest": "Último",
-      "points": "Registros"
+      "points": "Registros",
+      "average": "Promedio"
     },
-    "disclaimer": "Documento generado localmente por MisControles. No constituye un dispositivo médico ni una recomendación clínica."
+    "disclaimer": "Documento generado localmente por MisControles. No constituye un dispositivo médico ni una recomendación clínica.",
+    "date": "Fecha",
+    "value": "Valor",
+    "unit": "Unidad"
   },
   "errors": {
     "unexpected": "Ocurrió un error inesperado.",

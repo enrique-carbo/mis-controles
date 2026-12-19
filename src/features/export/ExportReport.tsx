@@ -23,6 +23,7 @@ const SECTION_KEYS: Array<{
   { key: "medications", labelKey: "export.medications" },
   { key: "adherence", labelKey: "export.adherence" },
   { key: "measurements", labelKey: "export.measurements" },
+  { key: "trends", labelKey: "export.trends" },
   { key: "notes", labelKey: "export.notes" },
 ];
 
@@ -41,6 +42,7 @@ export function ExportReport() {
     medications: true,
     adherence: true,
     measurements: true,
+    trends: true,
     notes: true,
   });
   const [busy, setBusy] = useState(false);

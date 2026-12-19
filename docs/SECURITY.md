@@ -64,8 +64,9 @@ protege la implementación actual y lo que no. Las decisiones puntuales están e
   autoría sale del `member_id` de la sesión. Revocar elimina el envelope y
   conserva el registro para autoría histórica. La DEK no rota al revocar.
 - **Export:** el PDF y el Markdown se generan localmente con el catálogo de
-  traducciones compartido; no se suben a ningún servicio y su contenido es texto
-  plano.
+  traducciones compartido; los gráficos de tendencia son SVG generados en Rust y
+  embebidos en Typst sin librerías externas. No se sube nada a ningún servicio y
+  el contenido exportado es texto plano.
 
 ### Qué NO protege
 

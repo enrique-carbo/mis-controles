@@ -1,14 +1,64 @@
 //! Datos de ejemplo compartidos por los tests de los renderizadores.
 
+use std::collections::BTreeMap;
+
 use chrono::NaiveTime;
-use mc_domain::{AdherenceSummary, DoseSlotStatus, MedicationSchedule, ScheduledDose, Sex};
+use mc_domain::{
+    AdherenceSummary, DoseSlotStatus, MeasurementInputType, MedicationSchedule, ScheduledDose, Sex,
+};
 
 use crate::{
-    ReportDose, ReportLanguage, ReportMeasurement, ReportMedication, ReportModel, ReportNote,
-    ReportSections,
+    ReportDose, ReportLanguage, ReportMeasurement, ReportMeasurementComponent, ReportMedication,
+    ReportModel, ReportNote, ReportNumericRange, ReportSections,
 };
 
 pub fn sample_model(language: ReportLanguage) -> ReportModel {
+    let bp_components = vec![
+        ReportMeasurementComponent {
+            key: "sys".into(),
+            label_key: "variables.blood_pressure.sys".into(),
+            label: "Sistólica".into(),
+            unit: Some("mmHg".into()),
+        },
+        ReportMeasurementComponent {
+            key: "dia".into(),
+            label_key: "variables.blood_pressure.dia".into(),
+            label: "Diastólica".into(),
+            unit: Some("mmHg".into()),
+        },
+    ];
+    let bp = |sys: f64, dia: f64, measured_at: &str, note: Option<&str>| ReportMeasurement {
+        variable_id: "blood_pressure".into(),
+        label_key: "variables.blood_pressure.label".into(),
+        label: "Presión Arterial".into(),
+        input_type: MeasurementInputType::Composite,
+        values: BTreeMap::from([("sys".to_string(), sys), ("dia".to_string(), dia)]),
+        components: bp_components.clone(),
+        validation: None,
+        value: format!("{}/{dia}", sys as i64),
+        unit: Some("mmHg".into()),
+        measured_at: measured_at.into(),
+        note: note.map(str::to_string),
+        recorded_by: Some("Admin".into()),
+    };
+    let pain = |value: f64, measured_at: &str| ReportMeasurement {
+        variable_id: "pain".into(),
+        label_key: "variables.pain.label".into(),
+        label: "Dolor".into(),
+        input_type: MeasurementInputType::Range,
+        values: BTreeMap::from([("value".to_string(), value)]),
+        components: vec![],
+        validation: Some(ReportNumericRange {
+            min: 1.0,
+            max: 10.0,
+        }),
+        value: format!("{value:.0}"),
+        unit: Some("/10".into()),
+        measured_at: measured_at.into(),
+        note: None,
+        recorded_by: Some("Admin".into()),
+    };
+
     ReportModel {
         language,
         profile_name: "Paciente #1 *prueba*".into(),
@@ -20,6 +70,7 @@ pub fn sample_model(language: ReportLanguage) -> ReportModel {
             medications: true,
             adherence: true,
             measurements: true,
+            trends: true,
             notes: true,
         },
         medications: vec![ReportMedication {
@@ -56,16 +107,17 @@ pub fn sample_model(language: ReportLanguage) -> ReportModel {
             omitted: 0,
             pending: 0,
         },
-        measurements: vec![ReportMeasurement {
-            variable_id: "blood_pressure".into(),
-            label_key: "variables.blood_pressure.label".into(),
-            label: "Presión Arterial".into(),
-            value: "120/80".into(),
-            unit: Some("mmHg".into()),
-            measured_at: "2026-12-10T09:05".into(),
-            note: Some("Con *símbolos* # y _guiones_ [x] | `código` > cita \\ barra".into()),
-            recorded_by: Some("Admin".into()),
-        }],
+        measurements: vec![
+            bp(
+                120.0,
+                80.0,
+                "2026-12-10T09:05",
+                Some("Con *símbolos* # y _guiones_ [x] | `código` > cita \\ barra"),
+            ),
+            pain(7.0, "2026-12-11T10:00"),
+            bp(130.0, 85.0, "2026-12-12T09:00", None),
+            pain(5.0, "2026-12-13T10:00"),
+        ],
         notes: vec![ReportNote {
             created_at: "2026-12-10T09:10".into(),
             text: "Nota con $ y [corchetes]\nsegunda línea".into(),

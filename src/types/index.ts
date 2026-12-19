@@ -233,6 +233,7 @@ export interface ExportReportSections {
   medications: boolean;
   adherence: boolean;
   measurements: boolean;
+  trends: boolean;
   notes: boolean;
 }
 

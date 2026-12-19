@@ -399,9 +399,13 @@
       "min": "Min",
       "max": "Max",
       "latest": "Latest",
-      "points": "Records"
+      "points": "Records",
+      "average": "Average"
     },
-    "disclaimer": "Document generated locally by MisControles. It is not a medical device or clinical recommendation."
+    "disclaimer": "Document generated locally by MisControles. It is not a medical device or clinical recommendation.",
+    "date": "Date",
+    "value": "Value",
+    "unit": "Unit"
   },
   "errors": {
     "unexpected": "An unexpected error occurred.",
