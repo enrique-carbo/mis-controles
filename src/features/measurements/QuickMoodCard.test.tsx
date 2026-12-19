@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { invoke } from "@tauri-apps/api/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { todayLocalISO } from "@/lib/date";
 import { QuickMoodCard } from "./QuickMoodCard";
 
 vi.mock("@tauri-apps/api/core", () => ({
@@ -15,13 +16,26 @@ describe("QuickMoodCard", () => {
     mockInvoke.mockReset();
   });
 
-  it("registra el ánimo elegido en un toque con su snapshot", async () => {
-    mockInvoke.mockResolvedValue({ created: 1 });
+  it("registra el ánimo una sola vez al día y luego desaparece", async () => {
     const user = userEvent.setup();
+    mockInvoke.mockImplementation(async (command: string) => {
+      if (command === "list_measurements") return [];
+      if (command === "log_measurements") return { created: 1 };
+      throw new Error(`comando inesperado: ${command}`);
+    });
 
     render(<QuickMoodCard />);
 
-    expect(screen.getByText("Registro rápido de ánimo")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Registro rápido de ánimo"),
+    ).toBeInTheDocument();
+    const today = todayLocalISO();
+    expect(mockInvoke).toHaveBeenCalledWith("list_measurements", {
+      from: today,
+      to: today,
+      variableId: "mood",
+    });
+
     await user.click(screen.getByRole("button", { name: "Ánimo 4 de 5" }));
 
     await waitFor(() =>
@@ -44,16 +58,50 @@ describe("QuickMoodCard", () => {
         }),
       }),
     );
-    expect(await screen.findByText("Ánimo registrado.")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.queryByText("Registro rápido de ánimo"),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it("no se muestra si el ánimo de hoy ya fue registrado", async () => {
+    mockInvoke.mockImplementation(async (command: string) => {
+      if (command === "list_measurements") {
+        return [{ eventId: "evt-mood", variableId: "mood" }];
+      }
+      throw new Error(`comando inesperado: ${command}`);
+    });
+
+    render(<QuickMoodCard />);
+
+    await waitFor(() =>
+      expect(mockInvoke).toHaveBeenCalledWith("list_measurements", {
+        from: todayLocalISO(),
+        to: todayLocalISO(),
+        variableId: "mood",
+      }),
+    );
+    expect(
+      screen.queryByText("Registro rápido de ánimo"),
+    ).not.toBeInTheDocument();
+    expect(mockInvoke).not.toHaveBeenCalledWith(
+      "log_measurements",
+      expect.anything(),
+    );
   });
 
   it("deshabilita el registro en modo solo lectura", async () => {
     const user = userEvent.setup();
+    mockInvoke.mockImplementation(async (command: string) => {
+      if (command === "list_measurements") return [];
+      throw new Error(`comando inesperado: ${command}`);
+    });
 
     render(<QuickMoodCard readOnly />);
 
     expect(
-      screen.getByText(
+      await screen.findByText(
         "Solo lectura: tu rol no permite registrar ánimo.",
       ),
     ).toBeInTheDocument();
@@ -63,6 +111,9 @@ describe("QuickMoodCard", () => {
       ).toBeDisabled();
     }
     await user.click(screen.getByRole("button", { name: "Ánimo 3 de 5" }));
-    expect(mockInvoke).not.toHaveBeenCalled();
+    expect(mockInvoke).not.toHaveBeenCalledWith(
+      "log_measurements",
+      expect.anything(),
+    );
   });
 });

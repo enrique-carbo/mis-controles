@@ -55,6 +55,7 @@ mis-controles/
 │   ├── SKILL.md
 │   ├── SECURITY.md         # modelo de amenazas y garantías
 │   ├── AGENTS.md           # pendiente (opcional, apunta a SKILL.md)
+│   ├── releases/           # notas de cada release (<tag>.md) + TEMPLATE.md
 │   └── adr/                # ADR-0001 a ADR-0010
 ├── LICENSE                 # GNU AGPL-3.0-or-later
 ├── locales/                # catálogo compartido UI + export (es.json, en.json)
@@ -243,6 +244,22 @@ declarada en la config sin cambiar código Rust.
   hace falta cobertura alta; sí cubrir el loop de adherencia y los flujos críticos.
 - **Android:** validar en dispositivo real, no solo emulador. Especialmente Keystore,
   notificaciones y share sheet.
+
+## Release notes y tags
+
+- **Obligatorio:** cada tag `v*` debe tener `docs/releases/<tag>.md` creado a
+  partir de `docs/releases/TEMPLATE.md`, con todas las secciones completas.
+- **Siempre la misma estructura:** estado (prerelease/release), novedades,
+  requisitos e instalación (Android/Linux/Windows), verificación de
+  `SHA256SUMS.txt`, advertencias, reportar problemas y licencia. No omitir
+  secciones ni dejarlas vacías.
+- Dejar `{{TAG}}`, `{{SHA}}` y `{{ESTADO}}`: el workflow `release.yml` los
+  reemplaza. Cualquier otro `{{...}}` debe completarse antes del tag.
+- Commitear las notas **antes** de pushear el tag. El workflow falla si falta
+  `docs/releases/<tag>.md` o si quedan placeholders `{{...}}`.
+- El workflow aplana los assets, genera `SHA256SUMS.txt` con nombres planos y
+  crea/actualiza el GitHub Release (`--prerelease` si el tag tiene `-`; fuerza
+  `--draft=false` al actualizar uno existente).
 
 ## Al trabajar en una tarea
 

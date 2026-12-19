@@ -194,12 +194,14 @@ jobs:
           if-no-files-found: error
 
   release:
-    name: Publish GitHub prerelease
+    name: Publish GitHub release
     needs: [android, linux, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           path: release-assets
@@ -232,7 +234,7 @@ jobs:
           echo "Archivos del release:"
           find . -maxdepth 1 -type f -print | sort
 
-      - name: Create or update prerelease
+      - name: Create or update release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -242,72 +244,48 @@ jobs:
           set -e
           mapfile -t ASSETS < <(find release-flat -type f | sort)
           printf 'Asset: %s\n' "${ASSETS[@]}"
+
+          NOTES_SOURCE="docs/releases/$TAG.md"
+          if [ ! -f "$NOTES_SOURCE" ]; then
+            echo "::error::Falta $NOTES_SOURCE; creá las release notes del tag desde docs/releases/TEMPLATE.md" >&2
+            exit 1
+          fi
+
+          if [[ "$TAG" == *-* ]]; then
+            ESTADO="⚠️ Prerelease"
+            TITLE="MisControles $TAG (prerelease)"
+            PRERELEASE_FLAGS=(--prerelease)
+            EDIT_PRERELEASE="--prerelease=true"
+          else
+            ESTADO="Release"
+            TITLE="MisControles $TAG"
+            PRERELEASE_FLAGS=()
+            EDIT_PRERELEASE="--prerelease=false"
+          fi
+
           NOTES="$(mktemp)"
-          cat > "$NOTES" <<EOF
-          ## ⚠️ Prerelease
+          sed \
+            -e "s/{{TAG}}/$TAG/g" \
+            -e "s/{{SHA}}/$SHA/g" \
+            -e "s/{{ESTADO}}/$ESTADO/g" \
+            "$NOTES_SOURCE" > "$NOTES"
+          if grep -q '{{' "$NOTES"; then
+            echo "::error::Quedan placeholders sin completar en $NOTES_SOURCE" >&2
+            grep -n '{{' "$NOTES" >&2 || true
+            exit 1
+          fi
 
-          Primera alpha pública de MisControles (\`$TAG\`, commit \`$SHA\`).
-          No usar como única copia de datos clínicos: hacé backups periódicos y probala
-          con datos de prueba antes de cargar información real. Sync automático e
-          institución todavía no están implementados.
-
-          ## Novedades
-
-          - Vault local cifrado con SQLCipher, PIN por miembro (Argon2id), frase de
-            recuperación BIP-39 y desbloqueo biométrico con Android Keystore.
-          - Miembros Admin/Editor/Viewer con autoría por miembro, revocación, backups
-            \`.zip\` v2 y rate limiting de PIN.
-          - Medicación con pautas diarias, semanales o cada N días, revisiones con
-            vigencia y registro de tomas en dos toques.
-          - Signos vitales (presión, frecuencia cardíaca, frecuencia respiratoria,
-            temperatura, saturación de oxígeno), antropometría (peso, talla, cintura,
-            IMC e ICA), glucemia, dolor 1–10 y ánimo 1–5 con registro rápido.
-          - Interfaz e informe completos en español e inglés.
-          - Export en PDF y Markdown en una sola operación, con secciones seleccionables
-            e idioma del informe independiente de la UI. Los gráficos de tendencia
-            vectoriales aparecen solo en el PDF.
-
-          ## Requisitos e instalación
-
-          - **Android 9+ (API 28), arm64:** instalar \`app-arm64-release.apk\`
-            (habilitar instalación desde fuentes desconocidas).
-          - **Linux x64:** \`.deb\` con \`sudo apt install ./MisControles_0.1.0_amd64.deb\`,
-            o \`.AppImage\` con \`chmod +x\` y ejecución directa. Requiere WebKitGTK 4.1.
-          - **Windows 10/11 x64:** instalador \`.msi\` o \`.exe\` (NSIS). Al no estar firmado
-            con un certificado de código de Windows, SmartScreen puede mostrar una
-            advertencia.
-
-          ## Verificación
-
-          Los hashes SHA-256 de todos los archivos están en \`SHA256SUMS.txt\`.
-          En Linux/macOS podés verificar con \`sha256sum\`; en Windows con
-          \`Get-FileHash <archivo> -Algorithm SHA256\`.
-
-          ## Advertencias
-
-          - Los informes PDF y Markdown se guardan **sin cifrar**; compartilos solo por
-            canales seguros.
-          - La app no es un dispositivo médico ni brinda recomendaciones clínicas.
-          - La rotación de DEK al revocar un miembro está diferida fuera del MVP.
-          - La pantalla dedicada de notas clínicas y las fases 4/5 están pendientes.
-
-          ## Reportar problemas
-
-          Issues: https://github.com/enrique-carbo/mis-controles/issues
-
-          Código y licencia: GNU AGPL-3.0-or-later.
-          EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
             gh release edit "$TAG" \
               --draft=false \
-              --prerelease \
-              --title "MisControles $TAG (prerelease)" \
+              "$EDIT_PRERELEASE" \
+              --title "$TITLE" \
               --notes-file "$NOTES"
           else
             gh release create "$TAG" "${ASSETS[@]}" \
               --verify-tag \
-              --prerelease \
-              --title "MisControles $TAG (prerelease)" \
+              "${PRERELEASE_FLAGS[@]}" \
+              --title "$TITLE" \
               --notes-file "$NOTES"
           fi

@@ -194,7 +194,8 @@ Signos vitales (presión arterial, frecuencia cardíaca, frecuencia respiratoria
 temperatura y saturación de oxígeno), Antropométricas (peso, talla, cintura),
 Metabólicas (glucemia) y Subjetivas (dolor 1–10 y ánimo 1–5). El registro rápido
 de ánimo en la pantalla de inicio crea una medición `mood` en un toque (solo
-Admin/Editor). Nuevas variables se agregan a la config sin tocar UI ni Rust.
+Admin/Editor), permite un solo registro por día local y después se oculta de
+Inicio hasta el día siguiente; la medición queda en el historial y el informe. Nuevas variables se agregan a la config sin tocar UI ni Rust.
 La pantalla de inicio calcula IMC (peso/altura²) e ICA (cintura/altura) y muestra
 referencias orientativas de cintura según el sexo del perfil, sin emitir
 recomendaciones clínicas.

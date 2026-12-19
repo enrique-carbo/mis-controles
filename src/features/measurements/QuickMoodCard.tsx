@@ -1,8 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Smile } from "lucide-react";
 import { getVariableById } from "@/config/variables";
-import { commandErrorMessage, logMeasurements } from "@/lib/commands";
+import {
+  commandErrorMessage,
+  listMeasurements,
+  logMeasurements,
+} from "@/lib/commands";
+import { todayLocalISO } from "@/lib/date";
 import { buildMeasurementSnapshot } from "./snapshot";
 
 interface QuickMoodCardProps {
@@ -21,11 +26,43 @@ const MOOD_VALUES = [1, 2, 3, 4, 5];
 
 export function QuickMoodCard({ readOnly = false }: QuickMoodCardProps) {
   const { t } = useTranslation();
+  const [today, setToday] = useState(todayLocalISO);
+  const [checkedDate, setCheckedDate] = useState<string | null>(null);
+  const [recordedDate, setRecordedDate] = useState<string | null>(null);
   const [busyValue, setBusyValue] = useState<number | null>(null);
   const [status, setStatus] = useState<{
     kind: "success" | "error";
     text: string;
   } | null>(null);
+
+  // La fecha local se actualiza sola para que la tarjeta vuelva al día siguiente.
+  useEffect(() => {
+    const timer = window.setInterval(() => setToday(todayLocalISO()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setCheckedDate(null);
+    setRecordedDate(null);
+    setStatus(null);
+    void (async () => {
+      try {
+        const existing = await listMeasurements(today, today, "mood");
+        if (cancelled) return;
+        setRecordedDate(existing.length > 0 ? today : null);
+      } catch (err) {
+        if (!cancelled) {
+          setStatus({ kind: "error", text: commandErrorMessage(err) });
+        }
+      } finally {
+        if (!cancelled) setCheckedDate(today);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [today]);
 
   const handleRecord = async (value: number) => {
     if (readOnly) return;
@@ -44,13 +81,19 @@ export function QuickMoodCard({ readOnly = false }: QuickMoodCardProps) {
           },
         ],
       });
-      setStatus({ kind: "success", text: t("mood.saved") });
+      setRecordedDate(today);
+      setCheckedDate(today);
     } catch (err) {
       setStatus({ kind: "error", text: commandErrorMessage(err) });
     } finally {
       setBusyValue(null);
     }
   };
+
+  // No se muestra hasta verificar si ya hay ánimo registrado hoy.
+  if (checkedDate !== today || recordedDate === today) {
+    return null;
+  }
 
   return (
     <section className="space-y-3 rounded-2xl border border-(--color-border) bg-(--color-surface) p-4">

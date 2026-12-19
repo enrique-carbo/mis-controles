@@ -38,7 +38,9 @@ de memoria, anota en papel y coordina con el resto de la familia por mensajería
   cardíaca, frecuencia respiratoria, temperatura, saturación de oxígeno, peso,
   talla, circunferencia de cintura, glucemia, dolor (1–10) y ánimo (1–5), con
   historial por mes/variable, IMC e índice cintura-altura (ICA) en el inicio y
-  registro rápido de ánimo en un toque.
+  registro rápido de ánimo en un toque, una sola vez por día local: al
+  completarlo desaparece de Inicio hasta el día siguiente y queda como medición
+  `mood` en el historial/informe.
 - **i18n completo ES/EN:** toda la UI y el informe se traducen; selector de
   idioma persistido como preferencia no sensible (`miscontroles.language`).
 - **Export para el médico:** PDF y Markdown generados en una sola operación,
@@ -150,7 +152,16 @@ Historial, listas). Misma app, sin forks por plataforma.
 - **Prerelease/release (`.github/workflows/release.yml`):** se dispara al pushear
   un tag `v*`; compila en paralelo el APK release Android firmado, los bundles
   Linux (`.deb` + `.AppImage`) y los instaladores Windows (`.msi` + NSIS `.exe`),
-  genera `SHA256SUMS.txt` y crea un **GitHub Pre-release** con todos los assets.
+  aplana los assets, genera `SHA256SUMS.txt` y crea/actualiza el **GitHub
+  Release** (marcado como prerelease si el tag contiene `-`) con todos los assets.
+
+**Release notes (obligatorio, siempre con la misma estructura):** antes de
+pushear un tag `v*`, crear `docs/releases/<tag>.md` copiando
+[`docs/releases/TEMPLATE.md`](./releases/TEMPLATE.md), completar todas las
+secciones y commitearlo. El workflow reemplaza `{{TAG}}`, `{{SHA}}` y
+`{{ESTADO}}`, y **falla** si falta el archivo o quedan placeholders `{{...}}`.
+Ver el ejemplo publicado en
+[`docs/releases/v0.1.0-alpha.1.md`](./releases/v0.1.0-alpha.1.md).
 - **CI manual (`.github/workflows/ci.yml`):** se dispara manualmente
   (Actions → CI → **Run workflow**) para desarrollo, sin crear release:
   - Desktop: `pnpm test`, `pnpm build`, tests Rust, `cargo check` y build Tauri debug.
@@ -204,6 +215,7 @@ Toda la documentación vive en `docs/`:
 - [ROADMAP.md](./ROADMAP.md) — fases y criterios de salida
 - [SECURITY.md](./SECURITY.md) — modelo de amenazas, garantías y límites
 - [docs/adr/](./adr/) — decisiones de arquitectura (ADR-0001 a ADR-0010)
+- [docs/releases/](./releases/) — plantilla y notas de cada release (`<tag>.md`)
 - [LICENSE](../LICENSE) — licencia del proyecto en la raíz del repo
 
 Pendiente de redactar: `AGENTS.md` (opcional, puede apuntar a `SKILL.md`).
