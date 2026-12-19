@@ -183,8 +183,14 @@ requiere confirmación explícita.
 
 ## Riesgos residuales y pendientes
 
-- **Rotación de DEK:** al revocar un miembro se borra su envelope pero la DEK no
-  cambia; si se extrajo antes, sigue siendo válida hasta rotar.
+- **Rotación de DEK (diferida fuera del MVP):** al revocar un miembro se borra su
+  envelope pero la DEK no cambia. Si el miembro revocado ya extrajo la DEK o
+  conserva un backup `.zip` anterior, puede seguir descifrando la base actual y
+  las futuras (los backups viejos no se pueden invalidar igualmente). Mitigaciones
+  operativas del MVP: revocar el acceso, resetear PINs de miembros y regenerar la
+  frase BIP-39; en institución, wipe/re-provisión del dispositivo. La rotación
+  completa (rekey SQLCipher + re-envoltura de miembros activos + nueva frase +
+  reset de Keystore) queda como opción futura si el modelo de amenazas lo exige.
 - **PIN de 6 dígitos:** el rate limiting protege la app pero no ataques offline
   sobre un envelope extraído; impulsar PIN más largo o frase.
 - **Integridad de pautas:** las ediciones rigen desde la fecha de edición

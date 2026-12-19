@@ -56,7 +56,10 @@ integridad del historial de dosis esperadas) y rate limiting de PIN con backoff
 persistido. Pendiente: prueba completa de relevo entre dos editores y del flujo
 biométrico `any_member`.
 
-**Pendiente técnico de seguridad:** rotación de DEK al revocar un miembro.
+**Decisión (MVP):** la rotación de DEK al revocar un miembro queda **diferida
+fuera del MVP** por costo/complejidad (recifrado completo, re-envoltura de PINs
+de otros miembros, nueva frase BIP-39 y reset del Keystore). Revocar borra el
+envelope e impide el ingreso; mitigaciones operativas y límites en `SECURITY.md`.
 
 **Salida:** dos cuidadores se relevan sin pisarse; el registro muestra quién hizo qué.
 
