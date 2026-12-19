@@ -1,11 +1,9 @@
 name: CI
 
 on:
-  # No corre en cada commit: se dispara manualmente o al publicar un tag v*
+  # No corre en cada commit: se dispara manualmente para desarrollo.
+  # Los tags v* los maneja release.yml (prerelease con assets).
   workflow_dispatch:
-  push:
-    tags:
-      - "v*"
 
 jobs:
   desktop:

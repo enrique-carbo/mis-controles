@@ -146,17 +146,22 @@ teléfono/tablet; desde `lg` (≥1024 px, desktop) se muestra sidebar de navegac
 contenido más ancho (`max-w-5xl`) y grillas de dos columnas (Hoy, Informe,
 Historial, listas). Misma app, sin forks por plataforma.
 
-**CI (GitHub Actions):** `.github/workflows/ci.yml` no corre en cada commit; se
-dispara manualmente (Actions → CI → **Run workflow**) o al pushear un tag `v*`:
-- Desktop: `pnpm test`, `pnpm build`, tests Rust, `cargo check` y build Tauri debug.
-- Android: instala SDK/NDK, inicializa el proyecto (`tauri android init`),
-  regenera los iconos dentro de `gen/android/app/src/main/res` con
-  `pnpm tauri icon assets/icon-manifest.json` (si se corren antes del `init`, el
-  APK usa el icono por defecto de Tauri) y compila:
-  - `miscontroles-android-debug-apk` (debug, pesado, para desarrollo).
-  - `miscontroles-android-release-apk` (release arm64, firmado en CI).
-- **Desktop builds (`.github/workflows/desktop.yml`):** mismo disparador manual
-  o tag `v*`; compila y sube artifacts:
+**CI (GitHub Actions):**
+- **Prerelease/release (`.github/workflows/release.yml`):** se dispara al pushear
+  un tag `v*`; compila en paralelo el APK release Android firmado, los bundles
+  Linux (`.deb` + `.AppImage`) y los instaladores Windows (`.msi` + NSIS `.exe`),
+  genera `SHA256SUMS.txt` y crea un **GitHub Pre-release** con todos los assets.
+- **CI manual (`.github/workflows/ci.yml`):** se dispara manualmente
+  (Actions → CI → **Run workflow**) para desarrollo, sin crear release:
+  - Desktop: `pnpm test`, `pnpm build`, tests Rust, `cargo check` y build Tauri debug.
+  - Android: instala SDK/NDK, inicializa el proyecto (`tauri android init`),
+    regenera los iconos dentro de `gen/android/app/src/main/res` con
+    `pnpm tauri icon assets/icon-manifest.json` (si se corren antes del `init`, el
+    APK usa el icono por defecto de Tauri) y compila:
+    - `miscontroles-android-debug-apk` (debug, pesado, para desarrollo).
+    - `miscontroles-android-release-apk` (release arm64, firmado en CI).
+- **Desktop builds manual (`.github/workflows/desktop.yml`):** disparador manual;
+  compila y sube artifacts:
   - Linux: `miscontroles-linux` (`.deb` + `.AppImage`).
   - Windows: `miscontroles-windows` (`.msi` + instalador NSIS `.exe`).
   - Ambos builds desktop verificados en CI con el layout responsive para
