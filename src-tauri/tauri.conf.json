@@ -37,6 +37,11 @@
       "icons/icon.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "windows": {
+      "wix": {
+        "version": "0.1.0.2"
+      }
+    }
   }
 }

@@ -268,6 +268,10 @@ declarada en la config sin cambiar código Rust.
 - El workflow aplana los assets, genera `SHA256SUMS.txt` con nombres planos y
   crea/actualiza el GitHub Release (`--prerelease` si el tag tiene `-`; fuerza
   `--draft=false` al actualizar uno existente).
+- **MSI de Windows:** WiX exige una versión numérica. Si la versión de
+  `tauri.conf.json` tiene sufijo prerelease con texto (p. ej. `0.1.0-alpha.2`),
+  mantener `bundle.windows.wix.version` con un valor numérico
+  (`major.minor.patch[.build]`, p. ej. `0.1.0.2`).
 
 ## Al trabajar en una tarea
 
