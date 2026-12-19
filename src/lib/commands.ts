@@ -111,8 +111,8 @@ export const listMeasurements = (
     variableId,
   });
 
-export const exportReportPdf = (input: ExportReportInput) =>
-  invokeCommand<ExportReportResult>("export_report_pdf", { input });
+export const exportReport = (input: ExportReportInput) =>
+  invokeCommand<ExportReportResult>("export_report", { input });
 
 export const createBackup = () =>
   invokeCommand<BackupResult>("create_backup");
@@ -129,8 +129,20 @@ export const recoverVaultWithPhrase = (phrase: string, newPin: string) =>
 export const platformInfo = () =>
   invokeCommand<PlatformInfo>("platform_info");
 
+export const shareReportFile = (
+  path: string,
+  mimeType: string,
+  title?: string,
+) =>
+  invokeCommand<void>("share_report_file", {
+    input: { path, mimeType, title },
+  });
+
 export const shareReportPdf = (path: string, title?: string) =>
-  invokeCommand<void>("share_report_pdf", { input: { path, title } });
+  shareReportFile(path, "application/pdf", title);
+
+export const shareReportMarkdown = (path: string, title?: string) =>
+  shareReportFile(path, "text/markdown", title);
 
 export const enableBiometricUnlock = () =>
   invokeCommand<void>("enable_biometric_unlock");
@@ -192,6 +204,8 @@ const ERROR_KEYS: Record<string, string> = {
   no_profile: "errors.noProfile",
   no_member: "errors.noMember",
   validation_error: "errors.validation",
+  invalid_range: "errors.invalidRange",
+  empty_sections: "errors.emptySections",
   invalid_date: "errors.invalidDate",
   invalid_datetime: "errors.invalidDatetime",
   invalid_time: "errors.invalidTime",

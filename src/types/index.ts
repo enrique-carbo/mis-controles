@@ -236,14 +236,22 @@ export interface ExportReportSections {
   notes: boolean;
 }
 
+export type ReportLanguage = "es" | "en";
+
 export interface ExportReportInput {
   from: string;
   to: string;
   sections: ExportReportSections;
+  language: ReportLanguage;
 }
 
-export interface ExportReportResult {
+export interface ExportReportFile {
   path: string;
   filename: string;
   sizeBytes: number;
+}
+
+export interface ExportReportResult {
+  pdf: ExportReportFile;
+  markdown: ExportReportFile;
 }

@@ -320,7 +320,7 @@
   },
   "export": {
     "title": "Informe para el médico",
-    "subtitle": "Generá un PDF con el resumen del período para compartir en la consulta.",
+    "subtitle": "Generá el informe en PDF y Markdown para compartir en la consulta.",
     "from": "Desde",
     "to": "Hasta",
     "reportLanguage": "Idioma del informe",
@@ -332,10 +332,10 @@
     "measurements": "Mediciones",
     "trends": "Gráficos de tendencia",
     "notes": "Notas",
-    "warning": "El PDF se guarda sin cifrar en el dispositivo. Compartilo solo por canales seguros y solo con quien corresponda.",
-    "generate": "Generar PDF",
+    "warning": "El PDF y el Markdown se guardan sin cifrar en el dispositivo. Compartilos solo por canales seguros y solo con quien corresponda.",
+    "generate": "Generar PDF y Markdown",
     "generating": "Generando...",
-    "success": "PDF generado y guardado en:",
+    "success": "Informe generado y guardado en:",
     "pdfLabel": "PDF",
     "markdownLabel": "Markdown",
     "size": "Tamaño: {{kb}} KB",
@@ -346,9 +346,7 @@
     "sharing": "Abriendo...",
     "sharedPdf": "PDF compartido.",
     "sharedMarkdown": "Markdown compartido.",
-    "shareTitle": "Informe MisControles",
-    "share": "Compartir PDF",
-    "shared": "PDF compartido."
+    "shareTitle": "Informe MisControles"
   },
   "vitals": {
     "title": "Historial de variables vitales",

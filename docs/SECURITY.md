@@ -15,7 +15,7 @@ protege la implementación actual y lo que no. Las decisiones puntuales están e
 3. **Credenciales:** PIN del miembro, frase de recuperación BIP-39 y envelopes
    que envuelven la DEK.
 4. **Backups `.zip`:** contienen la base cifrada y los envelopes.
-5. **Export PDF:** informe legible con datos clínicos, **sin cifrar**.
+5. **Export PDF/Markdown:** informe legible con datos clínicos, **sin cifrar**.
 6. **Clave del Android Keystore:** alias del dispositivo que guarda la DEK para
    desbloqueo biométrico.
 
@@ -63,7 +63,9 @@ protege la implementación actual y lo que no. Las decisiones puntuales están e
   rol (`admin`/`editor`/`viewer`), la UI oculta acciones no permitidas y la
   autoría sale del `member_id` de la sesión. Revocar elimina el envelope y
   conserva el registro para autoría histórica. La DEK no rota al revocar.
-- **Export:** el PDF se genera localmente; no se sube a ningún servicio.
+- **Export:** el PDF y el Markdown se generan localmente con el catálogo de
+  traducciones compartido; no se suben a ningún servicio y su contenido es texto
+  plano.
 
 ### Qué NO protege
 
@@ -89,9 +91,9 @@ protege la implementación actual y lo que no. Las decisiones puntuales están e
 - **Frase de recuperación comprometida:** 12 palabras estándar dan buena
   entropía, pero si se filtra junto con un backup, el vault queda expuesto. No se
   puede revocar sin rotar la DEK.
-- **PDF exportado:** es texto plano. La UI advierte antes de compartirlo; una vez
-  compartido por WhatsApp/mail/impresión queda fuera del perímetro. No incluye
-  metadatos del dispositivo (creator/timestamp).
+- **PDF/Markdown exportados:** son texto plano. La UI advierte antes de
+  compartirlos; una vez compartidos por WhatsApp/mail/impresión quedan fuera del
+  perímetro. El PDF no incluye metadatos del dispositivo (creator/timestamp).
 - **Metadatos del backup:** `manifest.json` dentro del zip tiene formato, fecha y
   app; el zip no agrega cifrado propio más allá de la base SQLCipher y los
   envelopes.
@@ -210,6 +212,6 @@ requiere confirmación explícita.
       de desbloqueo/recuperación.
 - [ ] Probar en dispositivo Android real: Keystore/biometría, PIN, share sheet,
       backup/restore y recuperación BIP-39.
-- [ ] Verificar que el PDF exportado no tenga metadatos del dispositivo.
+- [ ] Verificar que el PDF/Markdown exportados no tengan metadatos del dispositivo.
 - [ ] Confirmar que `SECURITY.md` y ADRs reflejan cambios nuevos.
 - [ ] Revisar dependencias nuevas y tamaño del APK release.

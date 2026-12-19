@@ -3050,6 +3050,7 @@ dependencies = [
  "chrono-tz",
  "mc-domain",
  "serde",
+ "serde_json",
  "thiserror 2.0.21",
  "typst",
  "typst-layout",

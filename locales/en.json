@@ -320,7 +320,7 @@
   },
   "export": {
     "title": "Report for the doctor",
-    "subtitle": "Generate a PDF summary for the period to share at the appointment.",
+    "subtitle": "Generate the report as PDF and Markdown to share at the appointment.",
     "from": "From",
     "to": "To",
     "reportLanguage": "Report language",
@@ -332,10 +332,10 @@
     "measurements": "Measurements",
     "trends": "Trend charts",
     "notes": "Notes",
-    "warning": "The PDF is saved unencrypted on the device. Share it only through secure channels and only with the intended recipient.",
-    "generate": "Generate PDF",
+    "warning": "PDF and Markdown are saved unencrypted on the device. Share them only through secure channels and only with the intended recipient.",
+    "generate": "Generate PDF and Markdown",
     "generating": "Generating...",
-    "success": "PDF generated and saved at:",
+    "success": "Report generated and saved at:",
     "pdfLabel": "PDF",
     "markdownLabel": "Markdown",
     "size": "Size: {{kb}} KB",
@@ -346,9 +346,7 @@
     "sharing": "Opening...",
     "sharedPdf": "PDF shared.",
     "sharedMarkdown": "Markdown shared.",
-    "shareTitle": "MisControles Report",
-    "share": "Share PDF",
-    "shared": "PDF shared."
+    "shareTitle": "MisControles Report"
   },
   "vitals": {
     "title": "Vital variables history",

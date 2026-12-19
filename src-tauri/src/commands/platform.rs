@@ -2,7 +2,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Runtime};
 
 use crate::error::CommandError;
-use crate::state::{read_biometric_policy, vault_paths, BiometricUnlockPolicy};
+use crate::state::{BiometricUnlockPolicy, read_biometric_policy, vault_paths};
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -29,15 +29,16 @@ pub fn platform_info<R: Runtime>(app: AppHandle<R>) -> PlatformInfo {
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 #[derive(Debug, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct SharePdfInput {
+pub struct ShareFileInput {
     pub path: String,
+    pub mime_type: String,
     pub title: Option<String>,
 }
 
 #[tauri::command]
-pub async fn share_report_pdf<R: Runtime>(
+pub async fn share_report_file<R: Runtime>(
     app: AppHandle<R>,
-    input: SharePdfInput,
+    input: ShareFileInput,
 ) -> Result<(), CommandError> {
     #[cfg(target_os = "android")]
     {
@@ -52,7 +53,7 @@ pub async fn share_report_pdf<R: Runtime>(
                 window,
                 input.path,
                 ShareFileOptions {
-                    mime_type: Some("application/pdf".to_string()),
+                    mime_type: Some(input.mime_type),
                     title: input.title,
                     position: None,
                 },

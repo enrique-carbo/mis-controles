@@ -1,6 +1,7 @@
 # ADR-0005 — Export para el médico: ReportModel + Typst embebido
 
-- **Estado:** aceptado (implementado en `mc-export` y `export_report_pdf`).
+- **Estado:** aceptado; superado parcialmente por ADR-0010 (`export_report` dual
+  PDF+Markdown, `share_report_file` y ReportModel v2 localizado).
 - **Fecha:** 2026-12.
 
 ## Contexto

@@ -1,20 +1,19 @@
 use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 
 use chrono::{DateTime, NaiveDate, Utc};
 use chrono_tz::Tz;
-use mc_domain::{
-    derive_dose_slots, AdherenceSummary, EventType, EventPayloadData, Profile, Sex,
-};
+use mc_domain::{AdherenceSummary, EventPayloadData, EventType, Profile, Role, derive_dose_slots};
 use mc_export::{
-    render_pdf, ReportDose, ReportMeasurement, ReportMedication, ReportModel, ReportNote,
-    ReportSections,
+    ReportDose, ReportLanguage, ReportMeasurement, ReportMedication, ReportModel, ReportNote,
+    ReportSections, render_markdown, render_pdf,
 };
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, Runtime, State};
 use uuid::Uuid;
 
 use crate::error::CommandError;
-use crate::state::{vault_paths, AppState};
+use crate::state::{AppState, Session, require_role, vault_paths};
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -33,20 +32,33 @@ fn default_true() -> bool {
     true
 }
 
+fn default_language() -> String {
+    "es".to_string()
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ExportReportInput {
     pub from: String,
     pub to: String,
     pub sections: ExportSectionsInput,
+    #[serde(default = "default_language")]
+    pub language: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExportReportFile {
+    pub path: String,
+    pub filename: String,
+    pub size_bytes: usize,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ExportReportResult {
-    pub path: String,
-    pub filename: String,
-    pub size_bytes: usize,
+    pub pdf: ExportReportFile,
+    pub markdown: ExportReportFile,
 }
 
 fn parse_date(value: &str, field: &str) -> Result<NaiveDate, CommandError> {
@@ -54,22 +66,17 @@ fn parse_date(value: &str, field: &str) -> Result<NaiveDate, CommandError> {
         .map_err(|_| CommandError::new("invalid_date", format!("{field} inválida")))
 }
 
-fn format_date(date: NaiveDate) -> String {
-    date.format("%d/%m/%Y").to_string()
+fn parse_language(value: &str) -> Result<ReportLanguage, CommandError> {
+    ReportLanguage::from_code(value)
+        .ok_or_else(|| CommandError::new("validation_error", "idioma de informe inválido"))
 }
 
-fn format_datetime_local(dt: DateTime<Utc>, tz: Tz) -> String {
-    dt.with_timezone(&tz)
-        .format("%d/%m/%Y %H:%M")
-        .to_string()
+fn iso_date(date: NaiveDate) -> String {
+    date.format("%Y-%m-%d").to_string()
 }
 
-fn sex_label(sex: Option<Sex>) -> Option<String> {
-    sex.map(|sex| match sex {
-        Sex::Male => "Hombre".to_string(),
-        Sex::Female => "Mujer".to_string(),
-        Sex::Other => "Otro".to_string(),
-    })
+fn iso_datetime_local(dt: DateTime<Utc>, tz: Tz) -> String {
+    dt.with_timezone(&tz).format("%Y-%m-%dT%H:%M").to_string()
 }
 
 fn format_plain_number(value: f64) -> String {
@@ -83,6 +90,7 @@ fn format_plain_number(value: f64) -> String {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn build_report_model(
     profile: &Profile,
     members: &HashMap<Uuid, String>,
@@ -91,6 +99,7 @@ fn build_report_model(
     from: NaiveDate,
     to: NaiveDate,
     sections: ReportSections,
+    language: ReportLanguage,
 ) -> ReportModel {
     let membership_name = |id: Uuid| members.get(&id).cloned();
 
@@ -99,11 +108,11 @@ fn build_report_model(
         .map(|medication| ReportMedication {
             name: medication.name.clone(),
             dosage: medication.dosage.clone(),
-            schedule: medication.schedule_summary(),
+            schedule: medication.schedule.clone(),
             instructions: medication.instructions.clone(),
             prescriber: medication.prescriber.clone(),
-            start_date: format_date(medication.start_date),
-            end_date: medication.end_date.map(format_date),
+            start_date: iso_date(medication.start_date),
+            end_date: medication.end_date.map(iso_date),
         })
         .collect();
 
@@ -119,8 +128,8 @@ fn build_report_model(
             medication_name: medication_names
                 .get(&slot.medication_id)
                 .cloned()
-                .unwrap_or_else(|| "Medicamento".to_string()),
-            scheduled_at: format_datetime_local(slot.scheduled_at, profile.timezone),
+                .unwrap_or_else(|| "—".to_string()),
+            scheduled_at: iso_datetime_local(slot.scheduled_at, profile.timezone),
             status: slot.status,
             dose: slot.expected_dose.clone(),
             recorded_by: slot.recorded_by.and_then(membership_name),
@@ -170,10 +179,12 @@ fn build_report_model(
                 report_measurements.push((
                     data.measured_at,
                     ReportMeasurement {
+                        variable_id: data.variable_id.clone(),
+                        label_key: data.snapshot.label_key.clone(),
                         label: data.snapshot.label.clone(),
                         value,
                         unit,
-                        measured_at: format_datetime_local(data.measured_at, profile.timezone),
+                        measured_at: iso_datetime_local(data.measured_at, profile.timezone),
                         note: data.note.clone(),
                         recorded_by: membership_name(event.recorded_by),
                     },
@@ -187,7 +198,7 @@ fn build_report_model(
                 report_notes.push((
                     event.created_at,
                     ReportNote {
-                        created_at: format_datetime_local(event.created_at, profile.timezone),
+                        created_at: iso_datetime_local(event.created_at, profile.timezone),
                         text: text.clone(),
                         recorded_by: membership_name(event.recorded_by),
                     },
@@ -200,11 +211,12 @@ fn build_report_model(
     report_notes.sort_by_key(|(when, _)| *when);
 
     ReportModel {
+        language,
         profile_name: profile.display_name.clone(),
-        sex_label: sex_label(profile.sex),
-        birth_date: profile.birth_date.map(format_date),
-        from_date: format_date(from),
-        to_date: format_date(to),
+        sex: profile.sex,
+        birth_date: profile.birth_date.map(iso_date),
+        from_date: iso_date(from),
+        to_date: iso_date(to),
         sections,
         medications: report_medications,
         doses: report_doses,
@@ -217,11 +229,61 @@ fn build_report_model(
     }
 }
 
-#[tauri::command]
-pub async fn export_report_pdf<R: Runtime>(
-    app: AppHandle<R>,
-    state: State<'_, AppState>,
+fn output_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, CommandError> {
+    match app.path().download_dir() {
+        Ok(dir) => Ok(dir),
+        Err(_) => {
+            let paths = vault_paths(app)?;
+            let base = paths
+                .database
+                .parent()
+                .map(|parent| parent.to_path_buf())
+                .unwrap_or_else(|| PathBuf::from("."));
+            Ok(base.join("exports"))
+        }
+    }
+}
+
+pub(crate) fn write_export_files(
+    output_dir: &Path,
+    model: &ReportModel,
+) -> Result<ExportReportResult, CommandError> {
+    let pdf_bytes =
+        render_pdf(model).map_err(|error| CommandError::new("export_error", error.to_string()))?;
+    let markdown = render_markdown(model)
+        .map_err(|error| CommandError::new("export_error", error.to_string()))?;
+    let markdown_bytes = markdown.into_bytes();
+
+    std::fs::create_dir_all(output_dir)?;
+    let base = format!(
+        "informe-miscontroles-{}-a-{}",
+        model.from_date, model.to_date
+    );
+    let pdf_filename = format!("{base}.pdf");
+    let markdown_filename = format!("{base}.md");
+    let pdf_path = output_dir.join(&pdf_filename);
+    let markdown_path = output_dir.join(&markdown_filename);
+    std::fs::write(&pdf_path, &pdf_bytes)?;
+    std::fs::write(&markdown_path, &markdown_bytes)?;
+
+    Ok(ExportReportResult {
+        pdf: ExportReportFile {
+            path: pdf_path.to_string_lossy().to_string(),
+            filename: pdf_filename,
+            size_bytes: pdf_bytes.len(),
+        },
+        markdown: ExportReportFile {
+            path: markdown_path.to_string_lossy().to_string(),
+            filename: markdown_filename,
+            size_bytes: markdown_bytes.len(),
+        },
+    })
+}
+
+pub(crate) async fn export_report_for_session(
+    session: &Session,
     input: ExportReportInput,
+    output_dir: &Path,
 ) -> Result<ExportReportResult, CommandError> {
     let from = parse_date(&input.from, "fecha desde")?;
     let to = parse_date(&input.to, "fecha hasta")?;
@@ -243,13 +305,11 @@ pub async fn export_report_pdf<R: Runtime>(
             "seleccioná al menos una sección para exportar",
         ));
     }
+    let language = parse_language(&input.language)?;
+    // Admin, Editor y Viewer pueden exportar; sólo se rechaza un miembro revocado.
+    require_role(session, &[Role::Admin, Role::Editor, Role::Viewer])?;
 
-    let guard = state.session.lock().await;
-    let session = guard
-        .as_ref()
-        .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
-
-    let profile = session.profile.clone();
+    let profile = &session.profile;
     let members: HashMap<Uuid, String> = session
         .db
         .list_members()
@@ -260,40 +320,358 @@ pub async fn export_report_pdf<R: Runtime>(
     let medications = session.db.list_medications(profile.id).await?;
     let events = session.db.list_events(profile.id).await?;
     let model = build_report_model(
-        &profile,
+        profile,
         &members,
         &medications,
         &events,
         from,
         to,
         sections,
+        language,
     );
-    let pdf_bytes = render_pdf(&model).map_err(|error| CommandError::new("export_error", error.to_string()))?;
+    write_export_files(output_dir, &model)
+}
 
-    let filename = format!(
-        "informe-miscontroles-{}-a-{}.pdf",
-        from.format("%Y-%m-%d"),
-        to.format("%Y-%m-%d")
-    );
-    let output_dir = match app.path().download_dir() {
-        Ok(dir) => dir,
-        Err(_) => {
-            let paths = vault_paths(&app)?;
-            let base = paths
-                .database
-                .parent()
-                .map(|parent| parent.to_path_buf())
-                .unwrap_or_else(|| std::path::PathBuf::from("."));
-            base.join("exports")
-        }
+#[tauri::command]
+pub async fn export_report<R: Runtime>(
+    app: AppHandle<R>,
+    state: State<'_, AppState>,
+    input: ExportReportInput,
+) -> Result<ExportReportResult, CommandError> {
+    let output_dir = output_dir(&app)?;
+    let guard = state.session.lock().await;
+    let session = guard
+        .as_ref()
+        .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
+    export_report_for_session(session, input, &output_dir).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeMap;
+
+    use chrono::{NaiveTime, TimeZone};
+    use chrono_tz::America::Argentina::Buenos_Aires;
+    use mc_db::Database;
+    use mc_domain::{
+        DEFAULT_TOLERANCE_MINUTES, Event, EventPayload, EventPayloadData, MeasurementData,
+        MeasurementInputType, MeasurementSnapshot, Medication, MedicationSchedule, Member, Profile,
+        ScheduledDose, Sex, SubFieldSnapshot,
     };
-    std::fs::create_dir_all(&output_dir)?;
-    let path = output_dir.join(&filename);
-    std::fs::write(&path, &pdf_bytes)?;
+    use zeroize::Zeroizing;
 
-    Ok(ExportReportResult {
-        path: path.to_string_lossy().to_string(),
-        filename,
-        size_bytes: pdf_bytes.len(),
-    })
+    fn sections(
+        medications: bool,
+        adherence: bool,
+        measurements: bool,
+        notes: bool,
+    ) -> ExportSectionsInput {
+        ExportSectionsInput {
+            medications,
+            adherence,
+            measurements,
+            notes,
+        }
+    }
+
+    fn input(
+        from: &str,
+        to: &str,
+        sections: ExportSectionsInput,
+        language: &str,
+    ) -> ExportReportInput {
+        ExportReportInput {
+            from: from.into(),
+            to: to.into(),
+            sections,
+            language: language.into(),
+        }
+    }
+
+    async fn seed_export_vault(dir: &Path, role: Role) -> Session {
+        let dek = [11u8; 32];
+        let db = Database::open(dir.join("miscontroles.db"), &dek)
+            .await
+            .unwrap();
+        let created_at = Utc.with_ymd_and_hms(2026, 12, 18, 12, 0, 0).unwrap();
+        let profile = Profile {
+            id: Uuid::now_v7(),
+            display_name: "Paciente Export".into(),
+            timezone: Buenos_Aires,
+            sex: Some(Sex::Female),
+            birth_date: Some(NaiveDate::from_ymd_opt(1960, 5, 12).unwrap()),
+            created_at,
+        };
+        let member = Member {
+            id: Uuid::now_v7(),
+            display_name: if role == Role::Viewer {
+                "Lector".into()
+            } else {
+                "Admin".into()
+            },
+            role,
+            revoked_at: None,
+            created_at,
+        };
+        db.insert_profile(&profile).await.unwrap();
+        db.insert_member(&member).await.unwrap();
+
+        let medication = Medication {
+            id: Uuid::now_v7(),
+            profile_id: profile.id,
+            name: "Enalapril".into(),
+            dosage: Some("10 mg".into()),
+            schedule: MedicationSchedule::Daily {
+                times: vec![ScheduledDose {
+                    time: NaiveTime::from_hms_opt(9, 0, 0).unwrap(),
+                    dose: None,
+                }],
+            },
+            timezone: Buenos_Aires,
+            start_date: NaiveDate::from_ymd_opt(2026, 1, 1).unwrap(),
+            end_date: None,
+            prescriber: Some("Dra. Pérez".into()),
+            instructions: Some("con comida".into()),
+            tolerance_minutes: DEFAULT_TOLERANCE_MINUTES,
+            color: None,
+            revisions: vec![],
+        };
+        db.save_medication(&medication).await.unwrap();
+
+        let scheduled_at = Utc.with_ymd_and_hms(2026, 12, 10, 12, 0, 0).unwrap();
+        let dose_event = Event::medication_taken(
+            &medication,
+            scheduled_at,
+            scheduled_at,
+            member.id,
+            created_at,
+        )
+        .unwrap();
+        db.insert_event(&dose_event).await.unwrap();
+
+        let measurement = MeasurementData {
+            variable_id: "blood_pressure".into(),
+            values: BTreeMap::from([("sys".to_string(), 120.0), ("dia".to_string(), 80.0)]),
+            measured_at: Utc.with_ymd_and_hms(2026, 12, 10, 12, 5, 0).unwrap(),
+            context: None,
+            note: Some("Con *símbolos* en nota".into()),
+            snapshot: MeasurementSnapshot {
+                variable_id: "blood_pressure".into(),
+                label_key: "variables.blood_pressure.label".into(),
+                label: "Presión Arterial".into(),
+                unit: None,
+                input_type: MeasurementInputType::Composite,
+                validation: None,
+                sub_fields: vec![
+                    SubFieldSnapshot {
+                        key: "sys".into(),
+                        label_key: "variables.blood_pressure.sys".into(),
+                        label: "Sistólica".into(),
+                        unit: Some("mmHg".into()),
+                        validation: None,
+                    },
+                    SubFieldSnapshot {
+                        key: "dia".into(),
+                        label_key: "variables.blood_pressure.dia".into(),
+                        label: "Diastólica".into(),
+                        unit: Some("mmHg".into()),
+                        validation: None,
+                    },
+                ],
+            },
+        };
+        let measurement_event =
+            Event::measurement(profile.id, member.id, measurement, created_at).unwrap();
+        db.insert_event(&measurement_event).await.unwrap();
+
+        // Medición fuera del rango solicitado (30/11): no debe aparecer.
+        let outside = MeasurementData {
+            variable_id: "glucose".into(),
+            values: BTreeMap::from([("value".to_string(), 110.0)]),
+            measured_at: Utc.with_ymd_and_hms(2026, 11, 30, 12, 0, 0).unwrap(),
+            context: None,
+            note: None,
+            snapshot: MeasurementSnapshot {
+                variable_id: "glucose".into(),
+                label_key: "variables.glucose.label".into(),
+                label: "Glucemia".into(),
+                unit: Some("mg/dL".into()),
+                input_type: MeasurementInputType::Number,
+                validation: None,
+                sub_fields: vec![],
+            },
+        };
+        let outside_event = Event::measurement(profile.id, member.id, outside, created_at).unwrap();
+        db.insert_event(&outside_event).await.unwrap();
+
+        let note_event = Event {
+            id: Uuid::now_v7(),
+            profile_id: profile.id,
+            event_type: EventType::Note,
+            scheduled_at: None,
+            administered_at: None,
+            status: None,
+            recorded_by: member.id,
+            created_at: Utc.with_ymd_and_hms(2026, 12, 10, 13, 0, 0).unwrap(),
+            corrects_event_id: None,
+            payload: EventPayload::new(EventPayloadData::Note {
+                text: "Nota de export".into(),
+            }),
+        };
+        db.insert_event(&note_event).await.unwrap();
+
+        Session {
+            db,
+            profile,
+            member,
+            dek: Zeroizing::new(dek),
+        }
+    }
+
+    #[tokio::test]
+    async fn viewer_can_export_pdf_and_markdown_in_requested_language() {
+        let vault_dir = tempfile::tempdir().unwrap();
+        let out_dir = tempfile::tempdir().unwrap();
+        let session = seed_export_vault(vault_dir.path(), Role::Viewer).await;
+
+        let result = export_report_for_session(
+            &session,
+            input(
+                "2026-12-01",
+                "2026-12-15",
+                sections(true, true, true, true),
+                "en",
+            ),
+            out_dir.path(),
+        )
+        .await
+        .unwrap();
+
+        assert_eq!(
+            result.pdf.filename,
+            "informe-miscontroles-2026-12-01-a-2026-12-15.pdf"
+        );
+        assert_eq!(
+            result.markdown.filename,
+            "informe-miscontroles-2026-12-01-a-2026-12-15.md"
+        );
+        let pdf_bytes = std::fs::read(&result.pdf.path).unwrap();
+        assert!(pdf_bytes.starts_with(b"%PDF-"));
+        assert_eq!(result.pdf.size_bytes, pdf_bytes.len());
+
+        let md = std::fs::read_to_string(&result.markdown.path).unwrap();
+        assert_eq!(result.markdown.size_bytes, md.len());
+        assert!(md.contains("# MisControles Report"));
+        assert!(md.contains("## Medications"));
+        assert!(md.contains("Daily · 09:00"));
+        assert!(md.contains("Blood Pressure"));
+        assert!(md.contains("Taken"));
+        assert!(md.contains("Recorded by: Lector"));
+        assert!(md.contains("Nota de export"));
+        // La medición del 30/11 queda fuera del rango 01–15/12.
+        assert!(!md.contains("Glucemia"));
+        assert!(!md.contains("110"));
+
+        session.db.close().await;
+    }
+
+    #[tokio::test]
+    async fn respects_selected_sections_and_spanish_language() {
+        let vault_dir = tempfile::tempdir().unwrap();
+        let out_dir = tempfile::tempdir().unwrap();
+        let session = seed_export_vault(vault_dir.path(), Role::Admin).await;
+
+        let result = export_report_for_session(
+            &session,
+            input(
+                "2026-12-01",
+                "2026-12-15",
+                sections(false, false, false, true),
+                "es",
+            ),
+            out_dir.path(),
+        )
+        .await
+        .unwrap();
+        let md = std::fs::read_to_string(&result.markdown.path).unwrap();
+        assert!(md.contains("# Informe de MisControles"));
+        assert!(md.contains("## Notas"));
+        assert!(md.contains("Nota de export"));
+        assert!(!md.contains("## Medicación"));
+        assert!(!md.contains("## Mediciones"));
+        assert!(!md.contains("Enalapril"));
+        assert!(std::path::Path::new(&result.pdf.path).exists());
+
+        let out_dir_es = tempfile::tempdir().unwrap();
+        let result = export_report_for_session(
+            &session,
+            input(
+                "2026-12-01",
+                "2026-12-15",
+                sections(false, false, true, false),
+                "es",
+            ),
+            out_dir_es.path(),
+        )
+        .await
+        .unwrap();
+        let md = std::fs::read_to_string(&result.markdown.path).unwrap();
+        assert!(md.contains("Presión Arterial"));
+        assert!(md.contains("120/80"));
+        assert!(!md.contains("Blood Pressure"));
+
+        session.db.close().await;
+    }
+
+    #[tokio::test]
+    async fn rejects_invalid_range_empty_sections_and_language() {
+        let vault_dir = tempfile::tempdir().unwrap();
+        let out_dir = tempfile::tempdir().unwrap();
+        let session = seed_export_vault(vault_dir.path(), Role::Editor).await;
+
+        let error = export_report_for_session(
+            &session,
+            input(
+                "2026-12-15",
+                "2026-12-01",
+                sections(true, true, true, true),
+                "en",
+            ),
+            out_dir.path(),
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(error.code, "invalid_range");
+
+        let error = export_report_for_session(
+            &session,
+            input(
+                "2026-12-01",
+                "2026-12-15",
+                sections(false, false, false, false),
+                "en",
+            ),
+            out_dir.path(),
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(error.code, "empty_sections");
+
+        let error = export_report_for_session(
+            &session,
+            input(
+                "2026-12-01",
+                "2026-12-15",
+                sections(true, true, true, true),
+                "fr",
+            ),
+            out_dir.path(),
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(error.code, "validation_error");
+
+        session.db.close().await;
+    }
 }

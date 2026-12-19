@@ -370,15 +370,21 @@ MdRenderer   PdfRenderer (Typst embebido)
  .md / texto   .pdf
 ```
 
-- **PDF:** default para el médico. Generado en Rust con **Typst embebido**.
-  Compartido por share sheet en Android (vía comando Rust), "guardar como" en desktop.
-  PDF sin cifrar por naturaleza: la UI advierte antes de compartir y el archivo se
-  genera sin metadatos del dispositivo.
-- **Markdown:** alternativa liviana y editable (Fase 3). Se puede compartir como
-  archivo o como texto plano (mejor para WhatsApp/mail).
-- **Selectivo:** el paciente elige perfil, rango de fechas y secciones. No se exporta
-  el vault entero.
-- **Idioma del informe** independiente del idioma de la UI (Fase 3).
+- **PDF:** default para el médico. Generado en Rust con **Typst embebido**,
+  `lang` según el idioma del informe y localizado con `locales/*.json`.
+  Compartido por share sheet en Android vía `share_report_file`
+  (`application/pdf`), "guardar como" en desktop. PDF sin cifrar por naturaleza:
+  la UI advierte antes de compartir y el archivo se genera sin metadatos del
+  dispositivo.
+- **Markdown:** generado en la misma exportación, liviano y editable, con
+  tablas/listas y sin gráficos embebidos. Se comparte como archivo
+  `text/markdown` por share sheet o se abre como texto.
+- **Selectivo:** el paciente elige perfil, rango de fechas y secciones
+  (medicación, tomas/adherencia, mediciones, notas; tendencias en Etapa 4). No se
+  exporta el vault entero.
+- **Idioma del informe** independiente del idioma de la UI (`es | en`), resuelto
+  con catálogo compartido entre frontend y `mc-export`; fallback a español y al
+  label guardado en el snapshot (ver ADR-0010).
 - **Incluye "registrado por"** en mediciones y tomas (contexto para el médico).
 - **Resolución de correcciones:** el ReportModel aplica las cadenas de corrección y
   muestra solo el estado vigente.
@@ -386,10 +392,10 @@ MdRenderer   PdfRenderer (Typst embebido)
   (Markdown y Typst). Un `#` o `*` en una nota rompe el documento si no se escapa.
 - **Aceptación del PDF MVP:** 1–2 páginas por defecto, legible y escaneable en 30
   segundos, secciones con jerarquía clara, fuentes embebidas con acentos y signos
-  del español, sin metadatos. Plantilla simple y **sin gráficos en Fase 1** (los
-  gráficos de tendencia son Fase 3).
-- **No FHIR/JSON** en el MVP. PDF (y Markdown en Fase 3) cubren al médico que
-  imprime, lee o edita.
+  del español, sin metadatos. Los gráficos de tendencia (solo PDF, sin librerías
+  externas) se agregan en la Etapa 4 de Fase 3.
+- **No FHIR/JSON** en el MVP. PDF y Markdown cubren al médico que imprime, lee o
+  edita.
 
 ## Stack y herramientas
 
@@ -413,7 +419,7 @@ MdRenderer   PdfRenderer (Typst embebido)
   (comandos propios `enable_biometric_unlock`, `disable_biometric_unlock`,
   `unlock_vault_with_keystore`). Requiere Android 9+ (minSdk 28).
 - **Share sheet Android** — `tauri-plugin-sharekit`, invocado solo desde el comando
-  Rust `share_report_pdf`; el PDF se copia al cache de la app y se comparte vía
+  Rust `share_report_file` (PDF o Markdown con `mimeType`); el archivo se copia al cache de la app y se comparte vía
   FileProvider.
 
 ## Riesgos conocidos

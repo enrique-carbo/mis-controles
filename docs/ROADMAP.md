@@ -73,6 +73,11 @@ tendencia.
 
 **Salida:** el PDF es "el producto real"; un médico de cabecera lo recibe y lo usa.
 
+**Estado (en curso):** Etapas 1–3 implementadas — i18n completo ES/EN de UI e
+informe, nuevas variables clínicas + ánimo rápido, y `ReportModel` v2 con
+exportación dual PDF + Markdown y compartir ambos. Pendientes: Etapa 4 (gráficos
+de tendencia en PDF sin librerías externas) y Etapa 5 (validación en dispositivo).
+
 ## Fase 4 — Sync automático
 
 Outbox + relé ciego + LWW/append-only, tombstones, versionado de esquema entre

@@ -3,8 +3,9 @@ import { useTranslation } from "react-i18next";
 import { FileText, Share2, ShieldAlert } from "lucide-react";
 import {
   commandErrorMessage,
-  exportReportPdf,
+  exportReport,
   platformInfo,
+  shareReportMarkdown,
   shareReportPdf,
 } from "@/lib/commands";
 import { monthRange, todayLocalISO } from "@/lib/date";
@@ -12,6 +13,7 @@ import type {
   ExportReportResult,
   ExportReportSections,
   PlatformInfo,
+  ReportLanguage,
 } from "@/types";
 
 const SECTION_KEYS: Array<{
@@ -24,11 +26,17 @@ const SECTION_KEYS: Array<{
   { key: "notes", labelKey: "export.notes" },
 ];
 
+type ExportKind = "pdf" | "markdown";
+
 export function ExportReport() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const uiLanguage: ReportLanguage = i18n.resolvedLanguage === "en" ? "en" : "es";
   const initialRange = monthRange(new Date());
   const [from, setFrom] = useState(initialRange.from);
   const [to, setTo] = useState(todayLocalISO());
+  const [reportLanguage, setReportLanguage] =
+    useState<ReportLanguage>(uiLanguage);
+  const [languageTouched, setLanguageTouched] = useState(false);
   const [sections, setSections] = useState<ExportReportSections>({
     medications: true,
     adherence: true,
@@ -39,11 +47,17 @@ export function ExportReport() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ExportReportResult | null>(null);
   const [platform, setPlatform] = useState<PlatformInfo | null>(null);
-  const [sharing, setSharing] = useState(false);
+  const [sharing, setSharing] = useState<ExportKind | null>(null);
   const [shareStatus, setShareStatus] = useState<{
     kind: "success" | "error";
     text: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (!languageTouched) {
+      setReportLanguage(uiLanguage);
+    }
+  }, [uiLanguage, languageTouched]);
 
   useEffect(() => {
     let cancelled = false;
@@ -57,16 +71,26 @@ export function ExportReport() {
     };
   }, []);
 
-  const handleShare = async (path: string) => {
+  const handleShare = async (kind: ExportKind) => {
+    if (!result) return;
     setShareStatus(null);
-    setSharing(true);
+    setSharing(kind);
     try {
-      await shareReportPdf(path, t("export.shareTitle"));
-      setShareStatus({ kind: "success", text: t("export.shared") });
+      if (kind === "pdf") {
+        await shareReportPdf(result.pdf.path, t("export.shareTitle"));
+      } else {
+        await shareReportMarkdown(result.markdown.path, t("export.shareTitle"));
+      }
+      setShareStatus({
+        kind: "success",
+        text: t(
+          kind === "pdf" ? "export.sharedPdf" : "export.sharedMarkdown",
+        ),
+      });
     } catch (err) {
       setShareStatus({ kind: "error", text: commandErrorMessage(err) });
     } finally {
-      setSharing(false);
+      setSharing(null);
     }
   };
 
@@ -89,7 +113,12 @@ export function ExportReport() {
     }
     setBusy(true);
     try {
-      const exported = await exportReportPdf({ from, to, sections });
+      const exported = await exportReport({
+        from,
+        to,
+        sections,
+        language: reportLanguage,
+      });
       setResult(exported);
     } catch (err) {
       setError(commandErrorMessage(err));
@@ -130,6 +159,21 @@ export function ExportReport() {
               />
             </label>
           </div>
+
+          <label className="flex flex-col gap-1 text-xs text-(--color-muted)">
+            {t("export.reportLanguage")}
+            <select
+              value={reportLanguage}
+              onChange={(e) => {
+                setReportLanguage(e.target.value as ReportLanguage);
+                setLanguageTouched(true);
+              }}
+              className="rounded-lg border border-(--color-border) bg-transparent px-3 py-2.5 text-sm text-(--color-text)"
+            >
+              <option value="es">{t("export.languageEs")}</option>
+              <option value="en">{t("export.languageEn")}</option>
+            </select>
+          </label>
 
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">
@@ -174,26 +218,43 @@ export function ExportReport() {
         {result && (
           <div
             role="status"
-            className="space-y-1 rounded-xl border border-green-200 bg-green-50 p-3 text-xs text-green-900"
+            className="space-y-2 rounded-xl border border-green-200 bg-green-50 p-3 text-xs text-green-900"
           >
             <p className="font-medium">{t("export.success")}</p>
-            <p className="break-all">{result.path}</p>
-            <p className="text-green-700">
-              {t("export.size", {
-                kb: Math.max(1, Math.round(result.sizeBytes / 1024)),
-              })}
-            </p>
-            {platform?.shareAvailable && (
-              <button
-                type="button"
-                disabled={sharing}
-                onClick={() => void handleShare(result.path)}
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-green-700 py-2.5 text-sm font-medium text-white disabled:opacity-50"
-              >
-                <Share2 className="size-4" aria-hidden="true" />
-                {sharing ? t("export.sharing") : t("export.share")}
-              </button>
-            )}
+            {(["pdf", "markdown"] as const).map((kind) => {
+              const file = kind === "pdf" ? result.pdf : result.markdown;
+              const labelKey =
+                kind === "pdf" ? "export.pdfLabel" : "export.markdownLabel";
+              const shareLabelKey =
+                kind === "pdf" ? "export.sharePdf" : "export.shareMarkdown";
+              return (
+                <div
+                  key={kind}
+                  className="space-y-1 rounded-lg border border-green-200 bg-white/60 p-2"
+                >
+                  <p className="font-medium">{t(labelKey)}</p>
+                  <p className="break-all">{file.path}</p>
+                  <p className="text-green-700">
+                    {t("export.size", {
+                      kb: Math.max(1, Math.round(file.sizeBytes / 1024)),
+                    })}
+                  </p>
+                  {platform?.shareAvailable && (
+                    <button
+                      type="button"
+                      disabled={sharing !== null}
+                      onClick={() => void handleShare(kind)}
+                      className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-green-700 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+                    >
+                      <Share2 className="size-4" aria-hidden="true" />
+                      {sharing === kind
+                        ? t("export.sharing")
+                        : t(shareLabelKey)}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
             {shareStatus && (
               <p
                 className={
