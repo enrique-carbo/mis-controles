@@ -66,7 +66,19 @@ jobs:
       # y el APK usa el icono por defecto de Tauri).
       - run: pnpm tauri icon assets/icon-manifest.json
       - name: Build release APK
-        run: pnpm tauri android build --ci --apk --target aarch64 --split-per-abi
+        run: |
+          set -e
+          for attempt in 1 2 3; do
+            if pnpm tauri android build --ci --apk --target aarch64 --split-per-abi; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 60))
+              echo "::warning::Build Android falló (intento $attempt); reintentando en ${delay}s (posible 429 de Maven Central)..."
+              sleep "$delay"
+            fi
+          done
+          exit 1
 
       - name: Sign release APK
         env:
