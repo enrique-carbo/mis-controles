@@ -186,15 +186,14 @@ declarada en la config sin cambiar código Rust.
 2. Migración SQLite si cambia el esquema.
 3. Renderizador en `export/` (Markdown y PDF/Typst).
 4. Componente de UI en `src/features/events/`.
-5. i18n en `es.json` (y `en.json` cuando exista en Fase 3).
+5. i18n en `locales/es.json` y `locales/en.json` (mantener paridad de claves).
 
 **Agregar una variable de medición:**
 1. Agregar la entrada a `CLINICAL_VARIABLES` en `src/config/variables.ts` con `id`,
    `labelKey`, `category`, `inputType`, `unit`, `icon` (lucide-react) y `validation`.
 2. Si es una categoría nueva, sumarla a `CATEGORIES` en el mismo archivo.
 3. Para `composite`, definir `subFields` con `key`, `labelKey`, `unit` y `validation`.
-4. Agregar las claves de traducción a `src/i18n/locales/es.json` (y `en.json` cuando
-   exista en Fase 3).
+4. Agregar las claves de traducción a `locales/es.json` y `locales/en.json`.
 5. No tocar formularios ni lógica de UI: los componentes genéricos ya renderizan
    `number`, `composite` y `range`.
 6. Verificar que el renderizador de export agrupe/etiquete usando el snapshot del
