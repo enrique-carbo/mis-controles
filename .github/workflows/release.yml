@@ -209,10 +209,14 @@ jobs:
       - name: Generate checksums
         run: |
           set -e
-          ls -lh release-assets
           cd release-assets
-          sha256sum * > SHA256SUMS.txt
+          find . -type f ! -name SHA256SUMS.txt -print | sort | sed 's|^\./||' > /tmp/release-assets.txt
+          while IFS= read -r file; do
+            sha256sum "$file"
+          done < /tmp/release-assets.txt > SHA256SUMS.txt
           cat SHA256SUMS.txt
+          echo "Archivos del release:"
+          find . -type f -print | sort
 
       - name: Create or update prerelease
         env:
@@ -222,10 +226,12 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           set -e
+          mapfile -t ASSETS < <(find release-assets -type f | sort)
+          printf 'Asset: %s\n' "${ASSETS[@]}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" release-assets/* --clobber
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
-            gh release create "$TAG" release-assets/* \
+            gh release create "$TAG" "${ASSETS[@]}" \
               --verify-tag \
               --prerelease \
               --title "MisControles $TAG (prerelease)" \
