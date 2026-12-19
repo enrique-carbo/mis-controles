@@ -65,8 +65,10 @@ de memoria, anota en papel y coordina con el resto de la familia por mensajería
   la pantalla de vault y en el header/sidebar una vez desbloqueada.
 - **Android Keystore:** desbloqueo con huella/rostro con política de dispositivo;
   desactivar la biometría o cambiar de vault invalida la entrada anterior.
-- **Mobile-first con desktop:** bottom nav y layout de teléfono/tablet; desde
-  `lg` (≥1024 px) sidebar y grillas más anchas para revisar y exportar en desktop.
+- **Mobile-first con desktop:** bottom nav de 5 accesos principales y menú
+  hamburguesa (navigation drawer) con todas las secciones, incluida **Notas** e
+  **Informe**; desde `lg` (≥1024 px) sidebar fija y grillas más anchas para
+  revisar y exportar en desktop.
 
 ### Planificado
 

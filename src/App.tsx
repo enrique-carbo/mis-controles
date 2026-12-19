@@ -1,19 +1,16 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Activity,
-  CalendarDays,
-  ClipboardList,
-  FileText,
-  Lock,
-  Pill,
-  StickyNote,
-  Sun,
-} from "lucide-react";
+import { Lock, Menu } from "lucide-react";
 import logoUrl from "@/assets/logo.svg";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AppVersion } from "@/components/AppVersion";
+import { NavigationDrawer } from "@/components/NavigationDrawer";
+import {
+  NAV_ITEMS,
+  PRIMARY_NAV_ITEMS,
+  type Tab,
+} from "@/components/navigation";
 import { NotesPanel } from "@/features/notes/NotesPanel";
 import { BackupPanel } from "@/features/backup/BackupPanel";
 import { ExportReport } from "@/features/export/ExportReport";
@@ -35,25 +32,6 @@ import {
 } from "@/lib/commands";
 import type { MeasurementLogInput, SessionInfo } from "@/types";
 
-type Tab =
-  | "today"
-  | "medications"
-  | "history"
-  | "log"
-  | "vitals"
-  | "notes"
-  | "report";
-
-const NAV_ITEMS: Array<{ id: Tab; icon: typeof Sun; labelKey: string }> = [
-  { id: "today", icon: Sun, labelKey: "nav.today" },
-  { id: "medications", icon: Pill, labelKey: "nav.medications" },
-  { id: "history", icon: CalendarDays, labelKey: "nav.history" },
-  { id: "log", icon: Activity, labelKey: "nav.log" },
-  { id: "vitals", icon: ClipboardList, labelKey: "nav.vitals" },
-  { id: "notes", icon: StickyNote, labelKey: "nav.notes" },
-  { id: "report", icon: FileText, labelKey: "nav.report" },
-];
-
 function App() {
   const { t } = useTranslation();
   const [booting, setBooting] = useState(true);
@@ -61,6 +39,7 @@ function App() {
   const [session, setSession] = useState<SessionInfo | null>(null);
   const [tab, setTab] = useState<Tab>("today");
   const [medsRefreshKey, setMedsRefreshKey] = useState(0);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [bootError, setBootError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -86,6 +65,7 @@ function App() {
     } finally {
       setSession(null);
       setTab("today");
+      setDrawerOpen(false);
     }
   };
 
@@ -125,6 +105,7 @@ function App() {
   const isAdmin = session.role === "admin";
   const canRecord = session.role === "admin" || session.role === "editor";
   const wideTab = tab === "today" || tab === "report";
+  const isSecondaryTab = !PRIMARY_NAV_ITEMS.some((item) => item.id === tab);
 
   return (
     <div className="min-h-dvh bg-(--color-bg) lg:flex">
@@ -191,33 +172,49 @@ function App() {
             wideTab ? "lg:max-w-5xl" : "lg:max-w-3xl"
           }`}
         >
-          <header className="mb-5 flex items-start justify-between gap-3 lg:hidden">
-            <div className="flex items-center gap-2.5">
-              <img src={logoUrl} alt="" aria-hidden="true" className="size-10 shrink-0" />
-              <div>
-                <h1 className="text-xl font-semibold">{t("app.title")}</h1>
-                <p className="text-xs text-(--color-muted)">
-                  {session.displayName}
-                </p>
-                <p className="text-[11px] text-(--color-muted)">
-                  {session.memberName} · {t(`roles.${session.role}`)}
-                </p>
-                <AppVersion />
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-1.5">
-              <LanguageToggle />
-              <ThemeToggle />
+          <header className="mb-5 flex items-center justify-between gap-2 lg:hidden">
+            <div className="flex min-w-0 items-center gap-2">
               <button
                 type="button"
-                onClick={() => void handleLock()}
-                aria-label={t("nav.lock")}
-                className="flex items-center gap-1.5 rounded-xl border border-(--color-border) px-2.5 py-2 text-xs text-(--color-muted)"
+                onClick={() => setDrawerOpen(true)}
+                aria-label={t("nav.menu")}
+                aria-expanded={drawerOpen}
+                aria-controls="mobile-navigation-drawer"
+                className={`shrink-0 rounded-lg border p-2 ${
+                  isSecondaryTab
+                    ? "border-(--color-primary) text-(--color-primary)"
+                    : "border-(--color-border) text-(--color-muted)"
+                }`}
               >
-                <Lock className="size-3.5" aria-hidden="true" />
-                {t("nav.lock")}
+                <Menu className="size-4" aria-hidden="true" />
               </button>
+              <img
+                src={logoUrl}
+                alt=""
+                aria-hidden="true"
+                className="size-9 shrink-0"
+              />
+              <div className="min-w-0">
+                <h1 className="truncate text-lg font-semibold">
+                  {t("app.title")}
+                </h1>
+                <p className="truncate text-xs text-(--color-muted)">
+                  {session.displayName}
+                </p>
+                <p className="truncate text-[10px] text-(--color-muted)">
+                  {session.memberName} · {t(`roles.${session.role}`)}
+                </p>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={() => void handleLock()}
+              aria-label={t("nav.lock")}
+              title={t("nav.lock")}
+              className="shrink-0 rounded-lg border border-(--color-border) p-2 text-(--color-muted)"
+            >
+              <Lock className="size-4" aria-hidden="true" />
+            </button>
           </header>
 
           <main className="flex-1">
@@ -269,8 +266,8 @@ function App() {
         </div>
 
         <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-(--color-border) bg-(--color-surface) pb-[env(safe-area-inset-bottom)] lg:hidden">
-          <div className="mx-auto grid max-w-md grid-cols-7">
-            {NAV_ITEMS.map((item) => {
+          <div className="mx-auto grid max-w-md grid-cols-5">
+            {PRIMARY_NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
               return (
@@ -278,7 +275,7 @@ function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id)}
-                  className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 text-[10px] ${
+                  className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 text-[11px] ${
                     active ? "text-(--color-primary)" : "text-(--color-subtle-text)"
                   }`}
                 >
@@ -292,6 +289,15 @@ function App() {
           </div>
         </nav>
       </div>
+
+      <NavigationDrawer
+        open={drawerOpen}
+        activeTab={tab}
+        session={session}
+        onSelect={setTab}
+        onClose={() => setDrawerOpen(false)}
+        onLock={() => void handleLock()}
+      />
     </div>
   );
 }

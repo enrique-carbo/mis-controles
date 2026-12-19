@@ -29,7 +29,9 @@ Antes de una tarea, leer el `DESIGN.md` relevante.
    Corregir = agregar un evento `correction` con `corrects_event_id`, no editar el
    original. La autoría (`recorded_by`) sale del `member_id` de la sesión, nunca de
    la biometría.
-6. **Mobile-first.** Layout fluido, `BottomNav` en mobile, touch targets ≥ 44px,
+6. **Mobile-first.** Layout fluido, barra inferior con 5 accesos principales y
+   `NavigationDrawer` con menú hamburguesa para el resto de secciones (Notas,
+   Informe, etc.), touch targets ≥ 44px,
    `env(safe-area-inset-*)`, `max-w-md` como default. El layout desktop se agrega
    con breakpoints `lg:` (sidebar de navegación, `max-w-5xl` y grillas de dos
    columnas), no al revés; tablet mantiene el layout mobile. Accesibilidad:

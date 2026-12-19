@@ -21,7 +21,9 @@
     "vitals": "Vitals",
     "report": "Report",
     "lock": "Lock",
-    "notes": "Notes"
+    "notes": "Notes",
+    "menu": "Menu",
+    "closeMenu": "Close menu"
   },
   "vault": {
     "setupTitle": "Create your vault",

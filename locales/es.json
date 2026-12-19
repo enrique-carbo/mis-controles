@@ -21,7 +21,9 @@
     "vitals": "Vitales",
     "report": "Informe",
     "lock": "Bloquear",
-    "notes": "Notas"
+    "notes": "Notas",
+    "menu": "Menú",
+    "closeMenu": "Cerrar menú"
   },
   "vault": {
     "setupTitle": "Crear tu vault",
