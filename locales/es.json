@@ -1,7 +1,8 @@
 {
   "app": {
     "title": "MisControles",
-    "tagline": "Historia clínica personal y medicación crónica"
+    "tagline": "Historia clínica personal y medicación crónica",
+    "version": "Versión {{version}}"
   },
   "language": {
     "label": "Idioma",

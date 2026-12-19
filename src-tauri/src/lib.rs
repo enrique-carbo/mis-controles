@@ -37,6 +37,7 @@ pub fn run() {
             regenerate_recovery_phrase,
             recover_vault_with_phrase,
             platform_info,
+            app_version,
             share_report_file,
             enable_biometric_unlock,
             disable_biometric_unlock,

@@ -1,7 +1,8 @@
 {
   "app": {
     "title": "MisControles",
-    "tagline": "Personal health record and chronic medication manager"
+    "tagline": "Personal health record and chronic medication manager",
+    "version": "Version {{version}}"
   },
   "language": {
     "label": "Language",

@@ -132,6 +132,8 @@ export const regenerateRecoveryPhrase = () =>
 export const recoverVaultWithPhrase = (phrase: string, newPin: string) =>
   invokeCommand<SessionInfo>("recover_vault_with_phrase", { phrase, newPin });
 
+export const appVersion = () => invokeCommand<string>("app_version");
+
 export const platformInfo = () =>
   invokeCommand<PlatformInfo>("platform_info");
 

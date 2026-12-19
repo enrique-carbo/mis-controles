@@ -13,6 +13,7 @@ import {
 import logoUrl from "@/assets/logo.svg";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AppVersion } from "@/components/AppVersion";
 import { NotesPanel } from "@/features/notes/NotesPanel";
 import { BackupPanel } from "@/features/backup/BackupPanel";
 import { ExportReport } from "@/features/export/ExportReport";
@@ -180,6 +181,7 @@ function App() {
             <Lock className="size-3.5" aria-hidden="true" />
             {t("nav.lock")}
           </button>
+          <AppVersion className="text-center" />
         </div>
       </aside>
 
@@ -200,6 +202,7 @@ function App() {
                 <p className="text-[11px] text-(--color-muted)">
                   {session.memberName} · {t(`roles.${session.role}`)}
                 </p>
+                <AppVersion />
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">

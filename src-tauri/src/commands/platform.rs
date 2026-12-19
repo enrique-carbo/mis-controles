@@ -14,6 +14,11 @@ pub struct PlatformInfo {
 }
 
 #[tauri::command]
+pub fn app_version<R: Runtime>(app: AppHandle<R>) -> String {
+    app.package_info().version.to_string()
+}
+
+#[tauri::command]
 pub fn platform_info<R: Runtime>(app: AppHandle<R>) -> PlatformInfo {
     let policy = vault_paths(&app)
         .map(|paths| read_biometric_policy(&paths))

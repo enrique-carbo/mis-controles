@@ -61,6 +61,8 @@ de memoria, anota en papel y coordina con el resto de la familia por mensajería
 - **Tema claro/oscuro:** selector persistido como preferencia no sensible
   (`miscontroles.theme`); toda la UI usa variables CSS semánticas y respeta
   `color-scheme` en controles nativos.
+- **Versión visible:** la app muestra su versión (de `package_info` de Tauri) en
+  la pantalla de vault y en el header/sidebar una vez desbloqueada.
 - **Android Keystore:** desbloqueo con huella/rostro con política de dispositivo;
   desactivar la biometría o cambiar de vault invalida la entrada anterior.
 - **Mobile-first con desktop:** bottom nav y layout de teléfono/tablet; desde

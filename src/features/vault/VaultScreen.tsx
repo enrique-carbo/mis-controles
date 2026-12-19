@@ -4,6 +4,7 @@ import { FileUp, Fingerprint } from "lucide-react";
 import logoUrl from "@/assets/logo.svg";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AppVersion } from "@/components/AppVersion";
 import {
   commandErrorMessage,
   completeKeystoreUnlock,
@@ -306,6 +307,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
         >
           {t("vault.continue")}
         </button>
+        <AppVersion className="text-center" />
       </main>
     );
   }
@@ -688,6 +690,7 @@ export function VaultScreen({ initialized, onUnlocked }: VaultScreenProps) {
           </div>
         </>
       )}
+      <AppVersion className="text-center" />
     </main>
   );
 }
