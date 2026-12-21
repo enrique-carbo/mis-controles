@@ -366,8 +366,8 @@ fallidos y política de biometría. En Fase 5 se documenta el wipe/re-provisión
 
 ## Export para el médico
 
-Implementado (Fase 1 + Fase 3, Etapas 1–4): PDF y Markdown localizados desde el
-mismo `ReportModel` v2; ver ADR-0010.
+Implementado y validado en dispositivo (Fase 1 + Fase 3): PDF y Markdown
+localizados desde el mismo `ReportModel` v2; ver ADR-0010.
 
 **Un `ReportModel` único, dos renderizadores.**
 

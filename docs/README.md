@@ -4,10 +4,10 @@ Historia clínica personal y gestor de medicación crónica para pacientes y sus
 Local-first, cifrado en reposo, exportable para compartir con tu médico.
 
 > **Estado:** proyecto en desarrollo activo, usable en Android (validado en un
-> TCL 408 con Android 12; builds desktop Linux/Windows en CI). Fase 1 y Fase 2
-> implementadas y validadas en dispositivo; Fase 3 (export completo) en Etapas
-> 1–4 implementadas con validación en dispositivo pendiente. Fases 4 (sync) y 5
-> (institución) no implementadas. Ver [ROADMAP.md](./ROADMAP.md).
+> TCL 408 con Android 12; builds desktop Linux/Windows en CI). Fases 1, 2 y 3
+> implementadas y validadas en dispositivo real (TCL 408, Android 12, APK
+> `v0.1.0-alpha.3`). Fases 4 (sync) y 5 (institución) no implementadas. Ver
+> [ROADMAP.md](./ROADMAP.md).
 
 ## El problema
 

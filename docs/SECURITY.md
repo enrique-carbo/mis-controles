@@ -4,9 +4,8 @@ Modelo de amenazas, garantías y límites del diseño local-first. Describe lo q
 protege la implementación actual y lo que no. Las decisiones puntuales están en
 [`docs/adr/`](./adr/).
 
-> **Estado:** Fases 1 y 2 implementadas y validadas en dispositivo real (TCL 408,
-> Android 12). Fase 3 (Etapas 1–4) implementada en código con tests y CI propia,
-> pendiente de validación en dispositivo (Etapa 5). Este documento refleja lo que
+> **Estado:** Fases 1, 2 y 3 implementadas y validadas en dispositivo real
+> (TCL 408, Android 12, APK `v0.1.0-alpha.3`). Este documento refleja lo que
 > existe hoy en código, no solo la intención de diseño. Licencia:
 > AGPL-3.0-or-later (ver `LICENSE`).
 
