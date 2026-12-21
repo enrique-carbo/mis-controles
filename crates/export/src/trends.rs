@@ -9,6 +9,16 @@ use crate::model::ReportMeasurement;
 pub const MAX_TREND_SERIES: usize = 10;
 pub const MAX_TREND_POINTS: usize = 24;
 
+/// Variables constantes (se cargan una vez): no generan tendencia ni gráfico.
+/// Se incluye `label_key` como fallback para mediciones históricas.
+const CONSTANT_VARIABLE_IDS: &[&str] = &["height"];
+const CONSTANT_LABEL_KEYS: &[&str] = &["variables.height.label"];
+
+fn is_trend_variable(measurement: &ReportMeasurement) -> bool {
+    !CONSTANT_VARIABLE_IDS.contains(&measurement.variable_id.as_str())
+        && !CONSTANT_LABEL_KEYS.contains(&measurement.label_key.as_str())
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct TrendPoint {
     /// Fecha/hora local ISO `YYYY-MM-DDTHH:MM`.
@@ -149,6 +159,9 @@ pub fn build_trend_series(
     };
 
     for measurement in measurements {
+        if !is_trend_variable(measurement) {
+            continue;
+        }
         match measurement.input_type {
             MeasurementInputType::Composite => {
                 let variable_label = translator.label(&measurement.label_key, &measurement.label);
@@ -373,6 +386,62 @@ mod tests {
         assert_eq!(series[0].axis_max, Some(10.0));
         assert_eq!(series[0].latest, 7.0);
         assert_eq!(series[0].average, 7.0);
+    }
+
+    #[test]
+    fn excludes_constant_height_from_trends() {
+        let tr = ReportTranslator::new(ReportLanguage::Es);
+        let measurements = vec![
+            measurement(
+                "height",
+                "variables.height.label",
+                "Talla",
+                MeasurementInputType::Number,
+                &[("value", 170.0)],
+                "2026-12-10T09:00",
+                Some("cm"),
+                None,
+                vec![],
+            ),
+            measurement(
+                "height",
+                "variables.height.label",
+                "Talla",
+                MeasurementInputType::Number,
+                &[("value", 171.0)],
+                "2026-12-12T09:00",
+                Some("cm"),
+                None,
+                vec![],
+            ),
+            measurement(
+                "weight",
+                "variables.weight.label",
+                "Peso",
+                MeasurementInputType::Number,
+                &[("value", 70.0)],
+                "2026-12-10T09:00",
+                Some("kg"),
+                None,
+                vec![],
+            ),
+            measurement(
+                "legacy_height",
+                "variables.height.label",
+                "Talla",
+                MeasurementInputType::Number,
+                &[("value", 170.0)],
+                "2026-12-10T09:00",
+                Some("cm"),
+                None,
+                vec![],
+            ),
+        ];
+
+        let series = build_trend_series(&measurements, &tr);
+        assert_eq!(series.len(), 1);
+        assert_eq!(series[0].variable_id, "weight");
+        assert_eq!(series[0].label, "Peso");
     }
 
     #[test]

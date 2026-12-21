@@ -43,7 +43,9 @@ de memoria, anota en papel y coordina con el resto de la familia por mensajería
   completarlo desaparece de Inicio hasta el día siguiente y queda como medición
   `mood` en el historial/informe. La altura es constante (`constant: true`): no
   aparece en Registro Diario, se carga una vez desde Antropometría y se puede
-  corregir con “Editar altura”; peso y cintura siguen siendo repetibles.
+  corregir con “Editar altura”; peso y cintura siguen siendo repetibles. La
+  altura también queda fuera de las series de tendencia (no genera gráfico ni
+  tabla de tendencia), aunque sí figura en la sección de mediciones.
 - **i18n completo ES/EN:** toda la UI y el informe se traducen; selector de
   idioma persistido como preferencia no sensible (`miscontroles.language`).
 - **Export para el médico:** PDF y Markdown generados en una sola operación,

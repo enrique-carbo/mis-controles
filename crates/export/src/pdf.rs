@@ -529,6 +529,40 @@ mod tests {
     }
 
     #[test]
+    fn constant_height_is_not_rendered_as_pdf_chart() {
+        use mc_domain::MeasurementInputType;
+
+        let mut model = sample_model(ReportLanguage::Es);
+        model.sections = ReportSections {
+            medications: false,
+            adherence: false,
+            measurements: false,
+            trends: true,
+            notes: false,
+        };
+        model.measurements = ["2026-12-10T09:00", "2026-12-12T09:00"]
+            .into_iter()
+            .map(|measured_at| crate::ReportMeasurement {
+                variable_id: "height".into(),
+                label_key: "variables.height.label".into(),
+                label: "Talla".into(),
+                input_type: MeasurementInputType::Number,
+                values: [("value".to_string(), 170.0)].into_iter().collect(),
+                components: vec![],
+                validation: None,
+                value: "170".into(),
+                unit: Some("cm".into()),
+                measured_at: measured_at.into(),
+                note: None,
+                recorded_by: None,
+            })
+            .collect();
+        let source = render_typst_source(&model);
+        assert!(source.contains("Sin datos suficientes para gráficos de tendencia."));
+        assert!(!source.contains("#image("));
+    }
+
+    #[test]
     fn rejects_empty_sections() {
         let mut model = sample_model(ReportLanguage::Es);
         model.sections = ReportSections {

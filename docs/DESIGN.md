@@ -399,7 +399,8 @@ MdRenderer   PdfRenderer (Typst embebido)
   exporta el vault entero.
 - **Gráficos de tendencia (solo PDF):** series derivadas de las mediciones por
   variable/componente (presión: sistólica/diastólica), ordenadas y acotadas
-  (máx. 10 series × 24 puntos por downsampling). SVG generado en Rust sin
+  (máx. 10 series × 24 puntos por downsampling). Las variables constantes como
+  altura/Talla se excluyen de tendencias (siguen en Mediciones). SVG generado en Rust sin
   librerías externas con ejes, línea, puntos, mín/máx/último/promedio y unidad;
   rango fijo por validación en dolor/ánimo; sin bandas clínicas ni
   recomendaciones. Markdown incluye la misma información como tablas y resumen

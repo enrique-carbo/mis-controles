@@ -358,6 +358,43 @@ mod tests {
     }
 
     #[test]
+    fn constant_height_is_not_rendered_as_trend() {
+        use crate::fixtures::sample_model;
+        use mc_domain::MeasurementInputType;
+
+        let mut model = sample_model(ReportLanguage::Es);
+        model.sections = ReportSections {
+            medications: false,
+            adherence: false,
+            measurements: false,
+            trends: true,
+            notes: false,
+        };
+        let components = vec![];
+        model.measurements = ["2026-12-10T09:00", "2026-12-12T09:00"]
+            .into_iter()
+            .map(|measured_at| crate::ReportMeasurement {
+                variable_id: "height".into(),
+                label_key: "variables.height.label".into(),
+                label: "Talla".into(),
+                input_type: MeasurementInputType::Number,
+                values: [("value".to_string(), 170.0)].into_iter().collect(),
+                components: components.clone(),
+                validation: None,
+                value: "170".into(),
+                unit: Some("cm".into()),
+                measured_at: measured_at.into(),
+                note: None,
+                recorded_by: None,
+            })
+            .collect();
+        let md = render_markdown(&model).unwrap();
+        assert!(md.contains("Sin datos suficientes para gráficos de tendencia."));
+        assert!(!md.contains("### Talla"));
+        assert!(!md.contains("| Fecha | Valor | Unidad |"));
+    }
+
+    #[test]
     fn rejects_a_report_without_sections() {
         let mut model = sample_model(ReportLanguage::Es);
         model.sections = ReportSections {
