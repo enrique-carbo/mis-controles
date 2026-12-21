@@ -150,6 +150,55 @@ vault. Para crear otro Admin, elegí el rol `Admin` en el paso anterior. Para
 cambiar el rol de un miembro existente, usá el selector que aparece a la derecha
 de su nombre.
 
+### ¿Cuántos usuarios soporta la app?
+
+No hay un límite fijo: se pueden agregar varios Admin, Editores y Lectores.
+Siempre debe quedar al menos un Admin activo, cada miembro tiene su propio PIN y
+su `member_<id>.enc`, y cada uno puede desbloquear el vault con su PIN.
+
+En la práctica conviene tener en cuenta:
+
+- **Velocidad de desbloqueo:** el PIN se prueba contra los envelopes de los
+  miembros con Argon2id hasta encontrar el correcto; con más miembros puede
+  tardar un poco más.
+- **PIN único por miembro:** si dos miembros comparten PIN, el desbloqueo puede
+  resolver el primer envelope que coincida y entrar con el miembro/rol
+  equivocado.
+- **Bloqueo por intentos:** el límite de 5 intentos fallidos es del dispositivo;
+  un PIN mal tipeado repetidamente puede bloquear temporalmente el desbloqueo
+  para todos (30 s con backoff hasta 15 min).
+
+Ejemplo de organización con 8 miembros activos: 2 Admin, 3 Editores para
+cuidadores de días de semana y 3 Editores para cuidadores de fin de semana.
+
+### Usuarios compartidos para cuidadores que rotan
+
+Si un grupo de cuidadores rota cada semana, se puede crear un miembro
+**Editor** compartido por turno (por ejemplo `Cuidador Finde (rotativo)`) en
+lugar de crear y revocar cuentas todas las semanas. Esto reduce la cantidad de
+miembros y acelera el desbloqueo.
+
+Recomendaciones:
+
+- Usar la cuenta compartida solo con rol **Editor** (nunca Admin). El manejo de
+  medicamentos, miembros, backups e informes queda en los Admin.
+- Si también rota el turno de semana, se puede tener otra cuenta compartida
+  (`Cuidador Semana (rotativo)`).
+- Cuando una persona pasa a ser fija, crearle su **cuenta individual** con su
+  propio PIN; a partir de ese momento debe registrar con su cuenta personal. La
+  compartida queda para quienes siguen rotando.
+- Cuando alguien deja de rotar, el Admin debe hacer **Cambiar PIN** en la cuenta
+  compartida para que el PIN anterior deje de funcionar. Conviene un PIN más
+  largo que 6 dígitos.
+- La autoría del informe mostrará el nombre de la cuenta compartida (por
+  ejemplo `Registrado por: Cuidador Finde (rotativo)`), no el nombre de la
+  persona. Si se necesita trazabilidad individual, usar una cuenta por persona.
+- Si ya no quedan cuidadores rotativos, se puede revocar la cuenta compartida:
+  sus eventos pasados conservan la autoría histórica.
+- Los backups anteriores conservan el envelope de la cuenta compartida con el
+  PIN que tenía en ese momento; hay que guardar los backups como material
+  sensible.
+
 ### Cambiar PIN, revocar y quitar acceso
 
 En **Miembros y roles**, sobre otro miembro activo:
