@@ -170,7 +170,9 @@ app, sin forks por plataforma.
 
 **CI (GitHub Actions):**
 - **Prerelease/release (`.github/workflows/release.yml`):** se dispara al pushear
-  un tag `v*`; compila en paralelo el APK release Android firmado, los bundles
+  un tag `v*`; primero corre un **gate de tests** (`pnpm test`, `pnpm build`,
+  `cargo test --workspace --locked` y `cargo check -p mis-controles --locked`) y
+  solo si pasa compila en paralelo el APK release Android firmado, los bundles
   Linux (`.deb` + `.AppImage`) y los instaladores Windows (`.msi` + NSIS `.exe`),
   aplana los assets, genera `SHA256SUMS.txt` y crea/actualiza el **GitHub
   Release** (marcado como prerelease si el tag contiene `-`) con todos los assets.

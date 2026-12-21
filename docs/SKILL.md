@@ -267,9 +267,12 @@ declarada en la config sin cambiar código Rust.
   reemplaza. Cualquier otro `{{...}}` debe completarse antes del tag.
 - Commitear las notas **antes** de pushear el tag. El workflow falla si falta
   `docs/releases/<tag>.md` o si quedan placeholders `{{...}}`.
-- El workflow aplana los assets, genera `SHA256SUMS.txt` con nombres planos y
-  crea/actualiza el GitHub Release (`--prerelease` si el tag tiene `-`; fuerza
-  `--draft=false` al actualizar uno existente).
+- El workflow primero corre el gate de tests (`pnpm test`, `pnpm build`,
+  `cargo test --workspace --locked`, `cargo check -p mis-controles --locked`);
+  si falla, no se construyen ni publican los binarios. Después aplana los
+  assets, genera `SHA256SUMS.txt` con nombres planos y crea/actualiza el GitHub
+  Release (`--prerelease` si el tag tiene `-`; fuerza `--draft=false` al
+  actualizar uno existente).
 - **MSI de Windows:** WiX exige una versión numérica. Si la versión de
   `tauri.conf.json` tiene sufijo prerelease con texto (p. ej. `0.1.0-alpha.2`),
   mantener `bundle.windows.wix.version` con un valor numérico
