@@ -231,6 +231,7 @@ Toda la documentación vive en `docs/`:
 
 - [DESIGN.md](./DESIGN.md) — arquitectura, modelo de dominio y decisiones de diseño
 - [SKILL.md](./SKILL.md) — convenciones para trabajar en el repo
+- [GUIAUSUARIO.md](./GUIAUSUARIO.md) — guía de uso de la app para pacientes y cuidadores
 - [ROADMAP.md](./ROADMAP.md) — fases y criterios de salida
 - [SECURITY.md](./SECURITY.md) — modelo de amenazas, garantías y límites
 - [docs/adr/](./adr/) — decisiones de arquitectura (ADR-0001 a ADR-0010)

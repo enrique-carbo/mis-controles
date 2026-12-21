@@ -53,6 +53,7 @@ mis-controles/
 ├── docs/                   # documentación (vive toda acá)
 │   ├── README.md
 │   ├── DESIGN.md
+│   ├── GUIAUSUARIO.md      # guía de uso para usuarios finales
 │   ├── ROADMAP.md
 │   ├── SKILL.md
 │   ├── SECURITY.md         # modelo de amenazas y garantías
@@ -285,5 +286,7 @@ declarada en la config sin cambiar código Rust.
    cada MB cuenta).
 5. Si la tarea cambia el modelo de datos o el formato de export, actualizar
    `docs/DESIGN.md`; si cambia el stack, actualizar `docs/README.md` también.
-6. Toda la documentación se edita en `docs/`, nunca en la raíz (excepto `LICENSE`
+6. Si la tarea cambia flujos visibles para el usuario (roles, navegación,
+   medicación, export, backups), actualizar `docs/GUIAUSUARIO.md`.
+7. Toda la documentación se edita en `docs/`, nunca en la raíz (excepto `LICENSE`
    y archivos estándar del repo).
