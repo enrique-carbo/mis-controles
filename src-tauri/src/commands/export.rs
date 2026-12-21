@@ -328,8 +328,8 @@ pub(crate) async fn export_report_for_session(
         ));
     }
     let language = parse_language(&input.language)?;
-    // Admin, Editor y Viewer pueden exportar; sólo se rechaza un miembro revocado.
-    require_role(session, &[Role::Admin, Role::Editor, Role::Viewer])?;
+    // Sólo un Admin activo puede generar informes PDF/Markdown.
+    require_role(session, &[Role::Admin])?;
 
     let profile = &session.profile;
     let members: HashMap<Uuid, String> = session
@@ -563,10 +563,10 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn viewer_can_export_pdf_and_markdown_in_requested_language() {
+    async fn admin_can_export_pdf_and_markdown_in_requested_language() {
         let vault_dir = tempfile::tempdir().unwrap();
         let out_dir = tempfile::tempdir().unwrap();
-        let session = seed_export_vault(vault_dir.path(), Role::Viewer).await;
+        let session = seed_export_vault(vault_dir.path(), Role::Admin).await;
 
         let result = export_report_for_session(
             &session,
@@ -600,7 +600,7 @@ mod tests {
         assert!(md.contains("Daily · 09:00"));
         assert!(md.contains("Blood Pressure"));
         assert!(md.contains("Taken"));
-        assert!(md.contains("Recorded by: Lector"));
+        assert!(md.contains("Recorded by: Admin"));
         assert!(md.contains("Nota de export"));
         assert!(md.contains("## Trends"));
         assert!(md.contains("### Blood Pressure · Systolic (mmHg)"));
@@ -666,7 +666,7 @@ mod tests {
     async fn rejects_invalid_range_empty_sections_and_language() {
         let vault_dir = tempfile::tempdir().unwrap();
         let out_dir = tempfile::tempdir().unwrap();
-        let session = seed_export_vault(vault_dir.path(), Role::Editor).await;
+        let session = seed_export_vault(vault_dir.path(), Role::Admin).await;
 
         let error = export_report_for_session(
             &session,
@@ -711,5 +711,29 @@ mod tests {
         assert_eq!(error.code, "validation_error");
 
         session.db.close().await;
+    }
+
+    #[tokio::test]
+    async fn editor_and_viewer_cannot_export_reports() {
+        for role in [Role::Editor, Role::Viewer] {
+            let vault_dir = tempfile::tempdir().unwrap();
+            let out_dir = tempfile::tempdir().unwrap();
+            let session = seed_export_vault(vault_dir.path(), role).await;
+            let error = export_report_for_session(
+                &session,
+                input(
+                    "2026-12-01",
+                    "2026-12-15",
+                    sections(true, true, true, true, true),
+                    "es",
+                ),
+                out_dir.path(),
+            )
+            .await
+            .unwrap_err();
+            assert_eq!(error.code, "forbidden");
+            assert_eq!(std::fs::read_dir(out_dir.path()).unwrap().count(), 0);
+            session.db.close().await;
+        }
     }
 }

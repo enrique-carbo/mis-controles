@@ -71,7 +71,7 @@ describe("NotesPanel", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Solo lectura: tu rol permite consultar y exportar, no registrar notas.",
+        "Solo lectura: tu rol permite consultar, no registrar notas.",
       ),
     ).toBeInTheDocument();
     expect(

@@ -131,5 +131,7 @@ describe("DailyLogger", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/Cardiología/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Neumonología/)).not.toBeInTheDocument();
+    // La altura es constante: se edita desde Antropometría, no se carga acá.
+    expect(screen.queryByText("Altura")).not.toBeInTheDocument();
   });
 });

@@ -23,7 +23,9 @@
     "lock": "Lock",
     "notes": "Notes",
     "menu": "Menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "anthropometry": "Anthropometry",
+    "profile": "Patient details"
   },
   "vault": {
     "setupTitle": "Create your vault",
@@ -125,7 +127,7 @@
     "errorEmpty": "Enter at least one value before saving.",
     "success": "Entry saved successfully.",
     "error": "Could not save the entry.",
-    "readOnly": "Read-only: your role allows viewing and exporting, not recording measurements."
+    "readOnly": "Read-only: your role allows viewing, not recording measurements."
   },
   "mood": {
     "title": "Quick mood check-in",
@@ -223,7 +225,7 @@
     "errorAction": "Could not record the action.",
     "summary": "Adherence",
     "summaryCount": "{{taken}} taken · {{late}} late · {{omitted}} omitted · {{pending}} pending",
-    "readOnly": "Read-only: your role allows viewing and exporting, not recording doses."
+    "readOnly": "Read-only: your role allows viewing, not recording doses."
   },
   "history": {
     "title": "History",
@@ -254,7 +256,10 @@
     "waistRefMale": "Orientation reference: > 102 cm in men is associated with higher cardiometabolic risk.",
     "waistRefFemale": "Orientation reference: > 88 cm in women is associated with higher cardiometabolic risk.",
     "waistRefOther": "Orientation references: > 102 cm in men and > 88 cm in women.",
-    "icaRef": "Orientation reference: WHtR near or above 0.5 is associated with higher risk."
+    "icaRef": "Orientation reference: WHtR near or above 0.5 is associated with higher risk.",
+    "editHeight": "Edit height",
+    "cancelEdit": "Cancel",
+    "heightHint": "Height is entered once. You can correct it if needed."
   },
   "profile": {
     "title": "Patient details",
@@ -460,6 +465,6 @@
     "saving": "Saving...",
     "saved": "Note saved.",
     "empty": "No notes recorded yet.",
-    "readOnly": "Read-only: your role allows viewing and exporting, not recording notes."
+    "readOnly": "Read-only: your role allows viewing, not recording notes."
   }
 }

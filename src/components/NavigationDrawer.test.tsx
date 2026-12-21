@@ -35,6 +35,12 @@ describe("NavigationDrawer", () => {
     expect(screen.getByRole("button", { name: "Notas" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Informe" })).toBeInTheDocument();
     expect(
+      screen.getByRole("button", { name: "Antropometría" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Datos del paciente" }),
+    ).toBeInTheDocument();
+    expect(
       screen.getByRole("button", { name: "Medicamentos" }),
     ).toBeInTheDocument();
 
@@ -44,6 +50,31 @@ describe("NavigationDrawer", () => {
 
     await user.click(screen.getByRole("button", { name: "Informe" }));
     expect(onSelect).toHaveBeenCalledWith("report");
+  });
+
+
+  it("oculta Informe y Datos del paciente para un Editor", () => {
+    render(
+      <NavigationDrawer
+        open
+        activeTab="today"
+        session={{ ...session, role: "editor", memberName: "Cuidador" }}
+        onSelect={() => undefined}
+        onClose={() => undefined}
+        onLock={() => undefined}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Notas" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Antropometría" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Informe" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Datos del paciente" }),
+    ).not.toBeInTheDocument();
   });
 
   it("se cierra con Escape y con el botón de cerrar", async () => {

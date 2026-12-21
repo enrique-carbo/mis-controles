@@ -199,7 +199,11 @@ temperatura y saturación de oxígeno), Antropométricas (peso, talla, cintura),
 Metabólicas (glucemia) y Subjetivas (dolor 1–10 y ánimo 1–5). El registro rápido
 de ánimo en la pantalla de inicio crea una medición `mood` en un toque (solo
 Admin/Editor), permite un solo registro por día local y después se oculta de
-Inicio hasta el día siguiente; la medición queda en el historial y el informe. Nuevas variables se agregan a la config sin tocar UI ni Rust.
+Inicio hasta el día siguiente; la medición queda en el historial y el informe.
+La altura marca `constant: true` en `VariableDefinition`: no se ofrece en el
+Registro Diario genérico y se carga/edita una sola vez desde Antropometría
+(permitiendo corregir errores), mientras peso y cintura siguen siendo variables
+repetibles. Nuevas variables se agregan a la config sin tocar UI ni Rust.
 La pantalla de inicio calcula IMC (peso/altura²) e ICA (cintura/altura) y muestra
 referencias orientativas de cintura según el sexo del perfil, sin emitir
 recomendaciones clínicas.
@@ -304,8 +308,11 @@ No hay sync de archivos ni adjuntos: fuera de alcance por diseño.
 
 ## Roles y topologías
 
-**Roles:** `admin` (configura todo, custodia el recovery), `editor` (registra eventos),
-`viewer` (solo lectura + export). Siempre hay al menos un `admin` activo.
+**Roles:** `admin` (configura todo, custodia el recovery, gestiona
+miembros/backups y es el único que puede generar y compartir informes PDF/Markdown),
+`editor` (registra eventos), `viewer` (solo lectura). Siempre hay al menos un
+`admin` activo. El `editor` no ve la sección Informe y el backend rechaza
+`export_report` con `forbidden` para roles que no sean `admin`.
 
 **El Admin configura:** vault, perfiles, miembros, enrolamiento de dispositivos,
 política de auto-lock, agenda de medicación (desde la prescripción), plantillas de

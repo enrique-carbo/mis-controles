@@ -23,7 +23,9 @@
     "lock": "Bloquear",
     "notes": "Notas",
     "menu": "Menú",
-    "closeMenu": "Cerrar menú"
+    "closeMenu": "Cerrar menú",
+    "anthropometry": "Antropometría",
+    "profile": "Datos del paciente"
   },
   "vault": {
     "setupTitle": "Crear tu vault",
@@ -125,7 +127,7 @@
     "errorEmpty": "Ingresá al menos un dato antes de guardar.",
     "success": "Registro guardado con éxito.",
     "error": "No se pudo guardar el registro.",
-    "readOnly": "Solo lectura: tu rol permite consultar y exportar, no registrar mediciones."
+    "readOnly": "Solo lectura: tu rol permite consultar, no registrar mediciones."
   },
   "mood": {
     "title": "Registro rápido de ánimo",
@@ -223,7 +225,7 @@
     "errorAction": "No se pudo registrar la acción.",
     "summary": "Adherencia",
     "summaryCount": "{{taken}} tomadas · {{late}} tardías · {{omitted}} omitidas · {{pending}} pendientes",
-    "readOnly": "Solo lectura: tu rol permite consultar y exportar, no registrar tomas."
+    "readOnly": "Solo lectura: tu rol permite consultar, no registrar tomas."
   },
   "history": {
     "title": "Historial",
@@ -254,7 +256,10 @@
     "waistRefMale": "Referencia orientativa: > 102 cm en hombres se asocia a mayor riesgo cardiometabólico.",
     "waistRefFemale": "Referencia orientativa: > 88 cm en mujeres se asocia a mayor riesgo cardiometabólico.",
     "waistRefOther": "Referencias orientativas: > 102 cm en hombres y > 88 cm en mujeres.",
-    "icaRef": "Referencia orientativa: ICA cercano o superior a 0,5 se asocia a mayor riesgo."
+    "icaRef": "Referencia orientativa: ICA cercano o superior a 0,5 se asocia a mayor riesgo.",
+    "editHeight": "Editar altura",
+    "cancelEdit": "Cancelar",
+    "heightHint": "La altura se carga una sola vez. Podés corregirla si hace falta."
   },
   "profile": {
     "title": "Datos del paciente",
@@ -460,6 +465,6 @@
     "saving": "Guardando...",
     "saved": "Nota guardada.",
     "empty": "Todavía no hay notas registradas.",
-    "readOnly": "Solo lectura: tu rol permite consultar y exportar, no registrar notas."
+    "readOnly": "Solo lectura: tu rol permite consultar, no registrar notas."
   }
 }

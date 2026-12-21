@@ -24,6 +24,8 @@ export interface VariableDefinition {
   icon: LucideIcon;
   validation?: VariableValidation;
   subFields?: VariableSubField[];
+  /** Variable constante (p. ej. altura): se carga una vez y se edita aparte. */
+  constant?: boolean;
 }
 
 export interface CategoryDefinition {

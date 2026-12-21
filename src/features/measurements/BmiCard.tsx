@@ -27,6 +27,7 @@ export function BmiCard({ session }: BmiCardProps) {
   const [storedHeight, setStoredHeight] = useState<number | null>(null);
   const [storedWaist, setStoredWaist] = useState<number | null>(null);
   const [heightInput, setHeightInput] = useState("");
+  const [editingHeight, setEditingHeight] = useState(false);
   const [waistInput, setWaistInput] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [status, setStatus] = useState<{
@@ -135,11 +136,24 @@ export function BmiCard({ session }: BmiCardProps) {
       await logMeasurements({ measuredAt, entries });
       setStatus({ kind: "success", text: t("bmi.saved") });
       await load();
+      if (editingHeight) setEditingHeight(false);
     } catch (error) {
       setStatus({ kind: "error", text: commandErrorMessage(error) });
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const startEditHeight = () => {
+    if (storedHeight !== null) setHeightInput(String(storedHeight));
+    setStatus(null);
+    setEditingHeight(true);
+  };
+
+  const cancelEditHeight = () => {
+    setHeightInput(storedHeight !== null ? String(storedHeight) : "");
+    setStatus(null);
+    setEditingHeight(false);
   };
 
   const waistReference =
@@ -157,25 +171,52 @@ export function BmiCard({ session }: BmiCardProps) {
       </h2>
 
       <div className="grid grid-cols-2 gap-3">
-        <label className="flex flex-col gap-1 text-xs text-(--color-muted)">
-          {t("bmi.height")}
-          <div className="relative">
-            <input
-              type="number"
-              inputMode="decimal"
-              min={50}
-              max={250}
-              step={0.1}
-              value={heightInput}
-              onChange={(e) => setHeightInput(e.target.value)}
-              placeholder="cm"
-              className="w-full rounded-lg border border-(--color-border) bg-transparent px-3 py-2.5 pr-10 text-sm text-(--color-text)"
-            />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-(--color-muted)">
-              cm
-            </span>
-          </div>
-        </label>
+        <div className="flex flex-col gap-1 text-xs text-(--color-muted)">
+          <span>{t("bmi.height")}</span>
+          {storedHeight !== null && !editingHeight ? (
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-(--color-border) px-3 py-2 text-sm text-(--color-text)">
+              <span>{storedHeight} cm</span>
+              {canRecord && (
+                <button
+                  type="button"
+                  onClick={startEditHeight}
+                  className="text-xs font-medium text-(--color-primary) underline underline-offset-2"
+                >
+                  {t("bmi.editHeight")}
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="relative">
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  aria-label={t("bmi.height")}
+                  min={50}
+                  max={250}
+                  step={0.1}
+                  value={heightInput}
+                  onChange={(e) => setHeightInput(e.target.value)}
+                  placeholder="cm"
+                  className="w-full rounded-lg border border-(--color-border) bg-transparent px-3 py-2.5 pr-10 text-sm text-(--color-text)"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-(--color-muted)">
+                  cm
+                </span>
+              </div>
+              {storedHeight !== null && (
+                <button
+                  type="button"
+                  onClick={cancelEditHeight}
+                  className="self-start text-[11px] text-(--color-muted) underline underline-offset-2"
+                >
+                  {t("bmi.cancelEdit")}
+                </button>
+              )}
+            </>
+          )}
+        </div>
 
         <label className="flex flex-col gap-1 text-xs text-(--color-muted)">
           {t("bmi.waist")}
@@ -187,6 +228,7 @@ export function BmiCard({ session }: BmiCardProps) {
             <input
               type="number"
               inputMode="decimal"
+              aria-label={t("bmi.waist")}
               min={30}
               max={250}
               step={0.1}
@@ -201,6 +243,10 @@ export function BmiCard({ session }: BmiCardProps) {
           </div>
         </label>
       </div>
+
+      <p className="text-[11px] text-(--color-muted)">
+        {t("bmi.heightHint")}
+      </p>
 
       <div className="flex flex-col gap-1 text-xs text-(--color-muted)">
         {t("bmi.weight")}

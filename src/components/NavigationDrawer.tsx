@@ -5,7 +5,10 @@ import logoUrl from "@/assets/logo.svg";
 import { AppVersion } from "@/components/AppVersion";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { NAV_ITEMS, type Tab } from "@/components/navigation";
+import {
+  getVisibleNavItems,
+  type Tab,
+} from "@/components/navigation";
 import type { SessionInfo } from "@/types";
 
 interface NavigationDrawerProps {
@@ -26,6 +29,7 @@ export function NavigationDrawer({
   onLock,
 }: NavigationDrawerProps) {
   const { t } = useTranslation();
+  const navItems = getVisibleNavItems(session.role);
 
   useEffect(() => {
     if (!open) return;
@@ -80,7 +84,7 @@ export function NavigationDrawer({
         </div>
 
         <nav className="mt-5 flex flex-1 flex-col gap-1 overflow-y-auto">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (

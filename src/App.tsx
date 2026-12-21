@@ -7,8 +7,8 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { AppVersion } from "@/components/AppVersion";
 import { NavigationDrawer } from "@/components/NavigationDrawer";
 import {
-  NAV_ITEMS,
   PRIMARY_NAV_ITEMS,
+  getVisibleNavItems,
   type Tab,
 } from "@/components/navigation";
 import { NotesPanel } from "@/features/notes/NotesPanel";
@@ -106,6 +106,7 @@ function App() {
   const canRecord = session.role === "admin" || session.role === "editor";
   const wideTab = tab === "today" || tab === "report";
   const isSecondaryTab = !PRIMARY_NAV_ITEMS.some((item) => item.id === tab);
+  const navItems = getVisibleNavItems(session.role);
 
   return (
     <div className="min-h-dvh bg-(--color-bg) lg:flex">
@@ -122,7 +123,7 @@ function App() {
         </div>
 
         <nav className="mt-6 flex flex-1 flex-col gap-1">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
             return (
@@ -166,7 +167,7 @@ function App() {
         </div>
       </aside>
 
-      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-24 pt-6 lg:mx-0 lg:max-w-none lg:flex-1 lg:px-8 lg:pb-8 lg:pt-8">
+      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-6 lg:mx-0 lg:max-w-none lg:flex-1 lg:px-8 lg:pb-8 lg:pt-8">
         <div
           className={`mx-auto w-full lg:flex lg:min-h-full lg:flex-1 lg:flex-col ${
             wideTab ? "lg:max-w-5xl" : "lg:max-w-3xl"
@@ -220,16 +221,7 @@ function App() {
           <main className="flex-1">
             {tab === "today" && (
               <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
-                <div className="space-y-4">
-                  <QuickMoodCard readOnly={!canRecord} />
-                  <BmiCard session={session} />
-                  {isAdmin && (
-                    <PatientProfileCard
-                      session={session}
-                      onUpdated={setSession}
-                    />
-                  )}
-                </div>
+                <QuickMoodCard readOnly={!canRecord} />
                 <MedicationLog
                   refreshKey={medsRefreshKey}
                   canRecord={canRecord}
@@ -250,8 +242,12 @@ function App() {
               />
             )}
             {tab === "vitals" && <MeasurementHistory />}
+            {tab === "anthropometry" && <BmiCard session={session} />}
             {tab === "notes" && <NotesPanel readOnly={!canRecord} />}
-            {tab === "report" && (
+            {tab === "profile" && isAdmin && (
+              <PatientProfileCard session={session} onUpdated={setSession} />
+            )}
+            {tab === "report" && isAdmin && (
               <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
                 <ExportReport />
                 {isAdmin && (

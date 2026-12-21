@@ -129,7 +129,8 @@ se persisten como eventos.
 Las variables viven en **`src/config/variables.ts`** (fuente única de la definición):
 `CATEGORIES` (id, labelKey, emoji, descriptionKey, color) y `CLINICAL_VARIABLES:
 VariableDefinition[]` (id, labelKey, category, inputType `number|composite|range`,
-unit, icon de lucide-react, validation `{min,max,step}`, subFields para composite).
+unit, icon de lucide-react, validation `{min,max,step}`, subFields para composite,
+`constant` para variables que se cargan una vez como la altura).
 Helpers: `getVariableById`, `getCategoryLabel`, `getUniqueCategories`. Los textos
 visibles se resuelven con i18next desde `labelKey` en `es` y `en` (catálogo
 compartido en `locales/`, con test de paridad de claves).
@@ -244,7 +245,7 @@ declarada en la config sin cambiar código Rust.
   backup/restore formato 2 con miembros, restore de backup legado formato 1,
   migración de `vault.envelope.json` a `member_<id>.enc`, operaciones de miembros
   (crear, reset PIN, rol, revocar), rate limiting de PIN y exportación dual PDF +
-  Markdown (rango, secciones, idioma, roles incluido Viewer).
+  Markdown (rango, secciones, idioma; sólo Admin, rechazando Editor/Viewer).
 - **Frontend:** Vitest + Testing Library (`pnpm test`, tests en `src/**/*.test.tsx`),
   mockeando `@tauri-apps/api/core` con `invoke`. Cubrir flujos críticos: registrar
   toma en dos toques, omitir con motivo, guardar medición y ánimo rápido, exportar y

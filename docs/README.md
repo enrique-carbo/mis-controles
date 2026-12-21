@@ -27,7 +27,8 @@ de memoria, anota en papel y coordina con el resto de la familia por mensajería
 - **Miembros y roles:** Admin, Editor y Lector con PIN y envelope propios
   (`member_<id>.enc`), autoría por miembro en cada evento, revocación y política
   biométrica de tablet compartida (`disabled | admin_only | any_member`). La
-  biometría solo desbloquea el dispositivo; no reemplaza miembro + PIN.
+  biometría solo desbloquea el dispositivo; no reemplaza miembro + PIN. Solo un
+  Admin puede administrar miembros/backups y generar informes PDF/Markdown.
 - **Medicación crónica:** pautas diarias, semanales o cada N días, con dosis por
   toma, tratamiento temporal, color de etiqueta y revisiones versionadas
   (`medication_revisions`, con vigencia desde la fecha de edición).
@@ -40,7 +41,9 @@ de memoria, anota en papel y coordina con el resto de la familia por mensajería
   historial por mes/variable, IMC e índice cintura-altura (ICA) en el inicio y
   registro rápido de ánimo en un toque, una sola vez por día local: al
   completarlo desaparece de Inicio hasta el día siguiente y queda como medición
-  `mood` en el historial/informe.
+  `mood` en el historial/informe. La altura es constante (`constant: true`): no
+  aparece en Registro Diario, se carga una vez desde Antropometría y se puede
+  corregir con “Editar altura”; peso y cintura siguen siendo repetibles.
 - **i18n completo ES/EN:** toda la UI y el informe se traducen; selector de
   idioma persistido como preferencia no sensible (`miscontroles.language`).
 - **Export para el médico:** PDF y Markdown generados en una sola operación,
@@ -66,9 +69,10 @@ de memoria, anota en papel y coordina con el resto de la familia por mensajería
 - **Android Keystore:** desbloqueo con huella/rostro con política de dispositivo;
   desactivar la biometría o cambiar de vault invalida la entrada anterior.
 - **Mobile-first con desktop:** bottom nav de 5 accesos principales y menú
-  hamburguesa (navigation drawer) con todas las secciones, incluida **Notas** e
-  **Informe**; desde `lg` (≥1024 px) sidebar fija y grillas más anchas para
-  revisar y exportar en desktop.
+  hamburguesa (navigation drawer) con el resto de secciones: **Antropometría**,
+  **Notas**, **Informe** y **Datos del paciente** (estas dos últimas solo Admin),
+  además de idioma, tema, versión y bloqueo. Desde `lg` (≥1024 px) sidebar fija y
+  grillas más anchas para revisar y exportar en desktop.
 
 ### Planificado
 

@@ -122,6 +122,7 @@ export const CLINICAL_VARIABLES: VariableDefinition[] = [
     unit: "cm",
     icon: Ruler,
     validation: { min: 50, max: 250, step: 0.1 },
+    constant: true,
   },
   {
     id: "waist_circumference",

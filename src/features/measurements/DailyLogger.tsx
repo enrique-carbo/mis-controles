@@ -41,10 +41,9 @@ export function DailyLogger({ onSubmit, readOnly = false }: DailyLoggerProps) {
   } | null>(null);
 
   const visibleVariables = useMemo(() => {
-    if (activeCategory === "all") return CLINICAL_VARIABLES;
-    return CLINICAL_VARIABLES.filter(
-      (variable) => variable.category === activeCategory,
-    );
+    const loggable = CLINICAL_VARIABLES.filter((variable) => !variable.constant);
+    if (activeCategory === "all") return loggable;
+    return loggable.filter((variable) => variable.category === activeCategory);
   }, [activeCategory]);
 
   const setSimpleValue = (variableId: string, raw: string) => {

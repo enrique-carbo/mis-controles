@@ -68,7 +68,8 @@ protege la implementación actual y lo que no. Las decisiones puntuales están e
 - **Export:** el PDF y el Markdown se generan localmente con el catálogo de
   traducciones compartido; los gráficos de tendencia son SVG generados en Rust y
   embebidos en Typst sin librerías externas. No se sube nada a ningún servicio y
-  el contenido exportado es texto plano.
+  el contenido exportado es texto plano. Sólo un `admin` activo puede generar o
+  compartir informes; `editor` y `viewer` reciben `forbidden`.
 
 ### Qué NO protege
 
