@@ -235,7 +235,9 @@
     "total": "{{count}} dosis programadas",
     "lastDoses": "Últimas tomas",
     "empty": "Sin registros en este mes.",
-    "noTaken": "Todavía no hay tomas registradas."
+    "noTaken": "Todavía no hay tomas registradas.",
+    "dayDetail": "Detalle del día",
+    "closeDay": "Cerrar detalle del día"
   },
   "bmi": {
     "title": "Antropometría",

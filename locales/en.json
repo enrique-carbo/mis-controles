@@ -235,7 +235,9 @@
     "total": "{{count}} scheduled doses",
     "lastDoses": "Latest doses",
     "empty": "No records this month.",
-    "noTaken": "No doses recorded yet."
+    "noTaken": "No doses recorded yet.",
+    "dayDetail": "Day details",
+    "closeDay": "Close day details"
   },
   "bmi": {
     "title": "Anthropometry",

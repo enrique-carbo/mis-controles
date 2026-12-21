@@ -33,7 +33,8 @@ de memoria, anota en papel y coordina con el resto de la familia por mensajería
   toma, tratamiento temporal, color de etiqueta y revisiones versionadas
   (`medication_revisions`, con vigencia desde la fecha de edición).
 - **Registro de tomas en dos toques:** confirmar toma, omitir con motivo,
-  adherencia mensual y autoría visible. Las tomas se derivan de la pauta
+  adherencia mensual y **detalle de adherencia por día** al seleccionar un día
+  del calendario, con autoría visible. Las tomas se derivan de la pauta
   respetando zona horaria IANA y cambios de horario (DST).
 - **Signos vitales y mediciones configurables:** presión arterial, frecuencia
   cardíaca, frecuencia respiratoria, temperatura, saturación de oxígeno, peso,

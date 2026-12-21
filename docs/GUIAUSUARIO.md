@@ -285,7 +285,10 @@ fecha y hora.
 ## Historial
 
 - Navegá entre meses con las flechas.
-- Cada día muestra un recuadro con los puntos de estado de sus dosis.
+- Cada día muestra un recuadro con los puntos de estado de sus dosis; tocá un
+  día para seleccionarlo y ver en el panel derecho su adherencia, el resumen
+  (tomadas, tardías, omitidas, pendientes) y el detalle de sus dosis con estado.
+- Tocá nuevamente el día o la **X** para volver a **Últimas tomas**.
 - Se ve el porcentaje de adherencia y la cantidad de dosis programadas del mes.
 - En **Últimas tomas** están las últimas dosis registradas con medicamento,
   dosis y horario.
