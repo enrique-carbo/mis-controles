@@ -3,7 +3,7 @@
 Guía práctica para usar MisControles: historia clínica personal y gestor de
 medicación crónica, local-first y cifrado en el dispositivo.
 
-> Aplica a la versión `0.1.0-alpha.2` o posterior. Los nombres de botones se
+> Aplica a la versión `0.1.0-alpha.3` o posterior. Los nombres de botones se
 > muestran en español; la interfaz también está disponible en inglés.
 
 ## Índice
@@ -500,7 +500,7 @@ clave del vault en el Android Keystore protegida por biometría.
   menú móvil. Cambia toda la interfaz; el idioma del informe se elige aparte.
 - **Tema:** botón de luna/sol para alternar **claro** u **oscuro**. La
   preferencia se recuerda y se aplica a toda la app, incluidos controles nativos.
-- **Versión:** se muestra como `v0.1.0-alpha.2` (o la versión instalada) en la
+- **Versión:** se muestra como `v0.1.0-alpha.3` (o la versión instalada) en la
   pantalla de bloqueo, sidebar, header/drawer.
 
 ## Flujo diario recomendado
