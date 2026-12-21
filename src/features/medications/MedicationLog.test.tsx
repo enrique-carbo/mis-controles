@@ -30,6 +30,7 @@ function pendingDoses(): DailyDosesDto {
       late: 0,
       omitted: 0,
       pending: 1,
+      unrecorded: 0,
       adherencePercent: 0,
     },
   };
@@ -50,6 +51,7 @@ function takenDoses(): DailyDosesDto {
       late: 0,
       omitted: 0,
       pending: 0,
+      unrecorded: 0,
       adherencePercent: 100,
     },
   };
@@ -70,6 +72,7 @@ function omittedDoses(): DailyDosesDto {
       late: 0,
       omitted: 1,
       pending: 0,
+      unrecorded: 0,
       adherencePercent: 0,
     },
   };
@@ -174,5 +177,53 @@ describe("MedicationLog", () => {
       });
     });
     expect(await screen.findByText("Omitida")).toBeInTheDocument();
+  });
+
+  it("muestra Sin registro para una dosis vencida y permite regularizarla", async () => {
+    const user = userEvent.setup();
+    mockInvoke.mockImplementation(async (command: string) => {
+      if (command === "get_daily_doses") {
+        return {
+          ...pendingDoses(),
+          slots: [
+            {
+              ...pendingDoses().slots[0],
+              status: "unrecorded",
+              overdue: false,
+            },
+          ],
+          summary: {
+            expected: 1,
+            taken: 0,
+            late: 0,
+            omitted: 0,
+            pending: 0,
+            unrecorded: 1,
+            adherencePercent: 0,
+          },
+        };
+      }
+      if (command === "record_dose_taken") {
+        return { eventId: "evt-3", status: "late" };
+      }
+      throw new Error(`comando inesperado: ${command}`);
+    });
+
+    render(<MedicationLog />);
+
+    expect(await screen.findByText("Sin registro")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Enalapril/ }));
+    expect(
+      screen.getByText("¿Registrar la toma de esta dosis?"),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Confirmar toma" }),
+    );
+    await waitFor(() =>
+      expect(mockInvoke).toHaveBeenCalledWith("record_dose_taken", {
+        medicationId: "med-1",
+        scheduledAt: "2026-12-18T12:00:00.000Z",
+      }),
+    );
   });
 });

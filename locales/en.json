@@ -211,7 +211,8 @@
       "pending": "Pending",
       "taken": "Taken",
       "late": "Late",
-      "omitted": "Omitted"
+      "omitted": "Omitted",
+      "unrecorded": "Not recorded"
     },
     "overdue": "Overdue",
     "confirmTitle": "Confirm dose",
@@ -224,7 +225,7 @@
     "saving": "Saving...",
     "errorAction": "Could not record the action.",
     "summary": "Adherence",
-    "summaryCount": "{{taken}} taken · {{late}} late · {{omitted}} omitted · {{pending}} pending",
+    "summaryCount": "{{taken}} taken · {{late}} late · {{omitted}} omitted · {{unrecorded}} not recorded · {{pending}} pending",
     "readOnly": "Read-only: your role allows viewing, not recording doses."
   },
   "history": {
@@ -416,7 +417,8 @@
     "disclaimer": "Document generated locally by MisControles. It is not a medical device or clinical recommendation.",
     "date": "Date",
     "value": "Value",
-    "unit": "Unit"
+    "unit": "Unit",
+    "unrecorded": "not recorded"
   },
   "errors": {
     "unexpected": "An unexpected error occurred.",

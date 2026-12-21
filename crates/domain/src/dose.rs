@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use chrono::{DateTime, Duration, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -14,6 +14,7 @@ pub enum DoseSlotStatus {
     Taken,
     Late,
     Omitted,
+    Unrecorded,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -36,6 +37,7 @@ pub struct AdherenceSummary {
     pub late: usize,
     pub omitted: usize,
     pub pending: usize,
+    pub unrecorded: usize,
 }
 
 impl AdherenceSummary {
@@ -48,6 +50,7 @@ impl AdherenceSummary {
                 DoseSlotStatus::Late => summary.late += 1,
                 DoseSlotStatus::Omitted => summary.omitted += 1,
                 DoseSlotStatus::Pending => summary.pending += 1,
+                DoseSlotStatus::Unrecorded => summary.unrecorded += 1,
             }
         }
         summary
@@ -105,6 +108,7 @@ pub fn derive_dose_slots(
                     Some(DoseStatus::Taken) => DoseSlotStatus::Taken,
                     Some(DoseStatus::Late) => DoseSlotStatus::Late,
                     Some(DoseStatus::Omitted) => DoseSlotStatus::Omitted,
+                    None if now > scheduled_at + Duration::hours(24) => DoseSlotStatus::Unrecorded,
                     None => DoseSlotStatus::Pending,
                 };
                 let overdue = status == DoseSlotStatus::Pending
@@ -245,7 +249,13 @@ mod tests {
         assert_eq!(omitted.status, Some(DoseStatus::Omitted));
 
         // La omisión registrada después gana sobre la toma para el mismo slot.
-        let slots = derive_dose_slots(&[med.clone()], &[taken, omitted, late.clone()], date, date, now);
+        let slots = derive_dose_slots(
+            &[med.clone()],
+            &[taken, omitted, late.clone()],
+            date,
+            date,
+            now,
+        );
         assert_eq!(slots[0].status, DoseSlotStatus::Omitted);
         assert_eq!(slots[1].status, DoseSlotStatus::Late);
 
@@ -254,6 +264,43 @@ mod tests {
         assert_eq!(summary.omitted, 1);
         assert_eq!(summary.late, 1);
         assert_eq!(summary.adherence_percent(), 50);
+    }
+
+    #[test]
+    fn marks_unrecorded_after_24_hours() {
+        let med = medication();
+        let date = NaiveDate::from_ymd_opt(2026, 3, 10).unwrap();
+        let morning = Utc.with_ymd_and_hms(2026, 3, 10, 12, 0, 0).unwrap(); // 09:00 local
+
+        // En el límite exacto de 24 h todavía no pasó a "Sin registro".
+        let at_limit = derive_dose_slots(
+            &[med.clone()],
+            &[],
+            date,
+            date,
+            morning + Duration::hours(24),
+        );
+        assert_eq!(at_limit[0].status, DoseSlotStatus::Pending);
+        assert!(at_limit[0].overdue);
+
+        let after_limit = derive_dose_slots(
+            &[med],
+            &[],
+            date,
+            date,
+            morning + Duration::hours(24) + Duration::minutes(1),
+        );
+        assert_eq!(after_limit[0].status, DoseSlotStatus::Unrecorded);
+        assert!(!after_limit[0].overdue);
+        // La segunda dosis (21:00 local) todavía no superó 24 h.
+        assert_eq!(after_limit[1].status, DoseSlotStatus::Pending);
+        assert!(after_limit[1].overdue);
+
+        let summary = AdherenceSummary::from_slots(&after_limit);
+        assert_eq!(summary.expected, 2);
+        assert_eq!(summary.unrecorded, 1);
+        assert_eq!(summary.pending, 1);
+        assert_eq!(summary.adherence_percent(), 0);
     }
 
     #[test]
@@ -296,13 +343,6 @@ mod tests {
         let date = NaiveDate::from_ymd_opt(2026, 3, 10).unwrap();
         let instant = med.dose_instants_for_local_date(date)[0];
         let wrong = instant + Duration::minutes(5);
-        assert!(Event::medication_taken(
-            &med,
-            wrong,
-            wrong,
-            Uuid::now_v7(),
-            wrong,
-        )
-        .is_err());
+        assert!(Event::medication_taken(&med, wrong, wrong, Uuid::now_v7(), wrong,).is_err());
     }
 }

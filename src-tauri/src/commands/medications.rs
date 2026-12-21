@@ -295,6 +295,7 @@ pub struct AdherenceDto {
     pub late: usize,
     pub omitted: usize,
     pub pending: usize,
+    pub unrecorded: usize,
     pub adherence_percent: u8,
 }
 
@@ -306,6 +307,7 @@ impl From<AdherenceSummary> for AdherenceDto {
             late: summary.late,
             omitted: summary.omitted,
             pending: summary.pending,
+            unrecorded: summary.unrecorded,
             adherence_percent: summary.adherence_percent(),
         }
     }

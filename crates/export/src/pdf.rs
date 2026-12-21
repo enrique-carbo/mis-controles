@@ -123,7 +123,7 @@ fn build_typst_document(model: &ReportModel) -> (String, Vec<(String, String)>) 
             tr.t("report.headings.adherence")
         ));
         out.push_str(&format!(
-            "{}: *{}%* — {}: {}, {}: {}, {}: {}, {}: {}\n",
+            "{}: *{}%* — {}: {}, {}: {}, {}: {}, {}: {}, {}: {}\n",
             tr.t("report.adherence"),
             model.adherence.adherence_percent(),
             tr.t("report.taken"),
@@ -132,6 +132,8 @@ fn build_typst_document(model: &ReportModel) -> (String, Vec<(String, String)>) 
             model.adherence.late,
             tr.t("report.omitted"),
             model.adherence.omitted,
+            tr.t("report.unrecorded"),
+            model.adherence.unrecorded,
             tr.t("report.pending"),
             model.adherence.pending
         ));

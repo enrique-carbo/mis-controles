@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CheckCircle2, Circle, Clock, XCircle } from "lucide-react";
+import { CheckCircle2, Circle, CircleOff, Clock, XCircle } from "lucide-react";
 import {
   commandErrorMessage,
   getDailyDoses,
@@ -117,6 +117,7 @@ export function MedicationLog({
               taken: doses.summary.taken,
               late: doses.summary.late,
               omitted: doses.summary.omitted,
+              unrecorded: doses.summary.unrecorded,
               pending: doses.summary.pending,
             })}
           </p>
@@ -141,6 +142,8 @@ export function MedicationLog({
             const key = slotKey(slot);
             const isSelected = selectedKey === key;
             const isPending = slot.status === "pending";
+            const isUnrecorded = slot.status === "unrecorded";
+            const isActionable = isPending || isUnrecorded;
             return (
               <li
                 key={key}
@@ -151,14 +154,16 @@ export function MedicationLog({
                       ? "border-(--color-warning-border) bg-(--color-warning-soft)"
                       : slot.status === "omitted"
                         ? "border-(--color-border) bg-(--color-surface-muted)"
-                        : slot.overdue
+                        : isUnrecorded
                           ? "border-(--color-danger-border) bg-(--color-danger-soft)"
-                          : "border-(--color-border) bg-(--color-surface)"
+                          : slot.overdue
+                            ? "border-(--color-danger-border) bg-(--color-danger-soft)"
+                            : "border-(--color-border) bg-(--color-surface)"
                 }`}
               >
                 <button
                   type="button"
-                  disabled={!isPending || !canRecord}
+                  disabled={!isActionable || !canRecord}
                   onClick={() => {
                     setSelectedKey(key);
                     setOmitMode(false);
@@ -177,6 +182,11 @@ export function MedicationLog({
                     ) : slot.status === "omitted" ? (
                       <XCircle
                         className="size-6 text-(--color-subtle-text)"
+                        aria-hidden="true"
+                      />
+                    ) : isUnrecorded ? (
+                      <CircleOff
+                        className="size-6 text-(--color-danger)"
                         aria-hidden="true"
                       />
                     ) : (
@@ -202,7 +212,7 @@ export function MedicationLog({
                   </span>
                 </button>
 
-                {isSelected && isPending && canRecord && (
+                {isSelected && isActionable && canRecord && (
                   <div className="mt-3 space-y-3 border-t border-(--color-border) pt-3">
                     {!omitMode ? (
                       <>

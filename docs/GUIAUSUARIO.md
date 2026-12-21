@@ -272,15 +272,19 @@ En el plan y en el historial cada dosis esperada tiene un estado:
 | **Tomada** | El cuidador confirmó la toma dentro del margen de tolerancia (o antes de que venza). |
 | **Tardía** | El cuidador confirmó la toma después de la tolerancia. Cuenta como registrada, pero queda marcada como tardía. |
 | **Omitida** | El cuidador indicó explícitamente que no se administró, con motivo opcional. |
+| **Sin registro** | Pasaron más de 24 horas desde la hora pautada y la dosis sigue sin registrarse. Es un estado derivado (no se guarda un evento); si se regulariza después, pasa a Tardía u Omitida. |
 
 La **adherencia** es el porcentaje de dosis registradas (tomadas + tardías)
-sobre las dosis esperadas del período. Las dosis pendientes siguen apareciendo
-aunque haya pasado su horario.
+sobre las dosis esperadas del período. Las dosis pendientes y las que quedaron
+**sin registro** no suman como tomadas.
 
 En el **Historial**, los puntos de colores del calendario indican el estado:
-verde para tomadas, ámbar para tardías, gris para omitidas y claro para
-pendientes. La lista **Últimas tomas** muestra las últimas registradas con su
-fecha y hora.
+verde para tomadas, ámbar para tardías, gris para omitidas, rojo para **sin
+registro** y claro para pendientes. La lista **Últimas tomas** muestra las
+últimas registradas con su fecha y hora.
+
+Una dosis **Sin registro** todavía se puede tocar en el plan para confirmarla
+como toma (quedará como **Tardía**) o para registrarla como **Omitida**.
 
 ## Historial
 

@@ -125,6 +125,7 @@ impl ReportTranslator {
             DoseSlotStatus::Late => self.t("doses.status.late"),
             DoseSlotStatus::Omitted => self.t("doses.status.omitted"),
             DoseSlotStatus::Pending => self.t("doses.status.pending"),
+            DoseSlotStatus::Unrecorded => self.t("doses.status.unrecorded"),
         }
     }
 
@@ -224,6 +225,8 @@ mod tests {
         );
         assert_eq!(en.status_label(DoseSlotStatus::Taken), "Taken");
         assert_eq!(es.status_label(DoseSlotStatus::Omitted), "Omitida");
+        assert_eq!(es.status_label(DoseSlotStatus::Unrecorded), "Sin registro");
+        assert_eq!(en.status_label(DoseSlotStatus::Unrecorded), "Not recorded");
     }
 
     #[test]

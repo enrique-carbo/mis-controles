@@ -108,7 +108,7 @@ pub fn render_markdown(model: &ReportModel) -> Result<String, ExportError> {
     if model.sections.adherence {
         out.push_str(&format!("\n## {}\n\n", tr.t("report.headings.adherence")));
         out.push_str(&format!(
-            "**{}:** {}% — {}: {}, {}: {}, {}: {}, {}: {}\n",
+            "**{}:** {}% — {}: {}, {}: {}, {}: {}, {}: {}, {}: {}\n",
             tr.t("report.adherence"),
             model.adherence.adherence_percent(),
             tr.t("report.taken"),
@@ -117,6 +117,8 @@ pub fn render_markdown(model: &ReportModel) -> Result<String, ExportError> {
             model.adherence.late,
             tr.t("report.omitted"),
             model.adherence.omitted,
+            tr.t("report.unrecorded"),
+            model.adherence.unrecorded,
             tr.t("report.pending"),
             model.adherence.pending
         ));
@@ -286,6 +288,7 @@ mod tests {
         assert!(es.contains("Presión Arterial"));
         assert!(es.contains("Tomada"));
         assert!(es.contains("Registrado por: Admin"));
+        assert!(es.contains("sin registro: 0"));
 
         let en = render_markdown(&sample_model(ReportLanguage::En)).unwrap();
         assert!(en.contains("# MisControles Report"));
@@ -295,6 +298,7 @@ mod tests {
         assert!(en.contains("Blood Pressure"));
         assert!(en.contains("Taken"));
         assert!(en.contains("Recorded by: Admin"));
+        assert!(en.contains("not recorded: 0"));
         assert!(en.contains("Female"));
         assert!(!en.contains("Presión Arterial"));
     }

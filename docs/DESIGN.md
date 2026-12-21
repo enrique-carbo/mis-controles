@@ -146,6 +146,9 @@ Vault
 - **Dosis pendientes:** no se persisten como eventos. Se derivan de la pauta de la
   medicación para el rango consultado, en la zona horaria del perfil (manejando DST).
   Al actuar sobre una dosis (registrar u omitir) se emite el evento correspondiente.
+  Si una dosis esperada sigue sin registro después de 24 h desde su hora pautada,
+  pasa al estado derivado `unrecorded` (**Sin registro**) y deja de contarse como
+  pendiente; la adherencia la sigue considerando no registrada.
 - **Loop de dos toques:** (1) tocar la tarjeta de la dosis pendiente → se abre la hoja
   de confirmación con hora y estado pre-cargados; (2) confirmar. Omitir sigue el mismo
   flujo con selección de motivo. El registro se puede hacer aunque la hora pautada ya

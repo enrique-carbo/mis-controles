@@ -98,13 +98,15 @@ export function MedicationHistory() {
       late: 0,
       omitted: 0,
       pending: 0,
+      unrecorded: 0,
       adherencePercent: 0,
     };
     for (const slot of selectedSlots) {
       if (slot.status === "taken") summary.taken += 1;
       else if (slot.status === "late") summary.late += 1;
       else if (slot.status === "omitted") summary.omitted += 1;
-      else summary.pending += 1;
+      else if (slot.status === "pending") summary.pending += 1;
+      else summary.unrecorded += 1;
     }
     summary.adherencePercent =
       summary.expected === 0
@@ -133,7 +135,9 @@ export function MedicationHistory() {
         ? "bg-(--color-warning-dot)"
         : slot.status === "omitted"
           ? "bg-slate-400"
-          : "bg-slate-200";
+          : slot.status === "unrecorded"
+            ? "bg-(--color-danger)"
+            : "bg-slate-200";
 
   return (
     <section className="space-y-4 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-4 lg:space-y-0">
@@ -214,14 +218,17 @@ export function MedicationHistory() {
                   )
                 }
                 className={`aspect-square rounded-lg border p-1 text-left ${
-                  day.slots.some((slot) => slot.status === "omitted")
-                    ? "border-(--color-border-strong) bg-(--color-surface-muted)"
-                    : day.slots.some(
-                          (slot) =>
-                            slot.status === "taken" || slot.status === "late",
-                        )
-                      ? "border-(--color-success-border) bg-(--color-success-soft)"
-                      : "border-(--color-border) bg-transparent"
+                  day.slots.some((slot) => slot.status === "unrecorded")
+                    ? "border-(--color-danger-border) bg-(--color-danger-soft)"
+                    : day.slots.some((slot) => slot.status === "omitted")
+                      ? "border-(--color-border-strong) bg-(--color-surface-muted)"
+                      : day.slots.some(
+                            (slot) =>
+                              slot.status === "taken" ||
+                              slot.status === "late",
+                          )
+                        ? "border-(--color-success-border) bg-(--color-success-soft)"
+                        : "border-(--color-border) bg-transparent"
                 } ${
                   selectedDayKey === day.key
                     ? "ring-2 ring-(--color-primary) ring-offset-1 ring-offset-(--color-surface)"
@@ -281,6 +288,7 @@ export function MedicationHistory() {
                     taken: selectedSummary.taken,
                     late: selectedSummary.late,
                     omitted: selectedSummary.omitted,
+                    unrecorded: selectedSummary.unrecorded,
                     pending: selectedSummary.pending,
                   })}
                 </p>

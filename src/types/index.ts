@@ -172,7 +172,12 @@ export interface MedicationInput {
   color?: string;
 }
 
-export type DoseSlotStatus = "pending" | "taken" | "late" | "omitted";
+export type DoseSlotStatus =
+  | "pending"
+  | "taken"
+  | "late"
+  | "omitted"
+  | "unrecorded";
 
 export interface DoseSlotDto {
   medicationId: string;
@@ -189,6 +194,7 @@ export interface AdherenceDto {
   late: number;
   omitted: number;
   pending: number;
+  unrecorded: number;
   adherencePercent: number;
 }
 

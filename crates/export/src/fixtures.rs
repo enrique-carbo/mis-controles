@@ -106,6 +106,7 @@ pub fn sample_model(language: ReportLanguage) -> ReportModel {
             late: 0,
             omitted: 0,
             pending: 0,
+            unrecorded: 0,
         },
         measurements: vec![
             bp(

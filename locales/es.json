@@ -211,7 +211,8 @@
       "pending": "Pendiente",
       "taken": "Tomada",
       "late": "Tardía",
-      "omitted": "Omitida"
+      "omitted": "Omitida",
+      "unrecorded": "Sin registro"
     },
     "overdue": "Atrasada",
     "confirmTitle": "Confirmar toma",
@@ -224,7 +225,7 @@
     "saving": "Guardando...",
     "errorAction": "No se pudo registrar la acción.",
     "summary": "Adherencia",
-    "summaryCount": "{{taken}} tomadas · {{late}} tardías · {{omitted}} omitidas · {{pending}} pendientes",
+    "summaryCount": "{{taken}} tomadas · {{late}} tardías · {{omitted}} omitidas · {{unrecorded}} sin registro · {{pending}} pendientes",
     "readOnly": "Solo lectura: tu rol permite consultar, no registrar tomas."
   },
   "history": {
@@ -416,7 +417,8 @@
     "disclaimer": "Documento generado localmente por MisControles. No constituye un dispositivo médico ni una recomendación clínica.",
     "date": "Fecha",
     "value": "Valor",
-    "unit": "Unidad"
+    "unit": "Unidad",
+    "unrecorded": "sin registro"
   },
   "errors": {
     "unexpected": "Ocurrió un error inesperado.",
