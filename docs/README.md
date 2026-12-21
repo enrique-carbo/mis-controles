@@ -6,7 +6,7 @@ Local-first, cifrado en reposo, exportable para compartir con tu médico.
 > **Estado:** proyecto en desarrollo activo, usable en Android (validado en un
 > TCL 408 con Android 12; builds desktop Linux/Windows en CI). Fases 1, 2 y 3
 > implementadas y validadas en dispositivo real (TCL 408, Android 12, APK
-> `v0.1.0-alpha.3`). Fases 4 (sync) y 5 (institución) no implementadas. Ver
+> `v0.1.0`). Fases 4 (sync) y 5 (institución) no implementadas. Ver
 > [ROADMAP.md](./ROADMAP.md).
 
 ## El problema
@@ -79,8 +79,6 @@ de memoria, anota en papel y coordina con el resto de la familia por mensajería
 
 ### Planificado
 
-- **Release estable `v0.1.0`:** congelar alcance, cerrar notas de la versión
-  estable y publicar (validación en dispositivo de Fase 3 completada).
 - **Fase 4 — sync automático:** outbox + relé ciego, resolución de conflictos,
   familia remota como viewer.
 - **Fase 5 — institución:** tablet por paciente, auto-lock, wipe/re-provisión,
@@ -222,7 +220,7 @@ base64 -w0 miscontroles-release.keystore > miscontroles-release.b64
 | Diseño (docs base, modelo, cripto, stack cerrado) | ✅ cerrado |
 | Vertical slice Android (perfil + medicación + toma + PDF) | ✅ validado en dispositivo real (TCL 408, Android 12) |
 | Cuidadores y roles | ✅ validado en TCL 408 (Android 12) con APK release firmado: restore, Admin/Editor/Viewer, relevo, revocación y `any_member` biométrico. Pautas versionadas y rate limiting de PIN implementados |
-| Export completo | ✅ validado en TCL 408 (Android 12) con APK `v0.1.0-alpha.3`: i18n ES/EN, variables nuevas + ánimo rápido, notas, tema oscuro, PDF+Markdown con idioma independiente y gráficos de tendencia solo en PDF, informes solo Admin, Historial con detalle diario y estado Sin registro (24 h) |
+| Export completo | ✅ validado en TCL 408 (Android 12) con APK `v0.1.0`: i18n ES/EN, variables nuevas + ánimo rápido, notas, tema oscuro, PDF+Markdown con idioma independiente y gráficos de tendencia solo en PDF, informes solo Admin, Historial con detalle diario y estado Sin registro (24 h) |
 | Sync automático | ⏳ Fase 4 |
 | Institución | ⏳ Fase 5 |
 

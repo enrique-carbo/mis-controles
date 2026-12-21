@@ -5,7 +5,7 @@ protege la implementación actual y lo que no. Las decisiones puntuales están e
 [`docs/adr/`](./adr/).
 
 > **Estado:** Fases 1, 2 y 3 implementadas y validadas en dispositivo real
-> (TCL 408, Android 12, APK `v0.1.0-alpha.3`). Este documento refleja lo que
+> (TCL 408, Android 12, APK `v0.1.0`). Este documento refleja lo que
 > existe hoy en código, no solo la intención de diseño. Licencia:
 > AGPL-3.0-or-later (ver `LICENSE`).
 

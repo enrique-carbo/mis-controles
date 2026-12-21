@@ -75,7 +75,7 @@ tendencia.
 **Salida:** el PDF es "el producto real"; un médico de cabecera lo recibe y lo usa.
 
 **Estado:** ✅ **validado en dispositivo real** (**TCL 408, Android 12**) con el
-APK release `v0.1.0-alpha.3`. Etapas 1–5 completas — i18n completo ES/EN de UI e
+APK release `v0.1.0`. Etapas 1–5 completas — i18n completo ES/EN de UI e
 informe, nuevas variables clínicas + ánimo rápido diario, notas clínicas, tema
 oscuro, navegación con drawer, `ReportModel` v2 con exportación dual PDF +
 Markdown (solo Admin), gráficos de tendencia vectoriales solo en PDF (SVG
