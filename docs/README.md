@@ -5,9 +5,9 @@ Local-first, cifrado en reposo, exportable para compartir con tu médico.
 
 > **Estado:** proyecto en desarrollo activo, usable en Android (validado en un
 > TCL 408 con Android 12; builds desktop Linux/Windows en CI). Fases 1, 2 y 3
-> implementadas y validadas en dispositivo real (TCL 408, Android 12, APK
-> `v0.1.0`). Fases 4 (sync) y 5 (institución) no implementadas. Ver
-> [ROADMAP.md](./ROADMAP.md).
+> implementadas y validadas en dispositivo real (TCL 408, Android 12; última
+> versión estable `v0.1.1`). Fases 4 (sync) y 5 (institución) no implementadas.
+> Ver [ROADMAP.md](./ROADMAP.md).
 
 ## El problema
 

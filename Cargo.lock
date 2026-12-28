@@ -3261,7 +3261,7 @@ dependencies = [
 
 [[package]]
 name = "mc-crypto"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -3277,7 +3277,7 @@ dependencies = [
 
 [[package]]
 name = "mc-db"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chrono",
  "chrono-tz",
@@ -3295,7 +3295,7 @@ dependencies = [
 
 [[package]]
 name = "mc-domain"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chrono",
  "chrono-tz",
@@ -3306,7 +3306,7 @@ dependencies = [
 
 [[package]]
 name = "mc-export"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chrono",
  "chrono-tz",
@@ -3321,7 +3321,7 @@ dependencies = [
 
 [[package]]
 name = "mc-sync"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "mc-crypto",
  "mc-db",
@@ -3401,7 +3401,7 @@ dependencies = [
 
 [[package]]
 name = "mis-controles"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
