@@ -26,6 +26,7 @@ const medication: MedicationDto = {
   instructions: null,
   toleranceMinutes: 60,
   color: "#3b82f6",
+  isTemporary: false,
   archivedAt: null,
 };
 
@@ -35,6 +36,7 @@ const finishedMedication: MedicationDto = {
   name: "Amoxicilina",
   startDate: "2026-11-01",
   endDate: "2026-11-05",
+  isTemporary: true,
 };
 
 const archivedMedication: MedicationDto = {
@@ -42,6 +44,14 @@ const archivedMedication: MedicationDto = {
   id: "med-3",
   name: "Ibuprofeno",
   archivedAt: "2026-12-01T12:00:00Z",
+};
+
+const finalizedChronic: MedicationDto = {
+  ...medication,
+  id: "med-4",
+  name: "Losartán",
+  startDate: "2026-01-01",
+  endDate: "2026-12-20",
 };
 
 describe("MedicationManager", () => {
@@ -117,13 +127,18 @@ describe("MedicationManager", () => {
     );
   });
 
-  it("agrupa finalizados y archivados y permite reactivarlos", async () => {
+  it("permite reactivar crónicos finalizados o archivados pero no temporales", async () => {
     const user = userEvent.setup();
     mockInvoke.mockImplementation(async (command: string) => {
       if (command === "list_medications") {
-        return [medication, finishedMedication, archivedMedication];
+        return [
+          medication,
+          finishedMedication,
+          archivedMedication,
+          finalizedChronic,
+        ];
       }
-      if (command === "reactivate_medication") return finishedMedication;
+      if (command === "reactivate_medication") return archivedMedication;
       throw new Error(`comando inesperado: ${command}`);
     });
 
@@ -131,13 +146,15 @@ describe("MedicationManager", () => {
     expect(await screen.findByText("Enalapril")).toBeInTheDocument();
     expect(screen.queryByText("Amoxicilina")).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Finalizados (2)" }));
+    await user.click(screen.getByRole("button", { name: "Finalizados (3)" }));
     expect(screen.getByText("Amoxicilina")).toBeInTheDocument();
     expect(screen.getByText("Ibuprofeno")).toBeInTheDocument();
-    expect(screen.getByText("Finalizado")).toBeInTheDocument();
+    expect(screen.getByText("Losartán")).toBeInTheDocument();
+    expect(screen.getAllByText("Finalizado")).toHaveLength(2);
     expect(screen.getByText("Archivado")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Editar" })).toHaveLength(1);
 
+    // Amoxicilina es temporal: no ofrece Reactivar; los crónicos sí.
     const reactivateButtons = screen.getAllByRole("button", {
       name: "Reactivar",
     });
@@ -145,7 +162,7 @@ describe("MedicationManager", () => {
     await user.click(reactivateButtons[0]);
     await waitFor(() =>
       expect(mockInvoke).toHaveBeenCalledWith("reactivate_medication", {
-        id: "med-2",
+        id: "med-3",
       }),
     );
   });

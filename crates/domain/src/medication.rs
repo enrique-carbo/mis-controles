@@ -119,6 +119,9 @@ pub struct Medication {
     pub tolerance_minutes: u16,
     /// Etiqueta de color para la UI (opcional).
     pub color: Option<String>,
+    /// `true` si es un tratamiento temporal con fecha de fin (ciclo único).
+    #[serde(default)]
+    pub is_temporary: bool,
     /// Momento de archivado lógico (soft delete). `None` = no archivado.
     #[serde(default)]
     pub archived_at: Option<DateTime<Utc>>,
@@ -171,6 +174,11 @@ impl Medication {
         if self.end_date.is_some_and(|end| end < self.start_date) {
             return Err(DomainError::InvalidMedication(
                 "la fecha de fin no puede ser anterior al inicio".into(),
+            ));
+        }
+        if self.is_temporary && self.end_date.is_none() {
+            return Err(DomainError::InvalidMedication(
+                "un tratamiento temporal debe tener fecha de fin".into(),
             ));
         }
         Ok(())
@@ -253,10 +261,6 @@ impl Medication {
         };
         date >= effective.start_date
             && effective.end_date.is_none_or(|end| date <= end)
-    }
-
-    pub fn is_temporary(&self) -> bool {
-        self.end_date.is_some()
     }
 
     pub fn is_archived(&self) -> bool {
@@ -452,6 +456,7 @@ mod tests {
             instructions: Some("en ayunas".into()),
             tolerance_minutes: DEFAULT_TOLERANCE_MINUTES,
             color: Some("#3b82f6".into()),
+            is_temporary: false,
             archived_at: None,
             revisions: Vec::new(),
         }

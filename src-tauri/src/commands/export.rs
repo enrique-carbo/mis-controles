@@ -464,6 +464,7 @@ mod tests {
             instructions: Some("con comida".into()),
             tolerance_minutes: DEFAULT_TOLERANCE_MINUTES,
             color: None,
+            is_temporary: false,
             archived_at: None,
             revisions: vec![],
         };

@@ -308,9 +308,11 @@ medicamentos. Los demás roles pueden consultar la lista y el resumen de pauta.
 - **Finalizados (N):** sección colapsable debajo de los activos donde aparecen
   los tratamientos temporales vencidos y los archivados, con su rango de fechas
   o fecha de archivado. Son de solo lectura.
-- **Reactivar:** disponible en cada medicamento finalizado/archivado (Admin).
-  Lo devuelve a los activos; si tenía una fecha de fin pasada, se limpia para
-  que vuelva a estar vigente.
+- **Reactivar:** disponible para medicamentos **crónicos** (sin tratamiento
+  temporal) que están finalizados o archivados (Admin). Devuelve el medicamento
+  a los activos y limpia su fecha de fin. Los **tratamientos temporales con
+  fecha de fin** (por ejemplo un antibiótico de 3 días) no se reactivan: si
+  hace falta un nuevo ciclo, se carga con **Agregar medicamento**.
 - En el **informe**, los medicamentos finalizados se listan con su rango de
   fechas y la marca **Finalizado**.
 

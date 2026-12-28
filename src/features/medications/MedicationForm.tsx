@@ -97,7 +97,9 @@ export function MedicationForm({
   const [startDate, setStartDate] = useState(
     medication?.startDate ?? todayLocalISO(),
   );
-  const [isTemporary, setIsTemporary] = useState(Boolean(medication?.endDate));
+  const [isTemporary, setIsTemporary] = useState(
+    medication?.isTemporary ?? false,
+  );
   const [endDate, setEndDate] = useState(medication?.endDate ?? "");
   const [color, setColor] = useState(
     medication?.color ?? COLOR_OPTIONS[1].value,
@@ -175,6 +177,7 @@ export function MedicationForm({
       startDate,
       endDate: isTemporary && endDate ? endDate : undefined,
       color,
+      isTemporary,
     });
   };
 

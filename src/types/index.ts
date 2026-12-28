@@ -157,6 +157,7 @@ export interface MedicationDto {
   instructions: string | null;
   toleranceMinutes: number;
   color: string | null;
+  isTemporary: boolean;
   archivedAt: string | null;
 }
 
@@ -171,6 +172,7 @@ export interface MedicationInput {
   instructions?: string;
   toleranceMinutes?: number;
   color?: string;
+  isTemporary?: boolean;
 }
 
 export type DoseSlotStatus =

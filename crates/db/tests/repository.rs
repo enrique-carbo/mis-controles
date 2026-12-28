@@ -65,6 +65,7 @@ fn sample_medication(profile_id: Uuid) -> Medication {
         instructions: Some("con comida".into()),
         tolerance_minutes: 60,
         color: Some("#3b82f6".into()),
+        is_temporary: false,
         archived_at: None,
         revisions: Vec::new(),
     }

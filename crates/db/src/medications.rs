@@ -26,8 +26,8 @@ impl Database {
             "INSERT INTO medications (
                 id, profile_id, name, dosage, scheduled_times, timezone, start_date,
                 end_date, prescriber, instructions, tolerance_minutes, color,
-                archived_at, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                is_temporary, archived_at, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 profile_id = excluded.profile_id,
                 name = excluded.name,
@@ -40,6 +40,7 @@ impl Database {
                 instructions = excluded.instructions,
                 tolerance_minutes = excluded.tolerance_minutes,
                 color = excluded.color,
+                is_temporary = excluded.is_temporary,
                 archived_at = excluded.archived_at,
                 updated_at = excluded.updated_at",
         )
@@ -55,6 +56,7 @@ impl Database {
         .bind(&medication.instructions)
         .bind(i64::from(medication.tolerance_minutes))
         .bind(&medication.color)
+        .bind(i64::from(medication.is_temporary))
         .bind(medication.archived_at.map(dt_to_millis))
         .bind(dt_to_millis(now))
         .bind(dt_to_millis(now))
@@ -96,7 +98,8 @@ impl Database {
     pub async fn get_medication(&self, id: Uuid) -> Result<Option<Medication>, DbError> {
         let row = sqlx::query(
             "SELECT id, profile_id, name, dosage, scheduled_times, timezone, start_date,
-                    end_date, prescriber, instructions, tolerance_minutes, color, archived_at
+                    end_date, prescriber, instructions, tolerance_minutes, color,
+                    is_temporary, archived_at
              FROM medications WHERE id = ?",
         )
         .bind(id.to_string())
@@ -114,7 +117,8 @@ impl Database {
     pub async fn list_medications(&self, profile_id: Uuid) -> Result<Vec<Medication>, DbError> {
         let rows = sqlx::query(
             "SELECT id, profile_id, name, dosage, scheduled_times, timezone, start_date,
-                    end_date, prescriber, instructions, tolerance_minutes, color, archived_at
+                    end_date, prescriber, instructions, tolerance_minutes, color,
+                    is_temporary, archived_at
              FROM medications WHERE profile_id = ? ORDER BY name COLLATE NOCASE ASC",
         )
         .bind(profile_id.to_string())
@@ -197,6 +201,7 @@ fn row_to_medication(row: sqlx::sqlite::SqliteRow) -> Result<Medication, DbError
     let instructions: Option<String> = row.try_get("instructions")?;
     let tolerance_minutes: i64 = row.try_get("tolerance_minutes")?;
     let color: Option<String> = row.try_get("color")?;
+    let is_temporary: i64 = row.try_get("is_temporary")?;
     let archived_at: Option<i64> = row.try_get("archived_at")?;
 
     let schedule = parse_schedule(&schedule_json)?;
@@ -218,6 +223,7 @@ fn row_to_medication(row: sqlx::sqlite::SqliteRow) -> Result<Medication, DbError
             DbError::InvalidData(format!("tolerancia inválida: {tolerance_minutes}"))
         })?,
         color,
+        is_temporary: is_temporary != 0,
         archived_at: opt_millis_to_dt(archived_at)?,
         revisions: Vec::new(),
     })

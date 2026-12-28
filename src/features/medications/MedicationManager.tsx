@@ -115,6 +115,7 @@ export function MedicationManager({
         instructions: medication.instructions ?? undefined,
         toleranceMinutes: medication.toleranceMinutes,
         color: medication.color ?? undefined,
+        isTemporary: medication.isTemporary,
       });
       await loadMedications();
       onChanged?.();
@@ -331,7 +332,7 @@ export function MedicationManager({
                           </p>
                         </div>
                       </div>
-                      {canEdit && (
+                      {canEdit && !medication.isTemporary && (
                         <button
                           type="button"
                           onClick={() => void handleReactivate(medication)}

@@ -53,6 +53,7 @@ pub struct MedicationDto {
     pub instructions: Option<String>,
     pub tolerance_minutes: u16,
     pub color: Option<String>,
+    pub is_temporary: bool,
     pub archived_at: Option<String>,
 }
 
@@ -157,6 +158,7 @@ impl From<&Medication> for MedicationDto {
             instructions: medication.instructions.clone(),
             tolerance_minutes: medication.tolerance_minutes,
             color: medication.color.clone(),
+            is_temporary: medication.is_temporary,
             archived_at: medication
                 .archived_at
                 .map(|archived_at| archived_at.to_rfc3339()),
@@ -177,6 +179,7 @@ pub struct MedicationInput {
     pub instructions: Option<String>,
     pub tolerance_minutes: Option<u16>,
     pub color: Option<String>,
+    pub is_temporary: Option<bool>,
 }
 
 fn parse_uuid(value: &str, field: &str) -> Result<Uuid, CommandError> {
@@ -260,6 +263,7 @@ pub async fn save_medication(
         instructions: input.instructions.filter(|value| !value.trim().is_empty()),
         tolerance_minutes: input.tolerance_minutes.unwrap_or(60),
         color: input.color.filter(|value| !value.trim().is_empty()),
+        is_temporary: input.is_temporary.unwrap_or(false),
         archived_at,
         revisions: Vec::new(),
     };
@@ -321,13 +325,17 @@ pub async fn reactivate_medication(
     if medication.profile_id != session.profile.id {
         return Err(CommandError::new("forbidden", "el medicamento es de otro perfil"));
     }
+    if medication.is_temporary {
+        return Err(CommandError::new(
+            "temporary_treatment",
+            "un tratamiento temporal finalizado no se reactiva; agregá un medicamento nuevo",
+        ));
+    }
     let today = Utc::now()
         .with_timezone(&session.profile.timezone)
         .date_naive();
     medication.archived_at = None;
-    if medication.end_date.is_some_and(|end| end < today) {
-        medication.end_date = None;
-    }
+    medication.end_date = None;
     medication.validate()?;
     session
         .db
