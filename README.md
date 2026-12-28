@@ -61,6 +61,7 @@ núcleo **Rust** en crates sin Tauri (`crypto`, `domain`, `db`, `sync`, `export`
 
 ```bash
 pnpm install
+pnpm typecheck          # tsc --noEmit
 pnpm test               # Vitest + Testing Library
 pnpm build              # tsc + vite build
 cargo test --workspace --locked

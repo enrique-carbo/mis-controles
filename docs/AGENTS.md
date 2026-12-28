@@ -9,7 +9,8 @@ Referencias rápidas:
 
 - Arquitectura y decisiones: `DESIGN.md`, `SECURITY.md`, `adr/0001–0010`.
 - Alcance y fases: `ROADMAP.md`.
-- Comandos de verificación: `pnpm test`, `pnpm build`, `cargo test --workspace --locked`.
+- Comandos de verificación: `pnpm typecheck`, `pnpm test`, `pnpm build`,
+  `cargo test --workspace --locked`.
 - CI: los tests (frontend + Rust) corren en cada push a `main` y en pull requests;
   los builds completos desktop/Android son manuales (`workflow_dispatch`) y por tag
   (`release.yml`).

@@ -250,6 +250,7 @@ declarada en la config sin cambiar código Rust.
   (crear, reset PIN, rol, revocar), rate limiting de PIN y exportación dual PDF +
   Markdown (rango, secciones, idioma; sólo Admin, rechazando Editor/Viewer).
 - **Frontend:** Vitest + Testing Library (`pnpm test`, tests en `src/**/*.test.tsx`),
+  typecheck explícito con `pnpm typecheck` (`tsc --noEmit`) y build con `pnpm build`.
   mockeando `@tauri-apps/api/core` con `invoke`. Cubrir flujos críticos: registrar
   toma en dos toques, omitir con motivo, guardar medición y ánimo rápido, exportar y
   compartir PDF/Markdown, crear vault/desbloquear, miembros y paridad i18n ES/EN. No
@@ -269,8 +270,9 @@ declarada en la config sin cambiar código Rust.
   reemplaza. Cualquier otro `{{...}}` debe completarse antes del tag.
 - Commitear las notas **antes** de pushear el tag. El workflow falla si falta
   `docs/releases/<tag>.md` o si quedan placeholders `{{...}}`.
-- El workflow primero corre el gate de tests (`pnpm test`, `pnpm build`,
-  `cargo test --workspace --locked`, `cargo check -p mis-controles --locked`);
+- El workflow primero corre el gate de tests (`pnpm typecheck`, `pnpm test`,
+  `pnpm build`, `cargo test --workspace --locked`,
+  `cargo check -p mis-controles --locked`);
   si falla, no se construyen ni publican los binarios. Después aplana los
   assets, genera `SHA256SUMS.txt` con nombres planos y crea/actualiza el GitHub
   Release (`--prerelease` si el tag tiene `-`; fuerza `--draft=false` al

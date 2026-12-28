@@ -141,9 +141,10 @@ Detalle completo en [DESIGN.md](./DESIGN.md).
 
 ```bash
 pnpm install
-pnpm test               # Vitest + Testing Library
-pnpm build              # tsc + vite build
-cargo test --workspace  # tests Rust (cripto, dominio, db, export, comandos)
+pnpm typecheck           # tsc --noEmit (typecheck explícito)
+pnpm test                # Vitest + Testing Library
+pnpm build               # tsc + vite build
+cargo test --workspace   # tests Rust (cripto, dominio, db, export, comandos)
 ```
 
 Desarrollo y builds Tauri:
@@ -168,8 +169,9 @@ app, sin forks por plataforma.
 
 **CI (GitHub Actions):**
 - **Prerelease/release (`.github/workflows/release.yml`):** se dispara al pushear
-  un tag `v*`; primero corre un **gate de tests** (`pnpm test`, `pnpm build`,
-  `cargo test --workspace --locked` y `cargo check -p mis-controles --locked`) y
+  un tag `v*`; primero corre un **gate de tests** (`pnpm typecheck`, `pnpm test`,
+  `pnpm build`, `cargo test --workspace --locked` y
+  `cargo check -p mis-controles --locked`) y
   solo si pasa compila en paralelo el APK release Android firmado, los bundles
   Linux (`.deb` + `.AppImage`) y los instaladores Windows (`.msi` + NSIS `.exe`),
   aplana los assets, genera `SHA256SUMS.txt` y crea/actualiza el **GitHub
@@ -184,8 +186,8 @@ Ver el ejemplo publicado en
 [`docs/releases/v0.1.0-alpha.1.md`](./releases/v0.1.0-alpha.1.md).
 - **CI (`.github/workflows/ci.yml`):** en cada push a `main`, en cada pull
   request y manualmente (Actions → CI → **Run workflow**) corre el job liviano de
-  **tests** (`pnpm test`, `pnpm build`, `cargo test --workspace --locked`,
-  `cargo check -p mis-controles --locked`). Los jobs completos solo se disparan
+  **tests** (`pnpm typecheck`, `pnpm test`, `pnpm build`,
+  `cargo test --workspace --locked`, `cargo check -p mis-controles --locked`). Los jobs completos solo se disparan
   manualmente (`workflow_dispatch`), sin crear release:
   - Desktop: build Tauri debug.
   - Android: instala SDK/NDK, inicializa el proyecto (`tauri android init`),
