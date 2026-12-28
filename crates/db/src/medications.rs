@@ -26,7 +26,7 @@ impl Database {
             "INSERT INTO medications (
                 id, profile_id, name, dosage, scheduled_times, timezone, start_date,
                 end_date, prescriber, instructions, tolerance_minutes, color,
-                is_temporary, archived_at, created_at, updated_at
+                is_temporary, finished_at, created_at, updated_at
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 profile_id = excluded.profile_id,
@@ -41,7 +41,7 @@ impl Database {
                 tolerance_minutes = excluded.tolerance_minutes,
                 color = excluded.color,
                 is_temporary = excluded.is_temporary,
-                archived_at = excluded.archived_at,
+                finished_at = excluded.finished_at,
                 updated_at = excluded.updated_at",
         )
         .bind(medication.id.to_string())
@@ -57,7 +57,7 @@ impl Database {
         .bind(i64::from(medication.tolerance_minutes))
         .bind(&medication.color)
         .bind(i64::from(medication.is_temporary))
-        .bind(medication.archived_at.map(dt_to_millis))
+        .bind(medication.finished_at.map(dt_to_millis))
         .bind(dt_to_millis(now))
         .bind(dt_to_millis(now))
         .execute(&mut *tx)
@@ -99,7 +99,7 @@ impl Database {
         let row = sqlx::query(
             "SELECT id, profile_id, name, dosage, scheduled_times, timezone, start_date,
                     end_date, prescriber, instructions, tolerance_minutes, color,
-                    is_temporary, archived_at
+                    is_temporary, finished_at
              FROM medications WHERE id = ?",
         )
         .bind(id.to_string())
@@ -118,7 +118,7 @@ impl Database {
         let rows = sqlx::query(
             "SELECT id, profile_id, name, dosage, scheduled_times, timezone, start_date,
                     end_date, prescriber, instructions, tolerance_minutes, color,
-                    is_temporary, archived_at
+                    is_temporary, finished_at
              FROM medications WHERE profile_id = ? ORDER BY name COLLATE NOCASE ASC",
         )
         .bind(profile_id.to_string())
@@ -159,22 +159,12 @@ impl Database {
         rows.into_iter().map(row_to_revision).collect()
     }
 
-    /// Archivo lógico: oculta el medicamento de activos sin borrar fila ni revisiones.
-    pub async fn archive_medication(
-        &self,
-        id: Uuid,
-        archived_at: chrono::DateTime<Utc>,
-    ) -> Result<bool, DbError> {
-        let now = dt_to_millis(Utc::now());
-        let result = sqlx::query(
-            "UPDATE medications SET archived_at = ?, updated_at = ?
-             WHERE id = ? AND archived_at IS NULL",
-        )
-        .bind(dt_to_millis(archived_at))
-        .bind(now)
-        .bind(id.to_string())
-        .execute(self.pool())
-        .await?;
+    /// Borra físicamente solo medicamentos sin historia de tomas (error de carga).
+    pub async fn delete_medication(&self, id: Uuid) -> Result<bool, DbError> {
+        let result = sqlx::query("DELETE FROM medications WHERE id = ?")
+            .bind(id.to_string())
+            .execute(self.pool())
+            .await?;
         Ok(result.rows_affected() > 0)
     }
 }
@@ -202,7 +192,7 @@ fn row_to_medication(row: sqlx::sqlite::SqliteRow) -> Result<Medication, DbError
     let tolerance_minutes: i64 = row.try_get("tolerance_minutes")?;
     let color: Option<String> = row.try_get("color")?;
     let is_temporary: i64 = row.try_get("is_temporary")?;
-    let archived_at: Option<i64> = row.try_get("archived_at")?;
+    let finished_at: Option<i64> = row.try_get("finished_at")?;
 
     let schedule = parse_schedule(&schedule_json)?;
     let start_date = parse_date(&start_date)?;
@@ -224,7 +214,7 @@ fn row_to_medication(row: sqlx::sqlite::SqliteRow) -> Result<Medication, DbError
         })?,
         color,
         is_temporary: is_temporary != 0,
-        archived_at: opt_millis_to_dt(archived_at)?,
+        finished_at: opt_millis_to_dt(finished_at)?,
         revisions: Vec::new(),
     })
 }

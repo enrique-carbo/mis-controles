@@ -168,6 +168,11 @@ impl ReportTranslator {
                     parts.join(" · ")
                 )
             }
+            MedicationSchedule::Single { time } => format!(
+                "{} · {}",
+                self.t("report.schedulePrefix.single"),
+                time.format("%H:%M")
+            ),
         }
     }
 }
@@ -233,6 +238,7 @@ mod tests {
     fn formats_schedules_in_the_report_language() {
         let time = NaiveTime::from_hms_opt(9, 0, 0).unwrap();
         let daily = MedicationSchedule::daily(vec![time]);
+        let single = MedicationSchedule::Single { time };
         let every_two = MedicationSchedule::EveryNDays {
             every_days: 2,
             times: vec![ScheduledDose {
@@ -259,6 +265,8 @@ mod tests {
         );
         assert_eq!(es.format_schedule(&weekly), "Semanal · Lun: 09:00");
         assert_eq!(en.format_schedule(&weekly), "Weekly · Mon: 09:00");
+        assert_eq!(es.format_schedule(&single), "Dosis única · 09:00");
+        assert_eq!(en.format_schedule(&single), "Single dose · 09:00");
     }
 
     #[test]

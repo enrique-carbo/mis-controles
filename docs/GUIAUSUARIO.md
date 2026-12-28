@@ -283,6 +283,9 @@ medicamentos. Los demás roles pueden consultar la lista y el resumen de pauta.
    - **Nombre** (obligatorio), por ejemplo `Enalapril`.
    - **Dosis base** (opcional), por ejemplo `10 mg`.
    - **Frecuencia**:
+     - **Única dosis:** para vacunas o antibióticos de una sola toma. Se pide
+       un solo horario y el medicamento se registra automáticamente como
+       tratamiento temporal de un día (inicio = fin).
      - **Todos los días:** uno o más horarios (`09:00`, `21:00`, etc.).
      - **Días de la semana:** elegir los días y, para cada día, horario y dosis
        opcional.
@@ -290,7 +293,9 @@ medicamentos. Los demás roles pueden consultar la lista y el resumen de pauta.
        y horarios.
    - **Inicio** (fecha desde la que rige).
    - **Tratamiento temporal:** activarlo si tiene fecha de fin y completar
-     **Fin**.
+     **Fin**. La fecha de fin puede ser igual al inicio (por ejemplo una vacuna
+     de un solo día): ese día aparece en **Hoy** y al día siguiente pasa a
+     **Finalizados** en solo lectura.
    - **Color de etiqueta:** color visual para identificarlo.
 4. Tocá **Guardar medicamento**.
 
@@ -299,20 +304,21 @@ medicamentos. Los demás roles pueden consultar la lista y el resumen de pauta.
 - **Editar:** abre el mismo formulario. Los cambios de pauta/dosis **rigen desde
   la fecha local de hoy**; las fechas anteriores conservan la pauta anterior (la
   app versiona las revisiones para no reescribir el historial).
-- **Finalizar:** pide confirmación y marca el fin del tratamiento con la fecha de
-  hoy. Hoy sigue contando y desde el día siguiente el medicamento pasa a
-  **Finalizados**.
-- **Eliminar:** pide confirmación y **archiva** el medicamento (no lo borra
-  físicamente). Desaparece de los activos y de **Hoy**, pero se conserva su
-  historial de tomas, adherencia e informe.
+- **Finalizar:** disponible en medicamentos activos. Pide confirmación y cierra
+  el tratamiento **en el momento**: pasa a **Finalizados** y desaparece de
+  **Hoy**, conservando el historial.
+- **Eliminar:** solo está dentro del **formulario de edición** y únicamente si
+  el medicamento **nunca tuvo tomas registradas** (para errores de carga). En
+  ese caso se borra de verdad; si ya tiene tomas, la opción no aparece.
 - **Finalizados (N):** sección colapsable debajo de los activos donde aparecen
-  los tratamientos temporales vencidos y los archivados, con su rango de fechas
-  o fecha de archivado. Son de solo lectura.
+  los tratamientos finalizados y los temporales vencidos, con su rango de
+  fechas o fecha de finalización. Son de solo lectura.
 - **Reactivar:** disponible para medicamentos **crónicos** (sin tratamiento
-  temporal) que están finalizados o archivados (Admin). Devuelve el medicamento
-  a los activos y limpia su fecha de fin. Los **tratamientos temporales con
-  fecha de fin** (por ejemplo un antibiótico de 3 días) no se reactivan: si
-  hace falta un nuevo ciclo, se carga con **Agregar medicamento**.
+  temporal) que están finalizados (Admin). Devuelve el medicamento a los
+  activos y limpia su fecha de fin. Los **tratamientos temporales con fecha de
+  fin** (por ejemplo un antibiótico de 3 días) quedan en Finalizados **solo
+  lectura** y no se reactivan: si hace falta un nuevo ciclo, se carga con
+  **Agregar medicamento**.
 - En el **informe**, los medicamentos finalizados se listan con su rango de
   fechas y la marca **Finalizado**.
 
@@ -520,6 +526,10 @@ clave del vault en el Android Keystore protegida por biometría.
   preferencia se recuerda y se aplica a toda la app, incluidos controles nativos.
 - **Versión:** se muestra como `v0.1.0` (o la versión instalada) en la
   pantalla de bloqueo, sidebar, header/drawer.
+- **Buscar actualizaciones:** botón manual en el menú móvil y el sidebar
+  desktop. Consulta los releases estables de GitHub, avisa si hay una versión
+  nueva y ofrece **Ver release en GitHub** para descargarla. No se ejecuta en
+  segundo plano, no descarga ni instala sola y no envía datos de la app.
 
 ## Flujo diario recomendado
 

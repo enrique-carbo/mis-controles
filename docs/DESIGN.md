@@ -102,16 +102,30 @@ Vault
   registro del miembro se conserva para poder resolver la autoría de eventos pasados.
   Siempre hay al menos un `admin` activo.
 - **Medication:** nombre, dosis base, pauta tipada `MedicationSchedule`
-  (`Daily`, `Weekly` por día de semana con dosis/horario por día, o `EveryNDays`
-  anclada a `start_date`), zona horaria IANA del perfil, inicio/fin (si hay fin es
-  tratamiento temporal), prescriptor, indicaciones, color de etiqueta opcional y
-  ventana de tolerancia (default 60 min, configurable). Cada toma esperada incluye
-  su dosis resuelta (override de la pauta o dosis base) y se guarda snapshot en el
-  evento `medication_dose`. `mc-domain` deriva las tomas esperadas por día
-  (respetando pauta, inicio/fin y DST) y clasifica cada toma como `taken` o `late`;
-  no existe "desmarcar" una toma, se corrige con un evento. Las ediciones de pauta
-  crean una `MedicationRevision` con `effective_from` (hoy al editar, `start_date`
-  al crear); las fechas anteriores conservan su revisión (ver ADR-0009).
+  (`Daily`, `Weekly` por día de semana con dosis/horario por día, `EveryNDays`
+  anclada a `start_date`, o `Single` con una única toma el día de `start_date`),
+  zona horaria IANA del perfil, inicio/fin, `is_temporary` (tratamiento
+  temporal de ciclo único), prescriptor, indicaciones, color de etiqueta
+  opcional y ventana de tolerancia (default 60 min, configurable). Cada toma
+  esperada incluye su dosis resuelta (override de la pauta o dosis base) y se
+  guarda snapshot en el evento `medication_dose`. `mc-domain` deriva las tomas
+  esperadas por día (respetando pauta, inicio/fin y DST) y clasifica cada toma
+  como `taken` o `late`; no existe "desmarcar" una toma, se corrige con un
+  evento. Las ediciones de pauta crean una `MedicationRevision` con
+  `effective_from` (hoy al editar, `start_date` al crear); las fechas anteriores
+  conservan su revisión (ver ADR-0009).
+  - **Estados de medicamento:** *activo* (sin `finished_at`, no vencido si es
+    temporal); *finalizado manualmente* (`finished_at` no nulo: desaparece de
+    Hoy en el momento, pasa a Finalizados y conserva historial hasta el día de
+    finalización inclusive); *temporal vencido* (`is_temporary` y
+    `end_date < hoy`: Finalizados solo lectura). Un `Single` exige
+    `is_temporary = true` y `end_date = start_date`.
+  - **Reactivar:** solo para crónicos (`!is_temporary`) finalizados. Limpia
+    `finished_at` y `end_date`, guarda una nueva revisión desde la fecha de
+    reactivación y deja el hueco finalizado sin dosis esperadas.
+  - **Eliminar:** borrado físico permitido únicamente desde el formulario de
+    edición y si no existe ningún evento `medication_dose` asociado (error de
+    carga); si hay historial, el backend lo rechaza con `has_history`.
 - **MeasurementVariable:** definición declarativa de una métrica clínica (`id`,
   `labelKey`, `category`, `inputType`, `unit`, `icon`, `validation`, `subFields`).
   Las variables iniciales viven en `src/config/variables.ts`; ver "Variables

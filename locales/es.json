@@ -173,7 +173,7 @@
     "edit": "Editar",
     "editVersionHint": "Los cambios de pauta/dosis rigen desde hoy; las fechas anteriores conservan la pauta anterior.",
     "delete": "Eliminar",
-    "deleteConfirm": "¿Eliminar este medicamento? Se moverá a Finalizados y se conservará su historial.",
+    "deleteConfirm": "¿Eliminar este medicamento? Solo se puede si nunca tuvo tomas registradas.",
     "name": "Nombre",
     "namePlaceholder": "Ej: Enalapril",
     "dosage": "Dosis base",
@@ -204,12 +204,13 @@
     "errorDelete": "No se pudo eliminar el medicamento.",
     "emptyActive": "No hay medicamentos activos.",
     "finish": "Finalizar",
-    "finishConfirm": "¿Finalizar este tratamiento hoy? Hoy sigue contando y desde mañana pasa a Finalizados.",
+    "finishConfirm": "¿Finalizar este tratamiento? Se moverá a Finalizados ahora. Si es crónico podés reactivarlo; si es temporal quedará solo lectura.",
     "finishedTitle": "Finalizados",
     "finishedBadge": "Finalizado",
-    "archivedBadge": "Archivado",
-    "archivedOn": "Archivado el {{date}}",
-    "reactivate": "Reactivar"
+    "reactivate": "Reactivar",
+    "finishedOn": "Finalizado el {{date}}",
+    "modeSingle": "Única dosis",
+    "singleDoseHint": "Se registra una sola toma el día de inicio como tratamiento temporal de un día (inicio = fin)."
   },
   "doses": {
     "title": "Plan de hoy",
@@ -417,7 +418,8 @@
     "schedulePrefix": {
       "daily": "Diaria",
       "weekly": "Semanal",
-      "everyNDays": "Cada {n} días"
+      "everyNDays": "Cada {n} días",
+      "single": "Dosis única"
     },
     "stats": {
       "min": "Mín",
@@ -468,7 +470,12 @@
     "pathError": "No se pudo resolver la ubicación del archivo.",
     "zipError": "No se pudo procesar el archivo de respaldo.",
     "cryptoError": "No se pudo cifrar o descifrar.",
-    "validationError": "Revisá los datos ingresados."
+    "validationError": "Revisá los datos ingresados.",
+    "updateError": "No se pudo consultar si hay actualizaciones.",
+    "hasHistory": "No se puede eliminar: el medicamento ya tiene tomas registradas.",
+    "finished": "El medicamento está finalizado.",
+    "alreadyFinished": "El medicamento ya está finalizado.",
+    "temporaryTreatment": "Un tratamiento temporal finalizado no se reactiva; agregá un medicamento nuevo."
   },
   "theme": {
     "toDark": "Cambiar a tema oscuro",
@@ -483,5 +490,12 @@
     "saved": "Nota guardada.",
     "empty": "Todavía no hay notas registradas.",
     "readOnly": "Solo lectura: tu rol permite consultar, no registrar notas."
+  },
+  "updates": {
+    "check": "Buscar actualizaciones",
+    "checking": "Consultando...",
+    "upToDate": "Estás en la última versión (v{{version}}).",
+    "available": "Hay una versión nueva disponible: v{{version}}.",
+    "openRelease": "Ver release en GitHub"
   }
 }

@@ -173,7 +173,7 @@
     "edit": "Edit",
     "editVersionHint": "Schedule/dose changes apply from today; past dates keep the previous schedule.",
     "delete": "Delete",
-    "deleteConfirm": "Delete this medication? It will move to Finished and its history will be preserved.",
+    "deleteConfirm": "Delete this medication? Only possible if it never had recorded doses.",
     "name": "Name",
     "namePlaceholder": "E.g. Enalapril",
     "dosage": "Base dose",
@@ -204,12 +204,13 @@
     "errorDelete": "Could not delete medication.",
     "emptyActive": "No active medications.",
     "finish": "Finish",
-    "finishConfirm": "Finish this treatment today? Today still counts and from tomorrow it moves to Finished.",
+    "finishConfirm": "Finish this treatment? It will move to Finished now. If it is chronic you can reactivate it; if it is temporary it stays read-only.",
     "finishedTitle": "Finished",
     "finishedBadge": "Finished",
-    "archivedBadge": "Archived",
-    "archivedOn": "Archived on {{date}}",
-    "reactivate": "Reactivate"
+    "reactivate": "Reactivate",
+    "finishedOn": "Finished on {{date}}",
+    "modeSingle": "Single dose",
+    "singleDoseHint": "One dose is recorded on the start date as a one-day temporary treatment (start = end)."
   },
   "doses": {
     "title": "Today's plan",
@@ -417,7 +418,8 @@
     "schedulePrefix": {
       "daily": "Daily",
       "weekly": "Weekly",
-      "everyNDays": "Every {n} days"
+      "everyNDays": "Every {n} days",
+      "single": "Single dose"
     },
     "stats": {
       "min": "Min",
@@ -468,7 +470,12 @@
     "pathError": "Could not resolve the file location.",
     "zipError": "Could not process the backup file.",
     "cryptoError": "Could not encrypt or decrypt.",
-    "validationError": "Check the entered values."
+    "validationError": "Check the entered values.",
+    "updateError": "Could not check for updates.",
+    "hasHistory": "Cannot delete: this medication already has recorded doses.",
+    "finished": "This medication is finished.",
+    "alreadyFinished": "This medication is already finished.",
+    "temporaryTreatment": "A finished temporary treatment cannot be reactivated; add a new medication."
   },
   "theme": {
     "toDark": "Switch to dark theme",
@@ -483,5 +490,12 @@
     "saved": "Note saved.",
     "empty": "No notes recorded yet.",
     "readOnly": "Read-only: your role allows viewing, not recording notes."
+  },
+  "updates": {
+    "check": "Check for updates",
+    "checking": "Checking...",
+    "upToDate": "You're on the latest version (v{{version}}).",
+    "available": "A new version is available: v{{version}}.",
+    "openRelease": "View release on GitHub"
   }
 }

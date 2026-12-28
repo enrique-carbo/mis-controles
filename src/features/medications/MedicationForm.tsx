@@ -30,7 +30,7 @@ const WEEKDAY_KEYS = [
   "weekdays.sun",
 ];
 
-type ScheduleMode = "daily" | "weekly" | "every_n_days";
+type ScheduleMode = "daily" | "weekly" | "every_n_days" | "single";
 
 interface WeeklyDayDraft {
   time: string;
@@ -42,6 +42,7 @@ interface MedicationFormProps {
   isSaving: boolean;
   onSubmit: (input: MedicationInput) => void;
   onCancel: () => void;
+  onDelete?: () => void;
 }
 
 function initialTimes(doses: ScheduledDoseInput[] | undefined): string[] {
@@ -55,6 +56,7 @@ export function MedicationForm({
   isSaving,
   onSubmit,
   onCancel,
+  onDelete,
 }: MedicationFormProps) {
   const { t } = useTranslation();
   const editingId = medication?.id ?? null;
@@ -64,10 +66,12 @@ export function MedicationForm({
   const [mode, setMode] = useState<ScheduleMode>(() => {
     if (medication?.schedule.kind === "weekly") return "weekly";
     if (medication?.schedule.kind === "every_n_days") return "every_n_days";
+    if (medication?.schedule.kind === "single") return "single";
     return "daily";
   });
   const [times, setTimes] = useState<string[]>(() => {
     const schedule = medication?.schedule;
+    if (schedule?.kind === "single") return [schedule.time];
     if (schedule?.kind === "daily" || schedule?.kind === "every_n_days") {
       return initialTimes(schedule.times);
     }
@@ -101,9 +105,23 @@ export function MedicationForm({
     medication?.isTemporary ?? false,
   );
   const [endDate, setEndDate] = useState(medication?.endDate ?? "");
+  const isSingleDose = mode === "single";
+  const effectiveTemporary = isSingleDose ? true : isTemporary;
+  const effectiveEndDate = isSingleDose ? startDate : endDate;
   const [color, setColor] = useState(
     medication?.color ?? COLOR_OPTIONS[1].value,
   );
+
+  const changeMode = (next: ScheduleMode) => {
+    if (next === "single") {
+      setIsTemporary(true);
+      setEndDate(startDate);
+    } else if (mode === "single") {
+      setIsTemporary(false);
+      setEndDate("");
+    }
+    setMode(next);
+  };
 
   const updateTime = (index: number, value: string) => {
     setTimes((prev) => prev.map((time, i) => (i === index ? value : time)));
@@ -157,6 +175,9 @@ export function MedicationForm({
       }
       return { kind: "weekly", days };
     }
+    if (mode === "single") {
+      return { kind: "single", time: times[0] || "09:00" };
+    }
     if (mode === "every_n_days") {
       return {
         kind: "every_n_days",
@@ -175,9 +196,12 @@ export function MedicationForm({
       dosage: dosage.trim() || undefined,
       schedule: buildSchedule(),
       startDate,
-      endDate: isTemporary && endDate ? endDate : undefined,
+      endDate:
+        effectiveTemporary && effectiveEndDate
+          ? effectiveEndDate
+          : undefined,
       color,
-      isTemporary,
+      isTemporary: effectiveTemporary,
     });
   };
 
@@ -239,12 +263,13 @@ export function MedicationForm({
               ["daily", "meds.modeDaily"],
               ["weekly", "meds.modeWeekly"],
               ["every_n_days", "meds.modeEveryNDays"],
+              ["single", "meds.modeSingle"],
             ] as const
           ).map(([value, labelKey]) => (
             <button
               key={value}
               type="button"
-              onClick={() => setMode(value)}
+              onClick={() => changeMode(value)}
               className={`rounded-full px-3 py-1.5 text-sm ${
                 mode === value
                   ? "bg-(--color-primary) text-(--color-primary-foreground)"
@@ -322,6 +347,17 @@ export function MedicationForm({
             </div>
           ))}
         </div>
+      ) : isSingleDose ? (
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t("meds.time")}
+          <input
+            type="time"
+            required
+            value={times[0] ?? "09:00"}
+            onChange={(e) => setTimes([e.target.value])}
+            className="rounded-lg border border-(--color-border) bg-transparent px-3 py-2.5 text-sm font-normal"
+          />
+        </label>
       ) : (
         <div className="space-y-2">
           {mode === "every_n_days" && (
@@ -381,11 +417,14 @@ export function MedicationForm({
             type="date"
             required
             value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
+            onChange={(e) => {
+              setStartDate(e.target.value);
+              if (isSingleDose) setEndDate(e.target.value);
+            }}
             className="rounded-lg border border-(--color-border) bg-transparent px-3 py-2.5 text-sm font-normal"
           />
         </label>
-        {isTemporary && (
+        {effectiveTemporary && !isSingleDose && (
           <label className="flex flex-col gap-1 text-sm font-medium">
             {t("meds.endDate")}
             <input
@@ -400,20 +439,26 @@ export function MedicationForm({
         )}
       </div>
 
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={isTemporary}
-          onChange={(e) => {
-            setIsTemporary(e.target.checked);
-            if (e.target.checked && !endDate) {
-              setEndDate(startDate);
-            }
-          }}
-          className="size-4 accent-(--color-primary)"
-        />
-        {t("meds.temporary")}
-      </label>
+      {isSingleDose ? (
+        <p className="rounded-lg bg-(--color-surface-muted) p-2 text-xs text-(--color-muted)">
+          {t("meds.singleDoseHint")}
+        </p>
+      ) : (
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={isTemporary}
+            onChange={(e) => {
+              setIsTemporary(e.target.checked);
+              if (e.target.checked && !endDate) {
+                setEndDate(startDate);
+              }
+            }}
+            className="size-4 accent-(--color-primary)"
+          />
+          {t("meds.temporary")}
+        </label>
+      )}
 
       <div className="space-y-2">
         <span className="text-sm font-medium">{t("meds.color")}</span>
@@ -443,6 +488,17 @@ export function MedicationForm({
       >
         {isSaving ? t("meds.saving") : t("meds.save")}
       </button>
+
+      {medication && !medication.hasDoses && onDelete && (
+        <button
+          type="button"
+          disabled={isSaving}
+          onClick={onDelete}
+          className="w-full rounded-xl border border-(--color-danger-border) py-2.5 text-sm font-medium text-(--color-danger) disabled:opacity-50"
+        >
+          {t("meds.delete")}
+        </button>
+      )}
     </form>
   );
 }

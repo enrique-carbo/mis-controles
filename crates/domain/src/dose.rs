@@ -193,7 +193,7 @@ mod tests {
             tolerance_minutes: DEFAULT_TOLERANCE_MINUTES,
             color: None,
             is_temporary: false,
-            archived_at: None,
+            finished_at: None,
             revisions: Vec::new(),
         }
     }

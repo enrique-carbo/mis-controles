@@ -4,6 +4,7 @@ import { Lock, Menu } from "lucide-react";
 import logoUrl from "@/assets/logo.svg";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { UpdateChecker } from "@/components/UpdateChecker";
 import { AppVersion } from "@/components/AppVersion";
 import { NavigationDrawer } from "@/components/NavigationDrawer";
 import {
@@ -154,6 +155,7 @@ function App() {
               <ThemeToggle />
             </div>
           </div>
+          <UpdateChecker />
           <button
             type="button"
             onClick={() => void handleLock()}

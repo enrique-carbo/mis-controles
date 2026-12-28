@@ -66,7 +66,7 @@ fn sample_medication(profile_id: Uuid) -> Medication {
         tolerance_minutes: 60,
         color: Some("#3b82f6".into()),
         is_temporary: false,
-        archived_at: None,
+        finished_at: None,
         revisions: Vec::new(),
     }
 }
@@ -238,12 +238,17 @@ async fn roundtrips_medications() {
     assert_eq!(listed[0].tolerance_minutes, 90);
     assert_eq!(listed[0].end_date, med.end_date);
 
-    assert!(db.archive_medication(med.id, Utc::now()).await.unwrap());
+    med.finished_at = Some(Utc::now());
+    db.save_medication_version(&med, NaiveDate::from_ymd_opt(2026, 12, 28).unwrap())
+        .await
+        .unwrap();
     let listed = db.list_medications(profile.id).await.unwrap();
     assert_eq!(listed.len(), 1);
-    assert!(listed[0].archived_at.is_some());
-    assert_eq!(listed[0].revisions.len(), 1);
-    assert!(!db.archive_medication(med.id, Utc::now()).await.unwrap());
+    assert!(listed[0].finished_at.is_some());
+    assert_eq!(listed[0].revisions.len(), 2);
+
+    assert!(db.delete_medication(med.id).await.unwrap());
+    assert!(db.list_medications(profile.id).await.unwrap().is_empty());
 }
 
 #[tokio::test]

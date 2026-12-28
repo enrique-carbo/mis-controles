@@ -24,11 +24,16 @@ mc-crypto = { path = "../crates/crypto" }
 mc-db = { path = "../crates/db" }
 mc-domain = { path = "../crates/domain" }
 mc-export = { path = "../crates/export" }
+reqwest = { version = "0.13", default-features = false, features = ["json", "http2", "rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+semver = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
 tokio = { version = "1", features = ["sync"] }
 uuid = { version = "1", features = ["v7", "serde"] }
+webpki-roots = "1"
 zeroize = "1"
 zip = "2"
 

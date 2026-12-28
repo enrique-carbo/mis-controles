@@ -5,6 +5,7 @@ import logoUrl from "@/assets/logo.svg";
 import { AppVersion } from "@/components/AppVersion";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { UpdateChecker } from "@/components/UpdateChecker";
 import {
   getVisibleNavItems,
   type Tab,
@@ -119,6 +120,7 @@ export function NavigationDrawer({
             </div>
             <AppVersion />
           </div>
+          <UpdateChecker />
           <button
             type="button"
             onClick={() => {

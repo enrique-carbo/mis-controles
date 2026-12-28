@@ -141,7 +141,8 @@ export interface ScheduledDoseInput {
 export type MedicationSchedule =
   | { kind: "daily"; times: ScheduledDoseInput[] }
   | { kind: "weekly"; days: Record<string, ScheduledDoseInput[]> }
-  | { kind: "every_n_days"; everyDays: number; times: ScheduledDoseInput[] };
+  | { kind: "every_n_days"; everyDays: number; times: ScheduledDoseInput[] }
+  | { kind: "single"; time: string };
 
 export interface MedicationDto {
   id: string;
@@ -158,7 +159,8 @@ export interface MedicationDto {
   toleranceMinutes: number;
   color: string | null;
   isTemporary: boolean;
-  archivedAt: string | null;
+  finishedAt: string | null;
+  hasDoses: boolean;
 }
 
 export interface MedicationInput {
@@ -245,6 +247,14 @@ export interface NoteDto {
   text: string;
   createdAt: string;
   recordedBy: string | null;
+}
+
+export interface UpdateCheckResult {
+  currentVersion: string;
+  latestVersion: string;
+  updateAvailable: boolean;
+  releaseUrl: string | null;
+  publishedAt: string | null;
 }
 
 export interface ExportReportSections {

@@ -7,7 +7,9 @@ use state::AppState;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default().manage(AppState::default());
+    let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .manage(AppState::default());
 
     #[cfg(target_os = "android")]
     let builder = builder
@@ -24,7 +26,8 @@ pub fn run() {
             update_profile,
             list_medications,
             save_medication,
-            archive_medication,
+            finish_medication,
+            delete_medication,
             reactivate_medication,
             get_daily_doses,
             get_dose_range,
@@ -39,6 +42,8 @@ pub fn run() {
             recover_vault_with_phrase,
             platform_info,
             app_version,
+            check_update,
+            open_release_page,
             share_report_file,
             enable_biometric_unlock,
             disable_biometric_unlock,

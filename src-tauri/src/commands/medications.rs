@@ -3,9 +3,10 @@ use std::collections::HashMap;
 use std::collections::BTreeMap;
 
 use chrono::{DateTime, NaiveDate, NaiveTime, Utc};
+use mc_db::Database;
 use mc_domain::{
     derive_dose_slots, AdherenceSummary, DoseSlotStatus, DoseStatus, Event, Medication,
-    MedicationSchedule, Role, ScheduledDose,
+    MedicationSchedule, Profile, Role, ScheduledDose,
 };
 use serde::{Deserialize, Serialize};
 use tauri::State;
@@ -35,6 +36,9 @@ pub enum MedicationScheduleDto {
         every_days: u16,
         times: Vec<ScheduledDoseDto>,
     },
+    Single {
+        time: String,
+    },
 }
 
 #[derive(Debug, Serialize)]
@@ -54,7 +58,8 @@ pub struct MedicationDto {
     pub tolerance_minutes: u16,
     pub color: Option<String>,
     pub is_temporary: bool,
-    pub archived_at: Option<String>,
+    pub finished_at: Option<String>,
+    pub has_doses: bool,
 }
 
 fn dose_dto(scheduled: &ScheduledDose) -> ScheduledDoseDto {
@@ -86,6 +91,9 @@ fn schedule_to_dto(schedule: &MedicationSchedule) -> MedicationScheduleDto {
                 times: times.iter().map(dose_dto).collect(),
             }
         }
+        MedicationSchedule::Single { time } => MedicationScheduleDto::Single {
+            time: time.format("%H:%M").to_string(),
+        },
     }
 }
 
@@ -137,6 +145,9 @@ fn schedule_from_dto(dto: &MedicationScheduleDto) -> Result<MedicationSchedule, 
                     .collect::<Result<Vec<_>, _>>()?,
             })
         }
+        MedicationScheduleDto::Single { time } => Ok(MedicationSchedule::Single {
+            time: parse_time(time)?,
+        }),
     }
 }
 
@@ -159,11 +170,26 @@ impl From<&Medication> for MedicationDto {
             tolerance_minutes: medication.tolerance_minutes,
             color: medication.color.clone(),
             is_temporary: medication.is_temporary,
-            archived_at: medication
-                .archived_at
-                .map(|archived_at| archived_at.to_rfc3339()),
+            finished_at: medication
+                .finished_at
+                .map(|finished_at| finished_at.to_rfc3339()),
+            has_doses: false,
         }
     }
+}
+
+fn medication_dto(medication: &Medication, has_doses: bool) -> MedicationDto {
+    let mut dto = MedicationDto::from(medication);
+    dto.has_doses = has_doses;
+    dto
+}
+
+async fn medication_has_doses(
+    db: &Database,
+    profile_id: Uuid,
+    id: Uuid,
+) -> Result<bool, CommandError> {
+    Ok(db.medication_ids_with_doses(profile_id).await?.contains(&id))
 }
 
 #[derive(Debug, Deserialize)]
@@ -213,7 +239,14 @@ pub async fn list_medications(
         .as_ref()
         .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
     let meds = session.db.list_medications(session.profile.id).await?;
-    Ok(meds.iter().map(MedicationDto::from).collect())
+    let with_doses = session
+        .db
+        .medication_ids_with_doses(session.profile.id)
+        .await?;
+    Ok(meds
+        .iter()
+        .map(|medication| medication_dto(medication, with_doses.contains(&medication.id)))
+        .collect())
 }
 
 #[tauri::command]
@@ -237,13 +270,13 @@ pub async fn save_medication(
     } else {
         None
     };
-    if existing.as_ref().is_some_and(|medication| medication.is_archived()) {
+    if existing.as_ref().is_some_and(|medication| medication.is_finished()) {
         return Err(CommandError::new(
-            "archived",
-            "el medicamento está archivado; reactivalo antes de editarlo",
+            "finished",
+            "el medicamento está finalizado; reactivalo antes de editarlo",
         ));
     }
-    let archived_at = existing.and_then(|medication| medication.archived_at);
+    let finished_at = existing.and_then(|medication| medication.finished_at);
     let schedule = schedule_from_dto(&input.schedule)?;
 
     let medication = Medication {
@@ -264,7 +297,7 @@ pub async fn save_medication(
         tolerance_minutes: input.tolerance_minutes.unwrap_or(60),
         color: input.color.filter(|value| !value.trim().is_empty()),
         is_temporary: input.is_temporary.unwrap_or(false),
-        archived_at,
+        finished_at,
         revisions: Vec::new(),
     };
     medication.validate()?;
@@ -281,11 +314,107 @@ pub async fn save_medication(
         .db
         .save_medication_version(&medication, effective_from)
         .await?;
-    Ok(MedicationDto::from(&medication))
+    let has_doses = if is_edit {
+        medication_has_doses(&session.db, session.profile.id, id).await?
+    } else {
+        false
+    };
+    Ok(medication_dto(&medication, has_doses))
+}
+
+async fn load_profile_medication(
+    db: &Database,
+    profile_id: Uuid,
+    id: Uuid,
+) -> Result<Medication, CommandError> {
+    let medication = db
+        .get_medication(id)
+        .await?
+        .ok_or_else(|| CommandError::new("not_found", "medicamento no encontrado"))?;
+    if medication.profile_id != profile_id {
+        return Err(CommandError::new("forbidden", "el medicamento es de otro perfil"));
+    }
+    Ok(medication)
+}
+
+/// Cierra un tratamiento en el momento: lo pasa a Finalizados y lo saca de Hoy.
+async fn finish_medication_op(
+    db: &Database,
+    profile: &Profile,
+    id: Uuid,
+    now: DateTime<Utc>,
+) -> Result<Medication, CommandError> {
+    let mut medication = load_profile_medication(db, profile.id, id).await?;
+    if medication.is_finished() {
+        return Err(CommandError::new(
+            "already_finished",
+            "el medicamento ya está finalizado",
+        ));
+    }
+    let today = now.with_timezone(&profile.timezone).date_naive();
+    let end = today.max(medication.start_date);
+    if medication.end_date.is_none_or(|current| current > end) {
+        medication.end_date = Some(end);
+    }
+    medication.finished_at = Some(now);
+    medication.validate()?;
+    db.save_medication_version(&medication, today).await?;
+    Ok(medication)
+}
+
+async fn delete_medication_op(
+    db: &Database,
+    profile: &Profile,
+    id: Uuid,
+) -> Result<bool, CommandError> {
+    let _medication = load_profile_medication(db, profile.id, id).await?;
+    if medication_has_doses(db, profile.id, id).await? {
+        return Err(CommandError::new(
+            "has_history",
+            "el medicamento ya tiene tomas registradas; solo se puede finalizar",
+        ));
+    }
+    Ok(db.delete_medication(id).await?)
+}
+
+async fn reactivate_medication_op(
+    db: &Database,
+    profile: &Profile,
+    id: Uuid,
+    today: NaiveDate,
+) -> Result<Medication, CommandError> {
+    let mut medication = load_profile_medication(db, profile.id, id).await?;
+    if medication.is_temporary {
+        return Err(CommandError::new(
+            "temporary_treatment",
+            "un tratamiento temporal finalizado no se reactiva; agregá un medicamento nuevo",
+        ));
+    }
+    medication.finished_at = None;
+    medication.end_date = None;
+    medication.validate()?;
+    db.save_medication_version(&medication, today).await?;
+    Ok(medication)
 }
 
 #[tauri::command]
-pub async fn archive_medication(
+pub async fn finish_medication(
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<MedicationDto, CommandError> {
+    let guard = state.session.lock().await;
+    let session = guard
+        .as_ref()
+        .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
+    require_role(session, &[Role::Admin])?;
+    let id = parse_uuid(&id, "id")?;
+    let medication = finish_medication_op(&session.db, &session.profile, id, Utc::now()).await?;
+    let has_doses = medication_has_doses(&session.db, session.profile.id, id).await?;
+    Ok(medication_dto(&medication, has_doses))
+}
+
+#[tauri::command]
+pub async fn delete_medication(
     state: State<'_, AppState>,
     id: String,
 ) -> Result<bool, CommandError> {
@@ -295,15 +424,7 @@ pub async fn archive_medication(
         .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
     require_role(session, &[Role::Admin])?;
     let id = parse_uuid(&id, "id")?;
-    let medication = session
-        .db
-        .get_medication(id)
-        .await?
-        .ok_or_else(|| CommandError::new("not_found", "medicamento no encontrado"))?;
-    if medication.profile_id != session.profile.id {
-        return Err(CommandError::new("forbidden", "el medicamento es de otro perfil"));
-    }
-    Ok(session.db.archive_medication(id, Utc::now()).await?)
+    delete_medication_op(&session.db, &session.profile, id).await
 }
 
 #[tauri::command]
@@ -317,31 +438,12 @@ pub async fn reactivate_medication(
         .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
     require_role(session, &[Role::Admin])?;
     let id = parse_uuid(&id, "id")?;
-    let mut medication = session
-        .db
-        .get_medication(id)
-        .await?
-        .ok_or_else(|| CommandError::new("not_found", "medicamento no encontrado"))?;
-    if medication.profile_id != session.profile.id {
-        return Err(CommandError::new("forbidden", "el medicamento es de otro perfil"));
-    }
-    if medication.is_temporary {
-        return Err(CommandError::new(
-            "temporary_treatment",
-            "un tratamiento temporal finalizado no se reactiva; agregá un medicamento nuevo",
-        ));
-    }
     let today = Utc::now()
         .with_timezone(&session.profile.timezone)
         .date_naive();
-    medication.archived_at = None;
-    medication.end_date = None;
-    medication.validate()?;
-    session
-        .db
-        .save_medication_version(&medication, today)
-        .await?;
-    Ok(MedicationDto::from(&medication))
+    let medication = reactivate_medication_op(&session.db, &session.profile, id, today).await?;
+    let has_doses = medication_has_doses(&session.db, session.profile.id, id).await?;
+    Ok(medication_dto(&medication, has_doses))
 }
 
 #[derive(Debug, Serialize)]
@@ -393,11 +495,11 @@ async fn build_slots(
     session: &crate::state::Session,
     from: NaiveDate,
     to: NaiveDate,
-    include_archived: bool,
+    include_finished: bool,
 ) -> Result<(Vec<DoseSlotDto>, AdherenceSummary), CommandError> {
     let mut meds = session.db.list_medications(session.profile.id).await?;
-    if !include_archived {
-        meds.retain(|medication| !medication.is_archived());
+    if !include_finished {
+        meds.retain(|medication| !medication.is_finished());
     }
     let events = session.db.list_events(session.profile.id).await?;
     let slots = derive_dose_slots(&meds, &events, from, to, Utc::now());
@@ -501,8 +603,8 @@ pub async fn record_dose_taken(
     if medication.profile_id != session.profile.id {
         return Err(CommandError::new("forbidden", "el medicamento es de otro perfil"));
     }
-    if medication.is_archived() {
-        return Err(CommandError::new("archived", "el medicamento está archivado"));
+    if medication.is_finished() {
+        return Err(CommandError::new("finished", "el medicamento está finalizado"));
     }
     let now = Utc::now();
     let event = Event::medication_taken(
@@ -541,8 +643,8 @@ pub async fn record_dose_omitted(
     if medication.profile_id != session.profile.id {
         return Err(CommandError::new("forbidden", "el medicamento es de otro perfil"));
     }
-    if medication.is_archived() {
-        return Err(CommandError::new("archived", "el medicamento está archivado"));
+    if medication.is_finished() {
+        return Err(CommandError::new("finished", "el medicamento está finalizado"));
     }
     let now = Utc::now();
     let event = Event::medication_omitted(
@@ -557,4 +659,178 @@ pub async fn record_dose_omitted(
         event_id: event.id.to_string(),
         status: DoseStatus::Omitted,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::TimeZone;
+    use chrono_tz::UTC;
+    use mc_domain::{Member, Profile};
+    use uuid::Uuid;
+
+    async fn test_db() -> (tempfile::TempDir, Database) {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("medications.db");
+        let db = Database::open(&path, &[7u8; 32]).await.unwrap();
+        (dir, db)
+    }
+
+    async fn seed_profile(db: &Database) -> (Profile, Member) {
+        let created_at = Utc.with_ymd_and_hms(2026, 3, 1, 12, 0, 0).unwrap();
+        let profile = Profile {
+            id: Uuid::now_v7(),
+            display_name: "Paciente".into(),
+            timezone: UTC,
+            sex: None,
+            birth_date: None,
+            created_at,
+        };
+        let member = Member {
+            id: Uuid::now_v7(),
+            display_name: "Admin".into(),
+            role: Role::Admin,
+            revoked_at: None,
+            created_at,
+        };
+        db.insert_profile(&profile).await.unwrap();
+        db.insert_member(&member).await.unwrap();
+        (profile, member)
+    }
+
+    fn sample_medication(profile_id: Uuid) -> Medication {
+        Medication {
+            id: Uuid::now_v7(),
+            profile_id,
+            name: "Enalapril".into(),
+            dosage: Some("10 mg".into()),
+            schedule: MedicationSchedule::Daily {
+                times: vec![ScheduledDose {
+                    time: NaiveTime::from_hms_opt(9, 0, 0).unwrap(),
+                    dose: None,
+                }],
+            },
+            timezone: UTC,
+            start_date: NaiveDate::from_ymd_opt(2026, 3, 1).unwrap(),
+            end_date: None,
+            prescriber: None,
+            instructions: None,
+            tolerance_minutes: 60,
+            color: None,
+            is_temporary: false,
+            finished_at: None,
+            revisions: Vec::new(),
+        }
+    }
+
+    async fn slot_count(
+        db: &Database,
+        id: Uuid,
+        from: NaiveDate,
+        to: NaiveDate,
+    ) -> usize {
+        let med = db.get_medication(id).await.unwrap().unwrap();
+        derive_dose_slots(&[med], &[], from, to, Utc::now()).len()
+    }
+
+    #[tokio::test]
+    async fn finish_then_reactivate_preserves_gap_without_doses() {
+        let (_dir, db) = test_db().await;
+        let (profile, _) = seed_profile(&db).await;
+        let med = sample_medication(profile.id);
+        db.save_medication(&med).await.unwrap();
+
+        let finish_at = Utc.with_ymd_and_hms(2026, 3, 10, 12, 0, 0).unwrap();
+        let finished = finish_medication_op(&db, &profile, med.id, finish_at)
+            .await
+            .unwrap();
+        assert!(finished.finished_at.is_some());
+        assert_eq!(
+            finished.end_date,
+            Some(NaiveDate::from_ymd_opt(2026, 3, 10).unwrap())
+        );
+
+        // Días 9 y 10 activos; del 11 al 16, sin dosis.
+        assert_eq!(
+            slot_count(
+                &db,
+                med.id,
+                NaiveDate::from_ymd_opt(2026, 3, 9).unwrap(),
+                NaiveDate::from_ymd_opt(2026, 3, 16).unwrap()
+            )
+            .await,
+            2
+        );
+
+        let reactivate_at = NaiveDate::from_ymd_opt(2026, 3, 15).unwrap();
+        let reactivated = reactivate_medication_op(&db, &profile, med.id, reactivate_at)
+            .await
+            .unwrap();
+        assert!(reactivated.finished_at.is_none());
+        assert!(reactivated.end_date.is_none());
+
+        // 9, 10, 15 y 16 activos; el hueco 11–14 no genera dosis fantasma.
+        assert_eq!(
+            slot_count(
+                &db,
+                med.id,
+                NaiveDate::from_ymd_opt(2026, 3, 9).unwrap(),
+                NaiveDate::from_ymd_opt(2026, 3, 16).unwrap()
+            )
+            .await,
+            4
+        );
+    }
+
+    #[tokio::test]
+    async fn temporary_treatment_cannot_be_reactivated() {
+        let (_dir, db) = test_db().await;
+        let (profile, _) = seed_profile(&db).await;
+        let mut med = sample_medication(profile.id);
+        med.is_temporary = true;
+        med.end_date = Some(NaiveDate::from_ymd_opt(2026, 3, 3).unwrap());
+        db.save_medication(&med).await.unwrap();
+
+        let error = reactivate_medication_op(
+            &db,
+            &profile,
+            med.id,
+            NaiveDate::from_ymd_opt(2026, 3, 10).unwrap(),
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(error.code, "temporary_treatment");
+    }
+
+    #[tokio::test]
+    async fn delete_is_allowed_only_without_dose_events() {
+        let (_dir, db) = test_db().await;
+        let (profile, member) = seed_profile(&db).await;
+
+        let unused = sample_medication(profile.id);
+        db.save_medication(&unused).await.unwrap();
+        assert!(delete_medication_op(&db, &profile, unused.id)
+            .await
+            .unwrap());
+        assert!(db.get_medication(unused.id).await.unwrap().is_none());
+
+        let used = sample_medication(profile.id);
+        db.save_medication(&used).await.unwrap();
+        let scheduled_at = Utc.with_ymd_and_hms(2026, 3, 10, 9, 0, 0).unwrap();
+        let event = Event::medication_taken(
+            &used,
+            scheduled_at,
+            scheduled_at,
+            member.id,
+            scheduled_at,
+        )
+        .unwrap();
+        db.insert_event(&event).await.unwrap();
+
+        let error = delete_medication_op(&db, &profile, used.id)
+            .await
+            .unwrap_err();
+        assert_eq!(error.code, "has_history");
+        assert!(db.get_medication(used.id).await.unwrap().is_some());
+    }
 }

@@ -1,9 +1,11 @@
+use std::collections::HashSet;
+
 use sqlx::Row;
 use uuid::Uuid;
 
 use crate::database::{dt_to_millis, millis_to_dt, opt_millis_to_dt, parse_uuid, Database};
 use crate::error::DbError;
-use mc_domain::{DoseStatus, Event, EventPayload, EventType};
+use mc_domain::{DoseStatus, Event, EventPayload, EventPayloadData, EventType};
 
 impl Database {
     pub async fn insert_event(&self, event: &Event) -> Result<(), DbError> {
@@ -30,6 +32,32 @@ impl Database {
         .await?;
 
         row.map(row_to_event).transpose()
+    }
+
+    /// IDs de medicamentos que tienen al menos una toma/omisión registrada.
+    /// Consulta solo payloads de eventos de dosis para no cargar todo el historial.
+    pub async fn medication_ids_with_doses(
+        &self,
+        profile_id: Uuid,
+    ) -> Result<HashSet<Uuid>, DbError> {
+        let rows = sqlx::query(
+            "SELECT payload FROM events
+             WHERE profile_id = ? AND event_type = 'medication_dose'",
+        )
+        .bind(profile_id.to_string())
+        .fetch_all(self.pool())
+        .await?;
+
+        let mut ids = HashSet::new();
+        for row in rows {
+            let payload: String = row.try_get("payload")?;
+            if let Ok(payload) = serde_json::from_str::<EventPayload>(&payload) {
+                if let EventPayloadData::MedicationDose { medication_id, .. } = payload.data {
+                    ids.insert(medication_id);
+                }
+            }
+        }
+        Ok(ids)
     }
 
     /// Lista eventos de un perfil ordenados por `created_at` ascendente.

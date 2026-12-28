@@ -8,11 +8,11 @@ import {
   Pill,
   Plus,
   RotateCcw,
-  Trash2,
 } from "lucide-react";
 import {
-  archiveMedication,
   commandErrorMessage,
+  deleteMedication,
+  finishMedication,
   listMedications,
   reactivateMedication,
   saveMedication,
@@ -87,13 +87,15 @@ export function MedicationManager({
     }
   };
 
-  const handleArchive = async (medication: MedicationDto) => {
+  const handleDelete = async (medication: MedicationDto) => {
     if (!window.confirm(t("meds.deleteConfirm"))) return;
     setError(null);
     try {
-      await archiveMedication(medication.id);
+      await deleteMedication(medication.id);
       await loadMedications();
       onChanged?.();
+      setIsFormOpen(false);
+      setEditing(null);
     } catch (err) {
       setError(commandErrorMessage(err));
     }
@@ -104,19 +106,7 @@ export function MedicationManager({
     setError(null);
     setIsSaving(true);
     try {
-      await saveMedication({
-        id: medication.id,
-        name: medication.name,
-        dosage: medication.dosage ?? undefined,
-        schedule: medication.schedule,
-        startDate: medication.startDate,
-        endDate: todayLocalISO(),
-        prescriber: medication.prescriber ?? undefined,
-        instructions: medication.instructions ?? undefined,
-        toleranceMinutes: medication.toleranceMinutes,
-        color: medication.color ?? undefined,
-        isTemporary: medication.isTemporary,
-      });
+      await finishMedication(medication.id);
       await loadMedications();
       onChanged?.();
     } catch (err) {
@@ -142,7 +132,7 @@ export function MedicationManager({
     () =>
       medications.filter(
         (medication) =>
-          !medication.archivedAt &&
+          !medication.finishedAt &&
           (!medication.endDate || medication.endDate >= today),
       ),
     [medications, today],
@@ -151,7 +141,7 @@ export function MedicationManager({
     () =>
       medications.filter(
         (medication) =>
-          Boolean(medication.archivedAt) ||
+          Boolean(medication.finishedAt) ||
           (medication.endDate !== null && medication.endDate < today),
       ),
     [medications, today],
@@ -164,7 +154,7 @@ export function MedicationManager({
       year: "numeric",
     });
 
-  const formatArchivedAt = (isoDateTime: string) =>
+  const formatFinishedAt = (isoDateTime: string) =>
     new Date(isoDateTime).toLocaleDateString(i18n.language, {
       day: "2-digit",
       month: "2-digit",
@@ -203,6 +193,11 @@ export function MedicationManager({
           isSaving={isSaving}
           onSubmit={(input) => void handleSubmit(input)}
           onCancel={closeForm}
+          onDelete={
+            canEdit && editing
+              ? () => void handleDelete(editing)
+              : undefined
+          }
         />
       ) : isLoading ? (
         <p className="text-sm text-(--color-muted)">...</p>
@@ -264,15 +259,7 @@ export function MedicationManager({
                         <CheckCircle2 className="size-3.5" aria-hidden="true" />
                         {t("meds.finish")}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleArchive(medication)}
-                        aria-label={t("meds.delete")}
-                        className="rounded-lg p-2 text-(--color-subtle-text) hover:bg-(--color-danger-soft) hover:text-(--color-danger)"
-                      >
-                        <Trash2 className="size-4" aria-hidden="true" />
-                      </button>
-                    </div>
+                     </div>
                   )}
                 </li>
               ))}
@@ -313,9 +300,7 @@ export function MedicationManager({
                           <p className="flex items-center gap-1.5 truncate font-medium">
                             {medication.name}
                             <span className="inline-flex shrink-0 items-center rounded-full bg-(--color-surface-muted) px-1.5 py-0.5 text-[10px] font-medium text-(--color-muted)">
-                              {medication.archivedAt
-                                ? t("meds.archivedBadge")
-                                : t("meds.finishedBadge")}
+                              {t("meds.finishedBadge")}
                             </span>
                           </p>
                           <p className="truncate text-xs text-(--color-muted)">
@@ -324,9 +309,9 @@ export function MedicationManager({
                           <p className="truncate text-xs text-(--color-muted)">
                             {medication.endDate
                               ? `${formatDate(medication.startDate)} – ${formatDate(medication.endDate)}`
-                              : medication.archivedAt
-                                ? t("meds.archivedOn", {
-                                    date: formatArchivedAt(medication.archivedAt),
+                              : medication.finishedAt
+                                ? t("meds.finishedOn", {
+                                    date: formatFinishedAt(medication.finishedAt),
                                   })
                                 : ""}
                           </p>

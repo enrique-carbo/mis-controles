@@ -29,6 +29,8 @@ pub enum MedicationSchedule {
     },
     /// Cada N días desde `Medication.start_date`.
     EveryNDays { every_days: u16, times: Vec<ScheduledDose> },
+    /// Dosis única: una sola toma el día de inicio (tratamiento temporal de un día).
+    Single { time: NaiveTime },
 }
 
 /// Serializa el mapa de días como claves string (JSON no admite claves numéricas).
@@ -122,9 +124,9 @@ pub struct Medication {
     /// `true` si es un tratamiento temporal con fecha de fin (ciclo único).
     #[serde(default)]
     pub is_temporary: bool,
-    /// Momento de archivado lógico (soft delete). `None` = no archivado.
+    /// Momento de finalización manual. `None` = no finalizado manualmente.
     #[serde(default)]
-    pub archived_at: Option<DateTime<Utc>>,
+    pub finished_at: Option<DateTime<Utc>>,
     /// Historial de versiones de la pauta (ordenado por `effective_from`).
     /// Vacío = medicamento legado sin versiones: se usan los campos actuales.
     #[serde(default)]
@@ -181,6 +183,14 @@ impl Medication {
                 "un tratamiento temporal debe tener fecha de fin".into(),
             ));
         }
+        if matches!(self.schedule, MedicationSchedule::Single { .. })
+            && (!self.is_temporary || self.end_date != Some(self.start_date))
+        {
+            return Err(DomainError::InvalidMedication(
+                "la dosis única debe ser un tratamiento temporal de un solo día (inicio igual a fin)"
+                    .into(),
+            ));
+        }
         Ok(())
     }
 
@@ -224,6 +234,7 @@ impl Medication {
                     ));
                 }
             }
+            MedicationSchedule::Single { .. } => {}
         }
         Ok(())
     }
@@ -263,8 +274,8 @@ impl Medication {
             && effective.end_date.is_none_or(|end| date <= end)
     }
 
-    pub fn is_archived(&self) -> bool {
-        self.archived_at.is_some()
+    pub fn is_finished(&self) -> bool {
+        self.finished_at.is_some()
     }
 
     fn raw_doses_for_local_date(&self, date: NaiveDate) -> Vec<ScheduledDose> {
@@ -287,6 +298,16 @@ impl Medication {
                     Vec::new()
                 }
             }
+            MedicationSchedule::Single { time } => {
+                if date == effective.start_date {
+                    vec![ScheduledDose {
+                        time: *time,
+                        dose: None,
+                    }]
+                } else {
+                    Vec::new()
+                }
+            }
         }
     }
 
@@ -301,9 +322,9 @@ impl Medication {
         }
         // Un medicamento archivado conserva su historia hasta el día del
         // archivado (inclusive) y deja de generar dosis para fechas posteriores.
-        if let Some(archived_at) = self.archived_at {
-            let archived_on = archived_at.with_timezone(&self.timezone).date_naive();
-            if date > archived_on {
+        if let Some(finished_at) = self.finished_at {
+            let finished_on = finished_at.with_timezone(&self.timezone).date_naive();
+            if date > finished_on {
                 return Vec::new();
             }
         }
@@ -412,6 +433,16 @@ impl Medication {
                 }
                 format!("Semanal · {}", parts.join(" · "))
             }
+            MedicationSchedule::Single { time } => format!(
+                "Dosis única · {}",
+                format_times(
+                    &[ScheduledDose {
+                        time: *time,
+                        dose: None,
+                    }],
+                    base
+                )
+            ),
         }
     }
 }
@@ -457,7 +488,7 @@ mod tests {
             tolerance_minutes: DEFAULT_TOLERANCE_MINUTES,
             color: Some("#3b82f6".into()),
             is_temporary: false,
-            archived_at: None,
+            finished_at: None,
             revisions: Vec::new(),
         }
     }
@@ -661,11 +692,59 @@ mod tests {
     }
 
     #[test]
-    fn archived_keeps_history_up_to_archive_date() {
+    fn single_dose_generates_one_dose_only_on_start_day() {
         let tz = chrono_tz::America::Argentina::Buenos_Aires;
         let mut med = sample_medication(tz);
-        med.archived_at = Some(Utc.with_ymd_and_hms(2026, 3, 10, 12, 0, 0).unwrap());
-        assert!(med.is_archived());
+        let day = NaiveDate::from_ymd_opt(2026, 4, 15).unwrap();
+        med.schedule = MedicationSchedule::Single {
+            time: NaiveTime::from_hms_opt(10, 30, 0).unwrap(),
+        };
+        med.is_temporary = true;
+        med.start_date = day;
+        med.end_date = Some(day);
+        assert!(med.validate().is_ok());
+
+        let doses = med.scheduled_doses_for_local_date(day);
+        assert_eq!(doses.len(), 1);
+        assert!(med
+            .scheduled_doses_for_local_date(day.pred_opt().unwrap())
+            .is_empty());
+        assert!(med
+            .scheduled_doses_for_local_date(day.succ_opt().unwrap())
+            .is_empty());
+
+        // Debe ser temporal y de un solo día (inicio == fin).
+        med.end_date = Some(day.succ_opt().unwrap());
+        assert!(med.validate().is_err());
+        med.end_date = Some(day);
+        med.is_temporary = false;
+        assert!(med.validate().is_err());
+    }
+
+    #[test]
+    fn same_day_temporary_is_active_only_that_day() {
+        let tz = chrono_tz::America::Argentina::Buenos_Aires;
+        let mut med = sample_medication(tz);
+        let day = NaiveDate::from_ymd_opt(2026, 4, 15).unwrap();
+        med.is_temporary = true;
+        med.start_date = day;
+        med.end_date = Some(day);
+        assert!(med.validate().is_ok());
+        assert_eq!(med.scheduled_doses_for_local_date(day).len(), 2);
+        assert!(med
+            .scheduled_doses_for_local_date(day.succ_opt().unwrap())
+            .is_empty());
+        assert!(med
+            .scheduled_doses_for_local_date(day.pred_opt().unwrap())
+            .is_empty());
+    }
+
+    #[test]
+    fn finished_keeps_history_up_to_finish_date() {
+        let tz = chrono_tz::America::Argentina::Buenos_Aires;
+        let mut med = sample_medication(tz);
+        med.finished_at = Some(Utc.with_ymd_and_hms(2026, 3, 10, 12, 0, 0).unwrap());
+        assert!(med.is_finished());
         assert_eq!(
             med.scheduled_doses_for_local_date(NaiveDate::from_ymd_opt(2026, 3, 9).unwrap())
                 .len(),

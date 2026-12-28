@@ -5,6 +5,7 @@ pub mod medications;
 pub mod members;
 pub mod notes;
 pub mod platform;
+pub mod update;
 pub mod vault;
 
 pub use backup::*;
@@ -14,4 +15,5 @@ pub use medications::*;
 pub use members::*;
 pub use notes::*;
 pub use platform::*;
+pub use update::*;
 pub use vault::*;

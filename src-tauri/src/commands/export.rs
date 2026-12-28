@@ -118,7 +118,7 @@ fn build_report_model(
             prescriber: medication.prescriber.clone(),
             start_date: iso_date(medication.start_date),
             end_date: medication.end_date.map(iso_date),
-            finalized: medication.archived_at.is_some()
+            finalized: medication.finished_at.is_some()
                 || medication.end_date.is_some_and(|end| end < today_local),
         })
         .collect();
@@ -465,7 +465,7 @@ mod tests {
             tolerance_minutes: DEFAULT_TOLERANCE_MINUTES,
             color: None,
             is_temporary: false,
-            archived_at: None,
+            finished_at: None,
             revisions: vec![],
         };
         db.save_medication(&medication).await.unwrap();

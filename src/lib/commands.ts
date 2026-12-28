@@ -22,6 +22,7 @@ import type {
   PlatformInfo,
   RestoreBackupInput,
   SessionInfo,
+  UpdateCheckResult,
   VaultStatus,
 } from "@/types";
 
@@ -72,8 +73,11 @@ export const listMedications = () =>
 export const saveMedication = (input: MedicationInput) =>
   invokeCommand<MedicationDto>("save_medication", { input });
 
-export const archiveMedication = (id: string) =>
-  invokeCommand<boolean>("archive_medication", { id });
+export const finishMedication = (id: string) =>
+  invokeCommand<MedicationDto>("finish_medication", { id });
+
+export const deleteMedication = (id: string) =>
+  invokeCommand<boolean>("delete_medication", { id });
 
 export const reactivateMedication = (id: string) =>
   invokeCommand<MedicationDto>("reactivate_medication", { id });
@@ -136,6 +140,12 @@ export const recoverVaultWithPhrase = (phrase: string, newPin: string) =>
   invokeCommand<SessionInfo>("recover_vault_with_phrase", { phrase, newPin });
 
 export const appVersion = () => invokeCommand<string>("app_version");
+
+export const checkForUpdate = () =>
+  invokeCommand<UpdateCheckResult>("check_update");
+
+export const openReleasePage = (url: string) =>
+  invokeCommand<void>("open_release_page", { url });
 
 export const platformInfo = () =>
   invokeCommand<PlatformInfo>("platform_info");
@@ -232,6 +242,11 @@ const ERROR_KEYS: Record<string, string> = {
   path_error: "errors.pathError",
   zip_error: "errors.zipError",
   crypto_error: "errors.cryptoError",
+  update_error: "errors.updateError",
+  has_history: "errors.hasHistory",
+  finished: "errors.finished",
+  already_finished: "errors.alreadyFinished",
+  temporary_treatment: "errors.temporaryTreatment",
 };
 
 export function commandErrorMessage(error: unknown): string {
