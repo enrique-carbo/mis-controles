@@ -11,8 +11,8 @@ Keystore y recuperación BIP-39).
 
 Estado de documentación: `SECURITY.md` y los ADRs 0001–0010 están redactados en
 `docs/` y reflejan las decisiones implementadas y validadas. La licencia del
-proyecto es `AGPL-3.0-or-later` (`LICENSE` en la raíz). Queda pendiente
-`AGENTS.md` (opcional, puede apuntar a `SKILL.md`).
+proyecto es `AGPL-3.0-or-later` (`LICENSE` en la raíz). `AGENTS.md` apunta a
+`SKILL.md`.
 
 **Salida:** ✅ los documentos base, `SECURITY.md` y los ADRs están escritos y
 revisados; las decisiones de stack y cripto están cerradas.

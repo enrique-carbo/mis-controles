@@ -182,9 +182,12 @@ secciones y commitearlo. El workflow reemplaza `{{TAG}}`, `{{SHA}}` y
 `{{ESTADO}}`, y **falla** si falta el archivo o quedan placeholders `{{...}}`.
 Ver el ejemplo publicado en
 [`docs/releases/v0.1.0-alpha.1.md`](./releases/v0.1.0-alpha.1.md).
-- **CI manual (`.github/workflows/ci.yml`):** se dispara manualmente
-  (Actions → CI → **Run workflow**) para desarrollo, sin crear release:
-  - Desktop: `pnpm test`, `pnpm build`, tests Rust, `cargo check` y build Tauri debug.
+- **CI (`.github/workflows/ci.yml`):** en cada push a `main`, en cada pull
+  request y manualmente (Actions → CI → **Run workflow**) corre el job liviano de
+  **tests** (`pnpm test`, `pnpm build`, `cargo test --workspace --locked`,
+  `cargo check -p mis-controles --locked`). Los jobs completos solo se disparan
+  manualmente (`workflow_dispatch`), sin crear release:
+  - Desktop: build Tauri debug.
   - Android: instala SDK/NDK, inicializa el proyecto (`tauri android init`),
     regenera los iconos dentro de `gen/android/app/src/main/res` con
     `pnpm tauri icon assets/icon-manifest.json` (si se corren antes del `init`, el
@@ -237,9 +240,11 @@ Toda la documentación vive en `docs/`:
 - [SECURITY.md](./SECURITY.md) — modelo de amenazas, garantías y límites
 - [docs/adr/](./adr/) — decisiones de arquitectura (ADR-0001 a ADR-0010)
 - [docs/releases/](./releases/) — plantilla y notas de cada release (`<tag>.md`)
+- [AGENTS.md](./AGENTS.md) — punto de entrada para agentes (apunta a `SKILL.md`)
 - [LICENSE](../LICENSE) — licencia del proyecto en la raíz del repo
 
-Pendiente de redactar: `AGENTS.md` (opcional, puede apuntar a `SKILL.md`).
+El resumen del proyecto y la puerta de entrada al repo están en el
+[README.md](../README.md) de la raíz.
 
 ## Licencia
 

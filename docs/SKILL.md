@@ -8,9 +8,11 @@ description: Convenciones y arquitectura del proyecto MisControles. Usar cuando 
 App local-first de historia clínica personal y medicación crónica. Tauri v2 + React +
 Rust + SQLite cifrado (SQLCipher + `sqlx`). Mobile-first (Android es target principal).
 
-Toda la documentación vive en `docs/`: `README.md`, `DESIGN.md`, `ROADMAP.md`,
-`SECURITY.md` y este `SKILL.md`; `LICENSE` (AGPL-3.0-or-later) está en la raíz.
-Antes de una tarea, leer el `DESIGN.md` relevante.
+Toda la documentación técnica vive en `docs/`: `README.md` (completo),
+`DESIGN.md`, `ROADMAP.md`, `SECURITY.md` y este `SKILL.md`; `LICENSE`
+(AGPL-3.0-or-later) está en la raíz. El `README.md` de la raíz es el resumen
+del proyecto y la puerta de entrada (incluye instalación y links a la guía de
+usuario). Antes de una tarea, leer el `DESIGN.md` relevante.
 
 ## Reglas duras
 
@@ -57,7 +59,7 @@ mis-controles/
 │   ├── ROADMAP.md
 │   ├── SKILL.md
 │   ├── SECURITY.md         # modelo de amenazas y garantías
-│   ├── AGENTS.md           # pendiente (opcional, apunta a SKILL.md)
+│   ├── AGENTS.md           # apunta a SKILL.md para agentes
 │   ├── releases/           # notas de cada release (<tag>.md) + TEMPLATE.md
 │   └── adr/                # ADR-0001 a ADR-0010
 ├── LICENSE                 # GNU AGPL-3.0-or-later
