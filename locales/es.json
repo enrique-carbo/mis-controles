@@ -173,7 +173,7 @@
     "edit": "Editar",
     "editVersionHint": "Los cambios de pauta/dosis rigen desde hoy; las fechas anteriores conservan la pauta anterior.",
     "delete": "Eliminar",
-    "deleteConfirm": "¿Eliminar este medicamento?",
+    "deleteConfirm": "¿Eliminar este medicamento? Se moverá a Finalizados y se conservará su historial.",
     "name": "Nombre",
     "namePlaceholder": "Ej: Enalapril",
     "dosage": "Dosis base",
@@ -201,7 +201,15 @@
     "cancel": "Cancelar",
     "saving": "Guardando...",
     "errorSave": "No se pudo guardar el medicamento.",
-    "errorDelete": "No se pudo eliminar el medicamento."
+    "errorDelete": "No se pudo eliminar el medicamento.",
+    "emptyActive": "No hay medicamentos activos.",
+    "finish": "Finalizar",
+    "finishConfirm": "¿Finalizar este tratamiento hoy? Hoy sigue contando y desde mañana pasa a Finalizados.",
+    "finishedTitle": "Finalizados",
+    "finishedBadge": "Finalizado",
+    "archivedBadge": "Archivado",
+    "archivedOn": "Archivado el {{date}}",
+    "reactivate": "Reactivar"
   },
   "doses": {
     "title": "Plan de hoy",
@@ -361,14 +369,18 @@
     "shareTitle": "Informe MisControles"
   },
   "vitals": {
-    "title": "Historial de variables vitales",
+    "title": "Historial vitales",
     "prev": "Mes anterior",
     "next": "Mes siguiente",
     "filter": "Variable",
     "all": "Todas",
     "empty": "Sin registros de mediciones en este mes.",
     "count": "{{count}} registros",
-    "note": "Nota"
+    "note": "Nota",
+    "dayDetail": "Detalle del día",
+    "closeDay": "Cerrar día",
+    "recent": "Últimos controles",
+    "emptyDay": "Sin registros de mediciones en este día."
   },
   "report": {
     "title": "Informe de MisControles",
@@ -418,7 +430,8 @@
     "date": "Fecha",
     "value": "Valor",
     "unit": "Unidad",
-    "unrecorded": "sin registro"
+    "unrecorded": "sin registro",
+    "finalized": "Finalizado"
   },
   "errors": {
     "unexpected": "Ocurrió un error inesperado.",

@@ -83,6 +83,9 @@ fn build_typst_document(model: &ReportModel) -> (String, Vec<(String, String)>) 
                     tr.t("report.schedule"),
                     escape_typst(&tr.format_schedule(&medication.schedule))
                 ));
+                if medication.finalized {
+                    out.push_str(&format!(" · {}", escape_typst(&tr.t("report.finalized"))));
+                }
                 out.push('\n');
                 let mut details = Vec::new();
                 if let Some(instructions) = &medication.instructions {

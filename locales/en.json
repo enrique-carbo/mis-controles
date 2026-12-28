@@ -173,7 +173,7 @@
     "edit": "Edit",
     "editVersionHint": "Schedule/dose changes apply from today; past dates keep the previous schedule.",
     "delete": "Delete",
-    "deleteConfirm": "Delete this medication?",
+    "deleteConfirm": "Delete this medication? It will move to Finished and its history will be preserved.",
     "name": "Name",
     "namePlaceholder": "E.g. Enalapril",
     "dosage": "Base dose",
@@ -201,7 +201,15 @@
     "cancel": "Cancel",
     "saving": "Saving...",
     "errorSave": "Could not save medication.",
-    "errorDelete": "Could not delete medication."
+    "errorDelete": "Could not delete medication.",
+    "emptyActive": "No active medications.",
+    "finish": "Finish",
+    "finishConfirm": "Finish this treatment today? Today still counts and from tomorrow it moves to Finished.",
+    "finishedTitle": "Finished",
+    "finishedBadge": "Finished",
+    "archivedBadge": "Archived",
+    "archivedOn": "Archived on {{date}}",
+    "reactivate": "Reactivate"
   },
   "doses": {
     "title": "Today's plan",
@@ -361,14 +369,18 @@
     "shareTitle": "MisControles Report"
   },
   "vitals": {
-    "title": "Vital variables history",
+    "title": "Vital history",
     "prev": "Previous month",
     "next": "Next month",
     "filter": "Variable",
     "all": "All",
     "empty": "No measurement records this month.",
     "count": "{{count}} records",
-    "note": "Note"
+    "note": "Note",
+    "dayDetail": "Day detail",
+    "closeDay": "Close day",
+    "recent": "Recent measurements",
+    "emptyDay": "No measurement records on this day."
   },
   "report": {
     "title": "MisControles Report",
@@ -418,7 +430,8 @@
     "date": "Date",
     "value": "Value",
     "unit": "Unit",
-    "unrecorded": "not recorded"
+    "unrecorded": "not recorded",
+    "finalized": "Finished"
   },
   "errors": {
     "unexpected": "An unexpected error occurred.",

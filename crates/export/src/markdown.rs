@@ -70,6 +70,9 @@ pub fn render_markdown(model: &ReportModel) -> Result<String, ExportError> {
                     tr.t("report.schedule"),
                     escape_markdown(&tr.format_schedule(&medication.schedule))
                 ));
+                if medication.finalized {
+                    line.push_str(&format!(" · {}", escape_markdown(&tr.t("report.finalized"))));
+                }
                 out.push_str(&line);
                 out.push('\n');
 
@@ -301,6 +304,19 @@ mod tests {
         assert!(en.contains("not recorded: 0"));
         assert!(en.contains("Female"));
         assert!(!en.contains("Presión Arterial"));
+    }
+
+    #[test]
+    fn marks_finalized_medications() {
+        let mut model = sample_model(ReportLanguage::Es);
+        model.medications[0].finalized = true;
+        let md = render_markdown(&model).unwrap();
+        assert!(md.contains("· Finalizado"));
+
+        let mut model = sample_model(ReportLanguage::En);
+        model.medications[0].finalized = true;
+        let md = render_markdown(&model).unwrap();
+        assert!(md.contains("· Finished"));
     }
 
     #[test]

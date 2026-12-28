@@ -272,8 +272,8 @@ La pantalla inicial tiene dos bloques:
 
 ## Medicamentos
 
-Solo el **Admin** ve los botones para agregar, editar o eliminar medicamentos.
-Los demás roles pueden consultar la lista y el resumen de pauta.
+Solo el **Admin** ve los botones para agregar, editar, finalizar o eliminar
+medicamentos. Los demás roles pueden consultar la lista y el resumen de pauta.
 
 ### Agregar un medicamento
 
@@ -294,13 +294,25 @@ Los demás roles pueden consultar la lista y el resumen de pauta.
    - **Color de etiqueta:** color visual para identificarlo.
 4. Tocá **Guardar medicamento**.
 
-### Editar o eliminar
+### Editar, finalizar, eliminar o reactivar
 
 - **Editar:** abre el mismo formulario. Los cambios de pauta/dosis **rigen desde
   la fecha local de hoy**; las fechas anteriores conservan la pauta anterior (la
   app versiona las revisiones para no reescribir el historial).
-- **Eliminar:** pide confirmación. Es una acción de administración; usala con
-  cuidado.
+- **Finalizar:** pide confirmación y marca el fin del tratamiento con la fecha de
+  hoy. Hoy sigue contando y desde el día siguiente el medicamento pasa a
+  **Finalizados**.
+- **Eliminar:** pide confirmación y **archiva** el medicamento (no lo borra
+  físicamente). Desaparece de los activos y de **Hoy**, pero se conserva su
+  historial de tomas, adherencia e informe.
+- **Finalizados (N):** sección colapsable debajo de los activos donde aparecen
+  los tratamientos temporales vencidos y los archivados, con su rango de fechas
+  o fecha de archivado. Son de solo lectura.
+- **Reactivar:** disponible en cada medicamento finalizado/archivado (Admin).
+  Lo devuelve a los activos; si tenía una fecha de fin pasada, se limpia para
+  que vuelva a estar vigente.
+- En el **informe**, los medicamentos finalizados se listan con su rango de
+  fechas y la marca **Finalizado**.
 
 ### Errores comunes al cargar medicamentos
 
@@ -376,12 +388,16 @@ configuración.
 
 ## Vitales
 
-La sección **Vitales** muestra el historial de mediciones:
+La sección **Vitales** muestra el historial de mediciones como calendario
+mensual, similar al Historial de medicamentos:
 
-- navegación por mes;
-- filtro por variable;
+- navegación por mes y filtro por variable;
 - cantidad de registros del mes;
-- agrupación por día con hora, valor, unidad y nota;
+- calendario con los días que tienen controles marcados y su cantidad de
+  registros;
+- al tocar un día se abre el **Detalle del día** con hora, valor, unidad y nota
+  de cada medición; sin día seleccionado se muestran los **Últimos controles**
+  del mes;
 - los nombres se traducen al idioma activo.
 
 ## Antropometría

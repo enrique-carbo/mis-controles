@@ -157,6 +157,7 @@ export interface MedicationDto {
   instructions: string | null;
   toleranceMinutes: number;
   color: string | null;
+  archivedAt: string | null;
 }
 
 export interface MedicationInput {

@@ -65,6 +65,7 @@ fn sample_medication(profile_id: Uuid) -> Medication {
         instructions: Some("con comida".into()),
         tolerance_minutes: 60,
         color: Some("#3b82f6".into()),
+        archived_at: None,
         revisions: Vec::new(),
     }
 }
@@ -236,8 +237,12 @@ async fn roundtrips_medications() {
     assert_eq!(listed[0].tolerance_minutes, 90);
     assert_eq!(listed[0].end_date, med.end_date);
 
-    assert!(db.delete_medication(med.id).await.unwrap());
-    assert!(db.list_medications(profile.id).await.unwrap().is_empty());
+    assert!(db.archive_medication(med.id, Utc::now()).await.unwrap());
+    let listed = db.list_medications(profile.id).await.unwrap();
+    assert_eq!(listed.len(), 1);
+    assert!(listed[0].archived_at.is_some());
+    assert_eq!(listed[0].revisions.len(), 1);
+    assert!(!db.archive_medication(med.id, Utc::now()).await.unwrap());
 }
 
 #[tokio::test]

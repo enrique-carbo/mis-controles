@@ -92,6 +92,7 @@ pub fn sample_model(language: ReportLanguage) -> ReportModel {
             prescriber: Some("Dra. Pérez".into()),
             start_date: "2026-01-01".into(),
             end_date: None,
+            finalized: false,
         }],
         doses: vec![ReportDose {
             medication_name: "Enalapril".into(),

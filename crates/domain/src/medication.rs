@@ -119,6 +119,9 @@ pub struct Medication {
     pub tolerance_minutes: u16,
     /// Etiqueta de color para la UI (opcional).
     pub color: Option<String>,
+    /// Momento de archivado lógico (soft delete). `None` = no archivado.
+    #[serde(default)]
+    pub archived_at: Option<DateTime<Utc>>,
     /// Historial de versiones de la pauta (ordenado por `effective_from`).
     /// Vacío = medicamento legado sin versiones: se usan los campos actuales.
     #[serde(default)]
@@ -256,6 +259,10 @@ impl Medication {
         self.end_date.is_some()
     }
 
+    pub fn is_archived(&self) -> bool {
+        self.archived_at.is_some()
+    }
+
     fn raw_doses_for_local_date(&self, date: NaiveDate) -> Vec<ScheduledDose> {
         let Some(effective) = self.effective_for_date(date) else {
             return Vec::new();
@@ -287,6 +294,14 @@ impl Medication {
     pub fn scheduled_doses_for_local_date(&self, date: NaiveDate) -> Vec<DoseOccurrence> {
         if !self.is_active_on(date) {
             return Vec::new();
+        }
+        // Un medicamento archivado conserva su historia hasta el día del
+        // archivado (inclusive) y deja de generar dosis para fechas posteriores.
+        if let Some(archived_at) = self.archived_at {
+            let archived_on = archived_at.with_timezone(&self.timezone).date_naive();
+            if date > archived_on {
+                return Vec::new();
+            }
         }
         let Some(effective) = self.effective_for_date(date) else {
             return Vec::new();
@@ -437,6 +452,7 @@ mod tests {
             instructions: Some("en ayunas".into()),
             tolerance_minutes: DEFAULT_TOLERANCE_MINUTES,
             color: Some("#3b82f6".into()),
+            archived_at: None,
             revisions: Vec::new(),
         }
     }
@@ -636,6 +652,27 @@ mod tests {
         // Martes no tiene toma.
         assert!(med
             .scheduled_doses_for_local_date(NaiveDate::from_ymd_opt(2026, 3, 10).unwrap())
+            .is_empty());
+    }
+
+    #[test]
+    fn archived_keeps_history_up_to_archive_date() {
+        let tz = chrono_tz::America::Argentina::Buenos_Aires;
+        let mut med = sample_medication(tz);
+        med.archived_at = Some(Utc.with_ymd_and_hms(2026, 3, 10, 12, 0, 0).unwrap());
+        assert!(med.is_archived());
+        assert_eq!(
+            med.scheduled_doses_for_local_date(NaiveDate::from_ymd_opt(2026, 3, 9).unwrap())
+                .len(),
+            2
+        );
+        assert_eq!(
+            med.scheduled_doses_for_local_date(NaiveDate::from_ymd_opt(2026, 3, 10).unwrap())
+                .len(),
+            2
+        );
+        assert!(med
+            .scheduled_doses_for_local_date(NaiveDate::from_ymd_opt(2026, 3, 11).unwrap())
             .is_empty());
     }
 }

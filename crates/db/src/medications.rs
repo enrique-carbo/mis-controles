@@ -2,7 +2,7 @@ use chrono::{NaiveDate, NaiveTime, Utc};
 use sqlx::Row;
 use uuid::Uuid;
 
-use crate::database::{dt_to_millis, parse_tz, parse_uuid, Database};
+use crate::database::{dt_to_millis, opt_millis_to_dt, parse_tz, parse_uuid, Database};
 use crate::error::DbError;
 use mc_domain::{Medication, MedicationRevision, MedicationSchedule, ScheduledDose};
 
@@ -26,8 +26,8 @@ impl Database {
             "INSERT INTO medications (
                 id, profile_id, name, dosage, scheduled_times, timezone, start_date,
                 end_date, prescriber, instructions, tolerance_minutes, color,
-                created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                archived_at, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 profile_id = excluded.profile_id,
                 name = excluded.name,
@@ -40,6 +40,7 @@ impl Database {
                 instructions = excluded.instructions,
                 tolerance_minutes = excluded.tolerance_minutes,
                 color = excluded.color,
+                archived_at = excluded.archived_at,
                 updated_at = excluded.updated_at",
         )
         .bind(medication.id.to_string())
@@ -54,6 +55,7 @@ impl Database {
         .bind(&medication.instructions)
         .bind(i64::from(medication.tolerance_minutes))
         .bind(&medication.color)
+        .bind(medication.archived_at.map(dt_to_millis))
         .bind(dt_to_millis(now))
         .bind(dt_to_millis(now))
         .execute(&mut *tx)
@@ -94,7 +96,7 @@ impl Database {
     pub async fn get_medication(&self, id: Uuid) -> Result<Option<Medication>, DbError> {
         let row = sqlx::query(
             "SELECT id, profile_id, name, dosage, scheduled_times, timezone, start_date,
-                    end_date, prescriber, instructions, tolerance_minutes, color
+                    end_date, prescriber, instructions, tolerance_minutes, color, archived_at
              FROM medications WHERE id = ?",
         )
         .bind(id.to_string())
@@ -112,7 +114,7 @@ impl Database {
     pub async fn list_medications(&self, profile_id: Uuid) -> Result<Vec<Medication>, DbError> {
         let rows = sqlx::query(
             "SELECT id, profile_id, name, dosage, scheduled_times, timezone, start_date,
-                    end_date, prescriber, instructions, tolerance_minutes, color
+                    end_date, prescriber, instructions, tolerance_minutes, color, archived_at
              FROM medications WHERE profile_id = ? ORDER BY name COLLATE NOCASE ASC",
         )
         .bind(profile_id.to_string())
@@ -153,11 +155,22 @@ impl Database {
         rows.into_iter().map(row_to_revision).collect()
     }
 
-    pub async fn delete_medication(&self, id: Uuid) -> Result<bool, DbError> {
-        let result = sqlx::query("DELETE FROM medications WHERE id = ?")
-            .bind(id.to_string())
-            .execute(self.pool())
-            .await?;
+    /// Archivo lógico: oculta el medicamento de activos sin borrar fila ni revisiones.
+    pub async fn archive_medication(
+        &self,
+        id: Uuid,
+        archived_at: chrono::DateTime<Utc>,
+    ) -> Result<bool, DbError> {
+        let now = dt_to_millis(Utc::now());
+        let result = sqlx::query(
+            "UPDATE medications SET archived_at = ?, updated_at = ?
+             WHERE id = ? AND archived_at IS NULL",
+        )
+        .bind(dt_to_millis(archived_at))
+        .bind(now)
+        .bind(id.to_string())
+        .execute(self.pool())
+        .await?;
         Ok(result.rows_affected() > 0)
     }
 }
@@ -184,6 +197,7 @@ fn row_to_medication(row: sqlx::sqlite::SqliteRow) -> Result<Medication, DbError
     let instructions: Option<String> = row.try_get("instructions")?;
     let tolerance_minutes: i64 = row.try_get("tolerance_minutes")?;
     let color: Option<String> = row.try_get("color")?;
+    let archived_at: Option<i64> = row.try_get("archived_at")?;
 
     let schedule = parse_schedule(&schedule_json)?;
     let start_date = parse_date(&start_date)?;
@@ -204,6 +218,7 @@ fn row_to_medication(row: sqlx::sqlite::SqliteRow) -> Result<Medication, DbError
             DbError::InvalidData(format!("tolerancia inválida: {tolerance_minutes}"))
         })?,
         color,
+        archived_at: opt_millis_to_dt(archived_at)?,
         revisions: Vec::new(),
     })
 }

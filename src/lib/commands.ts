@@ -72,8 +72,11 @@ export const listMedications = () =>
 export const saveMedication = (input: MedicationInput) =>
   invokeCommand<MedicationDto>("save_medication", { input });
 
-export const deleteMedication = (id: string) =>
-  invokeCommand<boolean>("delete_medication", { id });
+export const archiveMedication = (id: string) =>
+  invokeCommand<boolean>("archive_medication", { id });
+
+export const reactivateMedication = (id: string) =>
+  invokeCommand<MedicationDto>("reactivate_medication", { id });
 
 export const getDailyDoses = (date: string) =>
   invokeCommand<DailyDosesDto>("get_daily_doses", { date });

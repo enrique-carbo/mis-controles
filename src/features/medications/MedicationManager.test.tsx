@@ -1,7 +1,8 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { invoke } from "@tauri-apps/api/core";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { todayLocalISO } from "@/lib/date";
 import type { MedicationDto } from "@/types";
 import { MedicationManager } from "./MedicationManager";
 
@@ -25,11 +26,31 @@ const medication: MedicationDto = {
   instructions: null,
   toleranceMinutes: 60,
   color: "#3b82f6",
+  archivedAt: null,
+};
+
+const finishedMedication: MedicationDto = {
+  ...medication,
+  id: "med-2",
+  name: "Amoxicilina",
+  startDate: "2026-11-01",
+  endDate: "2026-11-05",
+};
+
+const archivedMedication: MedicationDto = {
+  ...medication,
+  id: "med-3",
+  name: "Ibuprofeno",
+  archivedAt: "2026-12-01T12:00:00Z",
 };
 
 describe("MedicationManager", () => {
   beforeEach(() => {
     mockInvoke.mockReset();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("carga el listado y guarda un medicamento nuevo", async () => {
@@ -42,7 +63,7 @@ describe("MedicationManager", () => {
 
     render(<MedicationManager />);
     expect(
-      await screen.findByText("No hay medicamentos cargados."),
+      await screen.findByText("No hay medicamentos activos."),
     ).toBeInTheDocument();
 
     await user.click(
@@ -92,6 +113,86 @@ describe("MedicationManager", () => {
     await waitFor(() =>
       expect(mockInvoke).toHaveBeenCalledWith("save_medication", {
         input: expect.objectContaining({ id: "med-1", name: "Enalapril" }),
+      }),
+    );
+  });
+
+  it("agrupa finalizados y archivados y permite reactivarlos", async () => {
+    const user = userEvent.setup();
+    mockInvoke.mockImplementation(async (command: string) => {
+      if (command === "list_medications") {
+        return [medication, finishedMedication, archivedMedication];
+      }
+      if (command === "reactivate_medication") return finishedMedication;
+      throw new Error(`comando inesperado: ${command}`);
+    });
+
+    render(<MedicationManager />);
+    expect(await screen.findByText("Enalapril")).toBeInTheDocument();
+    expect(screen.queryByText("Amoxicilina")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Finalizados (2)" }));
+    expect(screen.getByText("Amoxicilina")).toBeInTheDocument();
+    expect(screen.getByText("Ibuprofeno")).toBeInTheDocument();
+    expect(screen.getByText("Finalizado")).toBeInTheDocument();
+    expect(screen.getByText("Archivado")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Editar" })).toHaveLength(1);
+
+    const reactivateButtons = screen.getAllByRole("button", {
+      name: "Reactivar",
+    });
+    expect(reactivateButtons).toHaveLength(2);
+    await user.click(reactivateButtons[0]);
+    await waitFor(() =>
+      expect(mockInvoke).toHaveBeenCalledWith("reactivate_medication", {
+        id: "med-2",
+      }),
+    );
+  });
+
+  it("archiva en lugar de borrar y pide confirmación", async () => {
+    const user = userEvent.setup();
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
+    mockInvoke.mockImplementation(async (command: string) => {
+      if (command === "list_medications") return [medication];
+      if (command === "archive_medication") return true;
+      throw new Error(`comando inesperado: ${command}`);
+    });
+
+    render(<MedicationManager />);
+    expect(await screen.findByText("Enalapril")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Eliminar" }));
+    expect(confirmSpy).toHaveBeenCalledWith(
+      expect.stringContaining("conservará su historial"),
+    );
+    await waitFor(() =>
+      expect(mockInvoke).toHaveBeenCalledWith("archive_medication", {
+        id: "med-1",
+      }),
+    );
+  });
+
+  it("finaliza el tratamiento poniendo la fecha de fin en hoy", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    mockInvoke.mockImplementation(async (command: string) => {
+      if (command === "list_medications") return [medication];
+      if (command === "save_medication") return medication;
+      throw new Error(`comando inesperado: ${command}`);
+    });
+
+    render(<MedicationManager />);
+    expect(await screen.findByText("Enalapril")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Finalizar" }));
+    await waitFor(() =>
+      expect(mockInvoke).toHaveBeenCalledWith("save_medication", {
+        input: expect.objectContaining({
+          id: "med-1",
+          name: "Enalapril",
+          endDate: todayLocalISO(),
+        }),
       }),
     );
   });

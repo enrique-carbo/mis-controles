@@ -105,6 +105,9 @@ fn build_report_model(
 ) -> ReportModel {
     let membership_name = |id: Uuid| members.get(&id).cloned();
 
+    let today_local = Utc::now()
+        .with_timezone(&profile.timezone)
+        .date_naive();
     let report_medications = medications
         .iter()
         .map(|medication| ReportMedication {
@@ -115,6 +118,8 @@ fn build_report_model(
             prescriber: medication.prescriber.clone(),
             start_date: iso_date(medication.start_date),
             end_date: medication.end_date.map(iso_date),
+            finalized: medication.archived_at.is_some()
+                || medication.end_date.is_some_and(|end| end < today_local),
         })
         .collect();
 
@@ -459,6 +464,7 @@ mod tests {
             instructions: Some("con comida".into()),
             tolerance_minutes: DEFAULT_TOLERANCE_MINUTES,
             color: None,
+            archived_at: None,
             revisions: vec![],
         };
         db.save_medication(&medication).await.unwrap();

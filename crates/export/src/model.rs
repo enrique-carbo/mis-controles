@@ -32,6 +32,8 @@ pub struct ReportMedication {
     pub start_date: String,
     /// Fecha ISO `YYYY-MM-DD`.
     pub end_date: Option<String>,
+    /// `true` si el tratamiento tiene fecha de fin o fue archivado.
+    pub finalized: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

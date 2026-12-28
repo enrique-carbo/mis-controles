@@ -53,6 +53,7 @@ pub struct MedicationDto {
     pub instructions: Option<String>,
     pub tolerance_minutes: u16,
     pub color: Option<String>,
+    pub archived_at: Option<String>,
 }
 
 fn dose_dto(scheduled: &ScheduledDose) -> ScheduledDoseDto {
@@ -156,6 +157,9 @@ impl From<&Medication> for MedicationDto {
             instructions: medication.instructions.clone(),
             tolerance_minutes: medication.tolerance_minutes,
             color: medication.color.clone(),
+            archived_at: medication
+                .archived_at
+                .map(|archived_at| archived_at.to_rfc3339()),
         }
     }
 }
@@ -220,10 +224,23 @@ pub async fn save_medication(
         .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
     require_role(session, &[Role::Admin])?;
 
+    let is_edit = input.id.is_some();
     let id = match input.id.as_deref() {
         Some(value) => parse_uuid(value, "id")?,
         None => Uuid::now_v7(),
     };
+    let existing = if is_edit {
+        session.db.get_medication(id).await?
+    } else {
+        None
+    };
+    if existing.as_ref().is_some_and(|medication| medication.is_archived()) {
+        return Err(CommandError::new(
+            "archived",
+            "el medicamento está archivado; reactivalo antes de editarlo",
+        ));
+    }
+    let archived_at = existing.and_then(|medication| medication.archived_at);
     let schedule = schedule_from_dto(&input.schedule)?;
 
     let medication = Medication {
@@ -243,6 +260,7 @@ pub async fn save_medication(
         instructions: input.instructions.filter(|value| !value.trim().is_empty()),
         tolerance_minutes: input.tolerance_minutes.unwrap_or(60),
         color: input.color.filter(|value| !value.trim().is_empty()),
+        archived_at,
         revisions: Vec::new(),
     };
     medication.validate()?;
@@ -263,7 +281,7 @@ pub async fn save_medication(
 }
 
 #[tauri::command]
-pub async fn delete_medication(
+pub async fn archive_medication(
     state: State<'_, AppState>,
     id: String,
 ) -> Result<bool, CommandError> {
@@ -273,7 +291,49 @@ pub async fn delete_medication(
         .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
     require_role(session, &[Role::Admin])?;
     let id = parse_uuid(&id, "id")?;
-    Ok(session.db.delete_medication(id).await?)
+    let medication = session
+        .db
+        .get_medication(id)
+        .await?
+        .ok_or_else(|| CommandError::new("not_found", "medicamento no encontrado"))?;
+    if medication.profile_id != session.profile.id {
+        return Err(CommandError::new("forbidden", "el medicamento es de otro perfil"));
+    }
+    Ok(session.db.archive_medication(id, Utc::now()).await?)
+}
+
+#[tauri::command]
+pub async fn reactivate_medication(
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<MedicationDto, CommandError> {
+    let guard = state.session.lock().await;
+    let session = guard
+        .as_ref()
+        .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
+    require_role(session, &[Role::Admin])?;
+    let id = parse_uuid(&id, "id")?;
+    let mut medication = session
+        .db
+        .get_medication(id)
+        .await?
+        .ok_or_else(|| CommandError::new("not_found", "medicamento no encontrado"))?;
+    if medication.profile_id != session.profile.id {
+        return Err(CommandError::new("forbidden", "el medicamento es de otro perfil"));
+    }
+    let today = Utc::now()
+        .with_timezone(&session.profile.timezone)
+        .date_naive();
+    medication.archived_at = None;
+    if medication.end_date.is_some_and(|end| end < today) {
+        medication.end_date = None;
+    }
+    medication.validate()?;
+    session
+        .db
+        .save_medication_version(&medication, today)
+        .await?;
+    Ok(MedicationDto::from(&medication))
 }
 
 #[derive(Debug, Serialize)]
@@ -325,8 +385,12 @@ async fn build_slots(
     session: &crate::state::Session,
     from: NaiveDate,
     to: NaiveDate,
+    include_archived: bool,
 ) -> Result<(Vec<DoseSlotDto>, AdherenceSummary), CommandError> {
-    let meds = session.db.list_medications(session.profile.id).await?;
+    let mut meds = session.db.list_medications(session.profile.id).await?;
+    if !include_archived {
+        meds.retain(|medication| !medication.is_archived());
+    }
     let events = session.db.list_events(session.profile.id).await?;
     let slots = derive_dose_slots(&meds, &events, from, to, Utc::now());
     let names: HashMap<Uuid, String> = meds
@@ -361,7 +425,7 @@ pub async fn get_daily_doses(
     let session = guard
         .as_ref()
         .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
-    let (slots, summary) = build_slots(session, day, day).await?;
+    let (slots, summary) = build_slots(session, day, day, false).await?;
     Ok(DailyDosesDto {
         date,
         slots,
@@ -394,7 +458,7 @@ pub async fn get_dose_range(
     let session = guard
         .as_ref()
         .ok_or_else(|| CommandError::new("locked", "el vault está bloqueado"))?;
-    let (slots, summary) = build_slots(session, from_date, to_date).await?;
+    let (slots, summary) = build_slots(session, from_date, to_date, true).await?;
     Ok(DoseRangeDto {
         slots,
         summary: summary.into(),
@@ -428,6 +492,9 @@ pub async fn record_dose_taken(
         .ok_or_else(|| CommandError::new("not_found", "medicamento no encontrado"))?;
     if medication.profile_id != session.profile.id {
         return Err(CommandError::new("forbidden", "el medicamento es de otro perfil"));
+    }
+    if medication.is_archived() {
+        return Err(CommandError::new("archived", "el medicamento está archivado"));
     }
     let now = Utc::now();
     let event = Event::medication_taken(
@@ -465,6 +532,9 @@ pub async fn record_dose_omitted(
         .ok_or_else(|| CommandError::new("not_found", "medicamento no encontrado"))?;
     if medication.profile_id != session.profile.id {
         return Err(CommandError::new("forbidden", "el medicamento es de otro perfil"));
+    }
+    if medication.is_archived() {
+        return Err(CommandError::new("archived", "el medicamento está archivado"));
     }
     let now = Utc::now();
     let event = Event::medication_omitted(
