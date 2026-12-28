@@ -51,7 +51,10 @@ para mover los datos a otro dispositivo se usa el backup `.zip`.
 Los paquetes se publican en
 [GitHub Releases](https://github.com/enrique-carbo/mis-controles/releases).
 
-- **Android 9+ (API 28), arm64:** instalar `app-arm64-release.apk`. Hay que
+- **Android 9+ (API 28), arm64:** instalar
+  `MisControles-v<versión>-arm64-release.apk` (por ejemplo
+  `MisControles-v0.1.2-arm64-release.apk`; en releases anteriores se llamaba
+  `app-arm64-release.apk`). Hay que
   permitir la instalación desde fuentes desconocidas la primera vez.
 - **Linux x64:** instalar el `.deb` con
   `sudo apt install ./MisControles_*_amd64.deb`, o descargar el `.AppImage`,

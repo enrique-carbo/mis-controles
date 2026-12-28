@@ -47,7 +47,8 @@ clínicas o ajuste de dosis. MisControles **no es un dispositivo médico**.
 Los paquetes publicados están en
 [GitHub Releases](https://github.com/enrique-carbo/mis-controles/releases):
 
-- **Android 9+ (arm64):** `app-arm64-release.apk`.
+- **Android 9+ (arm64):** `MisControles-v<versión>-arm64-release.apk` (por
+  ejemplo `MisControles-v0.1.2-arm64-release.apk`).
 - **Linux x64:** `.deb` o `.AppImage`.
 - **Windows 10/11 x64:** `.msi` o `.exe` (NSIS).
 

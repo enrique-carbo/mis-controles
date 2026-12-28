@@ -153,7 +153,9 @@ jobs:
             exit 1
           fi
           for apk in "${APKS[@]}"; do
-            name="$(basename "$apk" | sed 's/-unsigned//')"
+            base="$(basename "$apk" | sed 's/-unsigned//')"
+            abi="${base#app-}"
+            name="MisControles-${GITHUB_REF_NAME}-${abi}"
             "$BT/zipalign" -f -p 4 "$apk" "$RUNNER_TEMP/aligned.apk"
             "$BT/apksigner" sign \
               --ks "$KEYSTORE" \
