@@ -56,7 +56,7 @@ export function NavigationDrawer({
         onClick={onClose}
         className="absolute inset-0 bg-black/40"
       />
-      <aside className="relative flex h-full w-72 max-w-[85vw] flex-col bg-(--color-surface) p-4 shadow-xl">
+      <aside className="relative flex h-full w-72 max-w-[85vw] flex-col bg-(--color-surface) p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-xl">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5">
             <img

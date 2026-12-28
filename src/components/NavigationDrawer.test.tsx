@@ -91,6 +91,11 @@ describe("NavigationDrawer", () => {
       />,
     );
 
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.querySelector("aside")?.className).toContain(
+      "env(safe-area-inset-bottom)",
+    );
+
     fireEvent.keyDown(document, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
 
